@@ -8,6 +8,6 @@
 import { navigateTo } from '#app'
 
 async function onSubmit() {
-  await navigateTo('/exercises')
+  await navigateTo('/chooseWorkoutType')
 }
 </script>
