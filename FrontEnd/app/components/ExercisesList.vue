@@ -1,6 +1,5 @@
 <template>
   <div>
-    <h1>{{ title }}</h1>
     <div v-if="exercises.length === 0">
       Harjutused puuduvad
     </div>
