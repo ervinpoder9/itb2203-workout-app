@@ -11,7 +11,8 @@ export default defineNuxtConfig({
     '@nuxt/ui',
     '@pinia/nuxt'
   ],
-
+    imports: { dirs: ["types/*.ts", "stores/*.ts"] },
+  css: ["~/assets/css/main.css"],
   content: {
     experimental: {
       sqliteConnector: 'native'
