@@ -14,7 +14,27 @@
       <UInput v-model="state.description" />
     </UFormField>
 
-    <div>
+    <UFormField label="Raskus" name="raskus">
+      <UInput v-model="state.raskus" />
+    </UFormField>
+
+    <UFormField label="Kordused" name="kordused">
+      <UInput v-model="state.kordused" />
+    </UFormField>
+
+    <UFormField label="Seeria" name="seeria">
+      <UInput v-model="state.seeria" />
+    </UFormField>
+
+    <UFormField label="Aeg" name="aeg">
+      <UInput v-model="state.aeg" />
+    </UFormField>
+
+    <UFormField label="Kommentaarid" name="kommentaarid">
+      <UInput v-model="state.kommentaarid" />
+    </UFormField>
+
+    <div class="flex gap-2">
       <UButton type="submit">Lisa</UButton>
       <UButton as="NuxtLink" to="/exercises">Loobu</UButton>
     </div>
@@ -30,14 +50,18 @@ const { addExercise } = useWorkoutStore()
 
 const state = reactive<Exercise>({
   id: 0,
-  name: '',
-  description: '',
+  name: "",
+  description: "",
+  raskus: "",
+  kordused: "",
+  seeria: "",
+  aeg: "",
+  kommentaarid: "",
 })
 
 const validate = (state: Exercise): FormError[] => {
   const errors: FormError[] = []
   if (!state.name) errors.push({ name: "nimi", message: "Required" })
-  if (!state.description) errors.push({ name: "kirjeldus", message: "Required" })
   return errors
 }
 
