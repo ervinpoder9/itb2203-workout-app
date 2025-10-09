@@ -1,10 +1,14 @@
 <template>
-  <UButton @click="onSubmitNewWorkout">
-    Start new workout with exercises
+  <UButton 
+    class="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 transition"
+    @click="onSubmitNewWorkout">
+      Create exercises
   </UButton>
 
-    <UButton @click="onSubmitChooseTraining">
-    Start new workout with training plan
+  <UButton 
+    class="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 transition"
+    @click="onSubmitChooseTraining">
+      Create trainingplans
   </UButton>
 </template>
 
@@ -16,6 +20,6 @@ async function onSubmitNewWorkout() {
 }
 
 async function onSubmitChooseTraining() {
-  await navigateTo('/chooseTrainingPlan')
+  await navigateTo('/workoutplan')
 }
 </script>
