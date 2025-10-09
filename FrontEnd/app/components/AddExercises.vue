@@ -6,37 +6,37 @@
     @submit="onSubmit"
     @error="onError"
   >
-    <UFormField label="Nimi" name="nimi">
+    <UFormField label="Name" name="name">
       <UInput v-model="state.name" />
     </UFormField>
 
-    <UFormField label="Kirjeldus" name="kirjeldus">
+    <UFormField label="Description" name="description">
       <UInput v-model="state.description" />
     </UFormField>
 
-    <UFormField label="Raskus" name="raskus">
-      <UInput v-model="state.raskus" />
+    <UFormField label="Difficulty" name="difficulty">
+      <UInput v-model="state.difficulty" />
     </UFormField>
 
-    <UFormField label="Kordused" name="kordused">
-      <UInput v-model="state.kordused" />
+    <UFormField label="Repetitions" name="repetitions">
+      <UInput v-model="state.repetitions" />
     </UFormField>
 
-    <UFormField label="Seeria" name="seeria">
-      <UInput v-model="state.seeria" />
+    <UFormField label="Sets" name="sets">
+      <UInput v-model="state.sets" />
     </UFormField>
 
-    <UFormField label="Aeg" name="aeg">
-      <UInput v-model="state.aeg" />
+    <UFormField label="Time" name="time">
+      <UInput v-model="state.time" />
     </UFormField>
 
-    <UFormField label="Kommentaarid" name="kommentaarid">
-      <UInput v-model="state.kommentaarid" />
+    <UFormField label="Comments" name="comments">
+      <UInput v-model="state.comments" />
     </UFormField>
 
     <div class="flex gap-2">
-      <UButton type="submit">Lisa</UButton>
-      <UButton as="NuxtLink" to="/exercises">Loobu</UButton>
+      <UButton type="submit">Add</UButton>
+      <UButton as="NuxtLink" to="/exercises">Cancel</UButton>
     </div>
   </UForm>
 </template>
@@ -52,16 +52,16 @@ const state = reactive<Exercise>({
   id: 0,
   name: "",
   description: "",
-  raskus: "",
-  kordused: "",
-  seeria: "",
-  aeg: "",
-  kommentaarid: "",
+  difficulty: "",
+  repetitions: "",
+  sets: "",
+  time: "",
+  comments: "",
 })
 
 const validate = (state: Exercise): FormError[] => {
   const errors: FormError[] = []
-  if (!state.name) errors.push({ name: "nimi", message: "Required" })
+  if (!state.name) errors.push({ name: "name", message: "Required" })
   return errors
 }
 
