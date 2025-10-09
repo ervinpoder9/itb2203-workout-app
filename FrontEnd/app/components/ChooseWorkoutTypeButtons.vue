@@ -1,10 +1,10 @@
 <template>
   <UButton @click="onSubmitNewWorkout">
-    Start new workout
+    Start new workout with exercises
   </UButton>
 
     <UButton @click="onSubmitChooseTraining">
-    Start new workout
+    Start new workout with training plan
   </UButton>
 </template>
 

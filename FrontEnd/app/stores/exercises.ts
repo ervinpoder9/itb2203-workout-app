@@ -5,11 +5,11 @@ export interface Exercise {
   id: number
   name: string
   description: string
-  raskus: string
-  kordused: string
-  aeg: string
-  kommentaarid: string
-  seeria: string
+  difficulty: string
+  repetitions: string
+  time: string
+  comments: string
+  sets: string
 }
 
 export const useWorkoutStore = defineStore("workout", () => {
@@ -18,44 +18,43 @@ export const useWorkoutStore = defineStore("workout", () => {
   const exercises = ref<Exercise[]>([
     {
       id: 1,
-      name: "Harjutus 1",
-      description: "Kirjeldus 1",
-      raskus: "5kg",
-      kordused: "10",
-      seeria: "3",
-      aeg: "60s",
-      kommentaarid: "Hea",
+      name: "Exercise 1",
+      description: "Description 1",
+      difficulty: "5kg",
+      repetitions: "10",
+      sets: "3",
+      time: "60s",
+      comments: "Good",
     },
     {
       id: 2,
-      name: "Harjutus 2",
-      description: "Kirjeldus 2",
-      raskus: "10kg",
-      kordused: "8",
-      seeria: "1",
-      aeg: "45s",
-      kommentaarid: "Raske",
-
+      name: "Exercise 2",
+      description: "Description 2",
+      difficulty: "10kg",
+      repetitions: "8",
+      sets: "1",
+      time: "45s",
+      comments: "Hard",
     },
     {
       id: 3,
-      name: "Harjutus 3",
-      description: "Kirjeldus 3",
-      raskus: "",
-      kordused: "",
-      seeria: "",
-      aeg: "",
-      kommentaarid: "Pole viga",
+      name: "Exercise 3",
+      description: "Description 3",
+      difficulty: "",
+      repetitions: "",
+      sets: "",
+      time: "",
+      comments: "Not bad",
     },
     {
       id: 4,
-      name: "Harjutus 4",
-      description: "Kirjeldus 4",
-      raskus: "8kg",
-      kordused: "15",
-      seeria: "5",
-      aeg: "2min",
-      kommentaarid: "Filmi järgmine kord",
+      name: "Exercise 4",
+      description: "Description 4",
+      difficulty: "8kg",
+      repetitions: "15",
+      sets: "5",
+      time: "2min",
+      comments: "Record next time",
     },
   ])
 
@@ -78,6 +77,11 @@ export const useWorkoutStore = defineStore("workout", () => {
     }
   }
 
-  return {exercises, addExercise, removeExercise, getExerciseById, updateExercise,
+  return {
+    exercises,
+    addExercise,
+    removeExercise,
+    getExerciseById,
+    updateExercise,
   }
 })
