@@ -2,7 +2,7 @@ import { ref } from "vue"
 import { defineStore, storeToRefs } from "pinia"
 import { useWorkoutStore } from "@/stores/exercises"
 
-export interface WorkoutPlan {
+export interface Trainingplan {
   id: number
   name: string
   exercises: Exercise[]
@@ -14,7 +14,7 @@ export const useWorkoutPlanStore = defineStore("workoutPlan", () => {
 
   const nextId = ref(2)
 
-  const workoutplans = ref<WorkoutPlan[]>([
+  const trainingplans = ref<Trainingplan[]>([
     {
       id: 1,
       name: "Trainingplan 1",
@@ -25,8 +25,8 @@ export const useWorkoutPlanStore = defineStore("workoutPlan", () => {
     },
   ])
 
-  const addWorkoutPlan = (name: string, selectedExercises: Exercise[]) => {
-    workoutplans.value.push({
+  const addTrainingplan = (name: string, selectedExercises: Exercise[]) => {
+    trainingplans.value.push({
       id: nextId.value++,
       name,
       exercises: selectedExercises,
@@ -34,7 +34,7 @@ export const useWorkoutPlanStore = defineStore("workoutPlan", () => {
   }
 
   return {
-    workoutplans,
-    addWorkoutPlan,
+    trainingplans,
+    addTrainingplan,
   }
 })

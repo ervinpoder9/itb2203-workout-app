@@ -1,5 +1,5 @@
 <template>
-  <div v-if="workoutplans.length">
+  <div v-if="trainingplans.length">
     <h2 class="font-bold mb-2">My Training Plans</h2>
 
     <UButton 
@@ -10,7 +10,7 @@
 
     <ul>
       <li
-        v-for="plan in workoutplans"
+        v-for="plan in trainingplans"
         :key="plan.id"
         class="border rounded p-3 mb-3 shadow-sm"
       >
@@ -36,11 +36,11 @@
 </template>
 
 <script setup lang="ts">
-import { useWorkoutPlanStore } from "@/stores/workoutplans"
+import { useWorkoutPlanStore } from "~/stores/trainingplans"
 
-const { workoutplans } = useWorkoutPlanStore()
+const { trainingplans } = useWorkoutPlanStore()
 
 async function createTrainingplan() {
-  await navigateTo('/createWorkoutplan')
+  await navigateTo('/createTrainingplan')
 }
 </script>

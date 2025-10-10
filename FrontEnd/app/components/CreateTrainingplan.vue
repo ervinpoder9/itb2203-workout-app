@@ -4,7 +4,7 @@
 
     <div class="m-4">
       <input
-        v-model="workoutName"
+        v-model="trainingName"
         placeholder="Title"
         class="border p-2 pl-4 w-full rounded"
       >
@@ -39,7 +39,7 @@
   <div class="mt-4 pl-4">
     <UButton
       class="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 transition"
-      @click="createWorkout"
+      @click="createTraining"
     >
       Create trainingplan
     </Ubutton>
@@ -50,22 +50,22 @@
 <script setup lang="ts">
 import { ref } from "vue"
 import { useWorkoutStore } from "@/stores/exercises"
-import { useWorkoutPlanStore } from "@/stores/workoutplans"
+import { useWorkoutPlanStore as useTrainingplanStore } from "~/stores/trainingplans"
 
 const { exercises } = useWorkoutStore()
-const { addWorkoutPlan } = useWorkoutPlanStore()
+const { addTrainingplan } = useTrainingplanStore()
 
-const workoutName = ref("")
+const trainingName = ref("")
 const selectedExercises = ref([])
 
 const titleError = ref(false)
 const exerciseError = ref(false)
 
-async function createWorkout() {
+async function createTraining() {
   titleError.value = false
   exerciseError.value = false
 
-  if (!workoutName.value) {
+  if (!trainingName.value) {
     titleError.value = true
   }
 
@@ -77,9 +77,9 @@ async function createWorkout() {
     return
   }
 
-  await addWorkoutPlan(workoutName.value, selectedExercises.value)
+  await addTrainingplan(trainingName.value, selectedExercises.value)
 
-  workoutName.value = ""
+  trainingName.value = ""
   selectedExercises.value = []
 
   await navigateTo("/trainingplans")
