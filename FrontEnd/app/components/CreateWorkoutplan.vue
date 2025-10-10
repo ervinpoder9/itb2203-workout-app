@@ -82,6 +82,6 @@ async function createWorkout() {
   workoutName.value = ""
   selectedExercises.value = []
 
-  await navigateTo("/exercises")
+  await navigateTo("/trainingplans")
 }
 </script>
