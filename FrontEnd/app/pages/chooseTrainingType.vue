@@ -1,6 +1,6 @@
 <template>
   <div class="centered-wrapper">
-    <ChooseWorkoutTypeButtons />
+    <ChooseTrainingTypeButtons />
   </div>
 </template>
 
