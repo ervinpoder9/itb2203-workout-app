@@ -20,6 +20,6 @@ async function onSubmitNewWorkout() {
 }
 
 async function onSubmitChooseTraining() {
-  await navigateTo('/workoutplan')
+  await navigateTo('/trainingplans')
 }
 </script>
