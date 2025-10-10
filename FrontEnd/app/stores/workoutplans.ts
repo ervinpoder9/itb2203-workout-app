@@ -13,7 +13,7 @@ export const useWorkoutPlanStore = defineStore("workoutPlan", () => {
 
   const workoutPlans = ref<WorkoutPlan[]>([])
 
-    const addWorkoutPlan = (name: string, exercises: Exercise[]) => {
+  const addWorkoutPlan = async (name: string, exercises: Exercise[]) => {
     workoutPlans.value.push({
       id: nextId.value++,
       name,
