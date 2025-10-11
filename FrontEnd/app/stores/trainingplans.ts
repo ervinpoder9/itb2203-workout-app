@@ -1,6 +1,6 @@
 import { ref } from "vue"
 import { defineStore, storeToRefs } from "pinia"
-import { useWorkoutStore } from "@/stores/exercises"
+import { useWorkoutStore, type Exercise } from "@/stores/exercises"
 
 export interface Trainingplan {
   id: number
@@ -8,7 +8,7 @@ export interface Trainingplan {
   exercises: Exercise[]
 }
 
-export const useWorkoutPlanStore = defineStore("workoutPlan", () => {
+export const useTrainingplanStore = defineStore("workoutPlan", () => {
   const exercisesStore = useWorkoutStore()
   const { exercises } = storeToRefs(exercisesStore)
 
@@ -20,21 +20,38 @@ export const useWorkoutPlanStore = defineStore("workoutPlan", () => {
       name: "Trainingplan 1",
       exercises: [exercises.value[0], exercises.value[1]].filter(
         (ex): ex is Exercise => ex !== undefined
-),
-
+      ),
     },
   ])
 
-  const addTrainingplan = (name: string, selectedExercises: Exercise[]) => {
+  const addTrainingplan = (trainingplan: Omit<Trainingplan, "id">) => {
     trainingplans.value.push({
+      ...trainingplan,
       id: nextId.value++,
-      name,
-      exercises: selectedExercises,
+      exercises: trainingplan.exercises
     })
+  }
+
+  const removeTrainingplan = (id: number) => {
+    trainingplans.value = trainingplans.value.filter((trainingplan) => trainingplan.id !== id)
+  }
+
+  const updateTrainingplan = (updated: Trainingplan) => {
+    const index = trainingplans.value.findIndex((plan) => plan.id === updated.id)
+    if (index !== -1) {
+      trainingplans.value[index] = { ...updated }
+    }
+  }
+
+  const getTrainingplanById = (id: number): Trainingplan | undefined => {
+    return trainingplans.value.find((ex) => ex.id === id)
   }
 
   return {
     trainingplans,
     addTrainingplan,
+    removeTrainingplan,
+    updateTrainingplan,
+    getTrainingplanById
   }
 })
