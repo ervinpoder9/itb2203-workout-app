@@ -1,5 +1,5 @@
 <template>
   <div>
-    <TrainingplansList />
+    <TrainingplansList title="Trainingplans page"/>
   </div>
 </template>

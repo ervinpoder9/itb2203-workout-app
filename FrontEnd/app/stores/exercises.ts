@@ -77,11 +77,16 @@ export const useWorkoutStore = defineStore("workout", () => {
     }
   }
 
+  const getAllExercises = async () => {
+    return exercises.value  = [...exercises.value]
+  }
+
   return {
     exercises,
     addExercise,
     removeExercise,
     getExerciseById,
     updateExercise,
+    getAllExercises
   }
 })
