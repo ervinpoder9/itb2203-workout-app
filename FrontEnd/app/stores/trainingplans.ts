@@ -28,7 +28,7 @@ export const useTrainingplanStore = defineStore("workoutPlan", () => {
     trainingplans.value.push({
       ...trainingplan,
       id: nextId.value++,
-      exercises: exercises.value
+      exercises: trainingplan.exercises
     })
   }
 

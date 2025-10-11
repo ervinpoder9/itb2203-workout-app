@@ -21,7 +21,7 @@
           <input
             v-model="state.exercises"
             type="checkbox"
-            :value="exercise.id"
+            :value="exercise"
             class="cursor-pointer"
           >
           <span>{{ exercise.name }}</span>
