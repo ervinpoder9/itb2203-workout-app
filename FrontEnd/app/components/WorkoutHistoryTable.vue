@@ -2,7 +2,6 @@
   <div class="max-w-6xl mx-auto px-4 py-8">
     <h1 class="text-2xl font-semibold mb-4">Treeningute ajalugu</h1>
 
-    <!-- Peamine tabel kõigi treeningute kohta -->
     <div class="overflow-x-auto rounded-xl border">
       <table class="min-w-full text-sm">
         <thead class="bg-gray-50">
@@ -29,7 +28,6 @@
       </table>
     </div>
 
-    <!-- Klikitud treeningu detailne harjutuste ajalugu -->
     <div v-if="selectedSession" class="mt-8">
       <h2 class="text-xl font-medium mb-4">{{ formatDate(selectedSession.date) }} – Harjutused</h2>
 
@@ -86,7 +84,6 @@ interface WorkoutSession {
   exercises: ExerciseEntry[]
 }
 
-// Näidisandmed (asenda hiljem päris andmetega või Pinia store'ist)
 const sessions = ref<WorkoutSession[]>([
   {
     id: '1',
