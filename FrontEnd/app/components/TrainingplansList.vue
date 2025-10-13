@@ -58,6 +58,4 @@ const columns: TableColumn<Trainingplan>[] = [
       ]),
   },
 ]
-
-
 </script>

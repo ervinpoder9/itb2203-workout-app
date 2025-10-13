@@ -36,7 +36,7 @@ const columns: TableColumn<Exercise>[] = [
         h(
           "button",
           {
-            onClick: () => router.push(`/edit/${row.original.id}`),
+            onClick: () => router.push(`/edit/exercises/${row.original.id}`),
             class:
               "px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 transition",
           },
