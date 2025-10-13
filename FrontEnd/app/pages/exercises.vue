@@ -9,4 +9,3 @@
     <ExercisesList title="Exercises page" />
   </div>
 </template>
-
