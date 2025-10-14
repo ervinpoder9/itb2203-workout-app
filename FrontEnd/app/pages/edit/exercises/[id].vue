@@ -10,91 +10,73 @@
       <UInput v-model="state.name" />
     </UFormField>
 
-  <div>
-      <label class="block font-semibold mb-2">Select exercises</label>
-      <div v-if="exercises.length">
-        <div
-          v-for="exercise in exercises"
-          :key="exercise.id"
-          class="flex items-center space-x-2 mb-1"
-        >
-          <input
-            v-model="state.exercises"
-            type="checkbox"
-            :value="exercise.id"
-            class="cursor-pointer"
-          >
-          <span>{{ exercise.name }}</span>
-        </div>
-      </div>
-      <p v-else class="text-gray-500 text-sm">No exercises available.</p>
-    </div>
+    <UFormField label="Description" name="description">
+      <UInput v-model="state.description" />
+    </UFormField>
 
-    <div class="mt-4 pl-4">
-      <UButton
-        type="submit"
-        class="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 transition"
-      >
-        Create training plan
-      </UButton>
+    <UFormField label="Difficulty" name="difficulty">
+      <UInput v-model="state.difficulty" />
+    </UFormField>
+
+    <UFormField label="Repetitions" name="repetitions">
+      <UInput v-model="state.repetitions" />
+    </UFormField>
+
+    <UFormField label="Sets" name="sets">
+      <UInput v-model="state.sets" />
+    </UFormField>
+
+    <UFormField label="Time" name="time">
+      <UInput v-model="state.time" />
+    </UFormField>
+
+    <UFormField label="Comments" name="comments">
+      <UInput v-model="state.comments" />
+    </UFormField>
+
+    <div class="flex gap-2">
+      <UButton type="submit">Save</UButton>
+      <UButton as="NuxtLink" to="/exercises">Cancel</UButton>
     </div>
   </UForm>
 </template>
 
 <script setup lang="ts">
-import { reactive, computed, onMounted } from "vue"
-import type { FormError, FormErrorEvent } from "@nuxt/ui"
-import { useRoute, useRouter } from "vue-router"
-import { useTrainingplanStore } from "@/stores/trainingplans"
-import { useWorkoutStore } from "@/stores/exercises"
-import type { Trainingplan } from "@/stores/trainingplans"
 import type { Exercise } from "@/stores/exercises"
-
+import { useWorkoutStore } from "@/stores/exercises"
+import type { FormError, FormErrorEvent } from "@nuxt/ui"
 
 const route = useRoute()
 const router = useRouter()
-const { getTrainingplanById, updateTrainingplan } = useTrainingplanStore()
-const exerciseStore = useWorkoutStore()
-const exercises = computed(() => exerciseStore.exercises)
+const { getExerciseById, updateExercise } = useWorkoutStore()
 
-// ---- tee kindlaks, et harjutused on laetud
-onMounted(async () => {
-  if (!exerciseStore.exercises.length) {
-    await exerciseStore.getAllExercises()
-  }
+const exerciseId = Number(route.params.id)
+const existingExercise = getExerciseById(exerciseId)
+
+if (!existingExercise) {
+  router.push("/exercises")
+}
+
+const state = reactive<Exercise>({
+  id: existingExercise?.id || 0,
+  name: existingExercise?.name || "",
+  description: existingExercise?.description || "",
+  difficulty: existingExercise?.difficulty || "",
+  repetitions: existingExercise?.repetitions || "",
+  sets: existingExercise?.sets || "",
+  time: existingExercise?.time || "",
+  comments: existingExercise?.comments || "",
 })
 
-// ---- lae olemasolev plaan
-const trainingplanId = Number(route.params.id)
-const existingTrainingplan = getTrainingplanById(trainingplanId)
-if (!existingTrainingplan) router.push("/trainingplans")
-
-// ---- Vormi state (kasutab ID-sid, mitte Exercise-objekte)
-const state = reactive({
-  id: existingTrainingplan?.id ?? 0,
-  name: existingTrainingplan?.name ?? "",
-  exercises: existingTrainingplan?.exercises.map(ex => ex.id) ?? [] as number[],
-})
-
-const validate = (state: Trainingplan): FormError[] => {
+const validate = (state: Exercise): FormError[] => {
   const errors: FormError[] = []
   if (!state.name) errors.push({ name: "name", message: "Required" })
   return errors
 }
 
 async function onSubmit() {
-  const selectedExercises: Exercise[] = exercises.value.filter(ex =>
-    state.exercises.includes(ex.id)
-  )
-
-  const updatedPlan: Trainingplan = {
-    ...existingTrainingplan!,
-    name: state.name,
-    exercises: selectedExercises,
-  }
-
-  await updateTrainingplan(updatedPlan)
-  await router.push("/trainingplans")
+  await updateExercise({ ...state })
+  await router.push("/exercises")
 }
 
 async function onError(event: FormErrorEvent) {
