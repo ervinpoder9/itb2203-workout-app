@@ -40,7 +40,7 @@
 
         <div class="flex justify-between mt-6">
           <UButton type="submit" class="px-6">Save</UButton>
-          <UButton as="NuxtLink" to="/exercises" variant="soft" color="gray" class="px-6">Cancel</UButton>
+          <UButton as="NuxtLink" to="/exercises" variant="soft" class="px-6">Cancel</UButton>
         </div>
       </UForm>
     </div>
