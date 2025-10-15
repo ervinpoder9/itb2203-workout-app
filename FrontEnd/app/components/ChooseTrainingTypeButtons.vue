@@ -1,16 +1,15 @@
 <template>
-  <UButton 
-    class="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 transition text-center"
-    @click="onSubmitNewWorkout">
-       Create exercises
-  </UButton>
+  <div class="button-container">
+    <UButton @click="onSubmitNewWorkout">
+      Create exercises
+    </UButton>
 
-  <UButton 
-    class="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 transition text-center"
-    @click="onSubmitChooseTraining">
+    <UButton @click="onSubmitChooseTraining">
       Create trainingplans
-  </UButton>
+    </UButton>
+  </div>
 </template>
+
 <script setup lang="ts">
 import { navigateTo } from '#app'
 
@@ -22,3 +21,30 @@ async function onSubmitChooseTraining() {
   await navigateTo('/trainingplans')
 }
 </script>
+
+<style scoped>
+.button-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 40px;
+  height: 100vh;
+}
+
+.button-container :deep(button) {
+  font-size: 32px;
+  padding: 20px 40px;
+  min-width: 200px;
+  text-align: center;
+  border-radius: 8px;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.button-container :deep(button:hover) {
+  background-color: #45a049;
+}
+</style>
