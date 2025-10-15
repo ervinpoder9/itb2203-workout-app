@@ -1,45 +1,52 @@
 <template>
-  <UForm
-    :validate="validate"
-    :state="state"
-    class="space-y-4"
-    @submit="onSubmit"
-    @error="onError"
-  >
-    <UFormField label="Name" name="name">
-      <UInput v-model="state.name" />
-    </UFormField>
+  <div class="flex justify-center items-center min-h-screen bg-gray-50">
+    <div class="bg-white shadow-lg rounded-xl p-8 w-full max-w-lg border border-green-200">
+      <h2 class="text-2xl font-semibold text-center mb-6 text-green-600">Edit Exercise</h2>
 
-    <UFormField label="Description" name="description">
-      <UInput v-model="state.description" />
-    </UFormField>
+      <UForm
+        :validate="validate"
+        :state="state"
+        class="space-y-4"
+        @submit="onSubmit"
+        @error="onError"
+      >
+        <UFormField label="Name" name="name">
+          <UInput v-model="state.name" />
+        </UFormField>
 
-    <UFormField label="Difficulty" name="difficulty">
-      <UInput v-model="state.difficulty" />
-    </UFormField>
+        <UFormField label="Description" name="description">
+          <UInput v-model="state.description" />
+        </UFormField>
 
-    <UFormField label="Repetitions" name="repetitions">
-      <UInput v-model="state.repetitions" />
-    </UFormField>
+        <UFormField label="Difficulty" name="difficulty">
+          <UInput v-model="state.difficulty" />
+        </UFormField>
 
-    <UFormField label="Sets" name="sets">
-      <UInput v-model="state.sets" />
-    </UFormField>
+        <UFormField label="Repetitions" name="repetitions">
+          <UInput v-model="state.repetitions" />
+        </UFormField>
 
-    <UFormField label="Time" name="time">
-      <UInput v-model="state.time" />
-    </UFormField>
+        <UFormField label="Sets" name="sets">
+          <UInput v-model="state.sets" />
+        </UFormField>
 
-    <UFormField label="Comments" name="comments">
-      <UInput v-model="state.comments" />
-    </UFormField>
+        <UFormField label="Time" name="time">
+          <UInput v-model="state.time" />
+        </UFormField>
 
-    <div class="flex gap-2">
-      <UButton type="submit">Save</UButton>
-      <UButton as="NuxtLink" to="/exercises">Cancel</UButton>
+        <UFormField label="Comments" name="comments">
+          <UInput v-model="state.comments" />
+        </UFormField>
+
+        <div class="flex justify-between mt-6">
+          <UButton type="submit" class="px-6">Save</UButton>
+          <UButton as="NuxtLink" to="/exercises" variant="soft" class="px-6">Cancel</UButton>
+        </div>
+      </UForm>
     </div>
-  </UForm>
+  </div>
 </template>
+
 
 <script setup lang="ts">
 import type { Exercise } from "@/stores/exercises"
