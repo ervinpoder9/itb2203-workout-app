@@ -1,7 +1,7 @@
 <template>
   <UButton 
     class="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 transition text-center"
-    @click="onSubmitChooseTraining">
+    @click="onSubmitNewWorkout">
        Create exercises
   </UButton>
 
