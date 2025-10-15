@@ -1,45 +1,53 @@
 <template>
-  <UForm
-    :validate="validate"
-    :state="state"
-    class="space-y-4"
-    @submit="onSubmit"
-    @error="onError"
-  >
-    <UFormField label="Name" name="name">
-      <UInput v-model="state.name" />
-    </UFormField>
+  <div class="flex justify-center items-center min-h-screen bg-gray-50">
+    <div class="bg-white shadow-lg rounded-xl p-8 w-full max-w-lg border border-green-200">
+      <h2 class="text-2xl font-semibold text-center mb-6 text-green-600">Edit Training Plan</h2>
 
-  <div>
-      <label class="block font-semibold mb-2">Select exercises</label>
-      <div v-if="exercises.length">
-        <div
-          v-for="exercise in exercises"
-          :key="exercise.id"
-          class="flex items-center space-x-2 mb-1"
-        >
-          <input
-            v-model="state.exercises"
-            type="checkbox"
-            :value="exercise.id"
-            class="cursor-pointer"
-          >
-          <span>{{ exercise.name }}</span>
-        </div>
-      </div>
-      <p v-else class="text-gray-500 text-sm">No exercises available.</p>
-    </div>
-
-    <div class="mt-4 pl-4">
-      <UButton
-        type="submit"
-        class="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 transition"
+      <UForm
+        :validate="validate"
+        :state="state"
+        class="space-y-4"
+        @submit="onSubmit"
+        @error="onError"
       >
-        Create training plan
-      </UButton>
+        <UFormField label="Name" name="name">
+          <UInput v-model="state.name" />
+        </UFormField>
+
+        <div>
+          <label class="block font-medium mb-2 text-gray-700">Select exercises</label>
+          <div
+            v-if="exercises.length"
+            class="bg-gray-50 border rounded-lg p-3 max-h-52 overflow-y-auto"
+          >
+            <div
+              v-for="exercise in exercises"
+              :key="exercise.id"
+              class="flex items-center space-x-2 mb-2"
+            >
+              <input
+                v-model="state.exercises"
+                type="checkbox"
+                :value="exercise.id"
+                class="cursor-pointer accent-green-500"
+              >
+              <span class="text-gray-700">{{ exercise.name }}</span>
+            </div>
+          </div>
+          <p v-else class="text-gray-500 text-sm">No exercises available.</p>
+        </div>
+
+        <div class="flex justify-between mt-6">
+          <UButton type="submit" class="px-6">Save</UButton>
+          <UButton as="NuxtLink" to="/trainingplans" variant="soft" class="px-6">
+            Cancel
+          </UButton>
+        </div>
+      </UForm>
     </div>
-  </UForm>
+  </div>
 </template>
+
 
 <script setup lang="ts">
 import { reactive, computed, onMounted } from "vue"
@@ -57,19 +65,16 @@ const { getTrainingplanById, updateTrainingplan } = useTrainingplanStore()
 const exerciseStore = useWorkoutStore()
 const exercises = computed(() => exerciseStore.exercises)
 
-// ---- tee kindlaks, et harjutused on laetud
 onMounted(async () => {
   if (!exerciseStore.exercises.length) {
     await exerciseStore.getAllExercises()
   }
 })
 
-// ---- lae olemasolev plaan
 const trainingplanId = Number(route.params.id)
 const existingTrainingplan = getTrainingplanById(trainingplanId)
 if (!existingTrainingplan) router.push("/trainingplans")
 
-// ---- Vormi state (kasutab ID-sid, mitte Exercise-objekte)
 const state = reactive({
   id: existingTrainingplan?.id ?? 0,
   name: existingTrainingplan?.name ?? "",
