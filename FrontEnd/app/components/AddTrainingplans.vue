@@ -7,64 +7,68 @@
       :validate="validate" 
       :state="state" 
       class="space-y-4" 
-      @submit="onSubmit">
-        <UFormField label="Nimi" name="name">
-          <UInput v-model="state.name" />
-        </UFormField>
+      @submit="onSubmit"
+      >
+      <UFormField label="Nimi" name="name">
+        <UInput v-model="state.name" />
+      </UFormField>
 
       <select id="category" v-model="selectedCategory" class="border rounded p-2 w-full">
         <option value="" disabled>Select category</option>
-        <option v-for="cat in categoryOptions" :key="cat.value" :value="cat.value">{{ cat.label }}</option>
+        <option v-for="cat in categoryOptions" :key="cat.value" :value="cat.value">
+          {{ cat.label }}
+        </option>
       </select>
 
-        <div>
-          <label class="block font-medium mb-2 text-gray-700">Vali harjutused</label>
-          <div
-            v-if="filteredExercises.length"
-            class="bg-gray-50 border rounded-lg p-3 max-h-52 overflow-y-auto"
-          >
-            <div
-              v-for="exercise in filteredExercises"
-              :key="exercise.id"
-              class="flex items-center space-x-2 mb-2"
-            >
-              <input
-                v-model="state.exercises"
-                type="checkbox"
-                :value="exercise"
-                class="cursor-pointer accent-green-500"
-              >
-              <span class="text-gray-700">{{ exercise.name }}</span>
-            </div>
+      <div class="mt-4">
+        <h3 class="font-medium mb-2">Harjutused</h3>
+        <div v-if="paginatedExercises.length" class="border rounded p-3 max-h-64 overflow-y-auto">
+          <div v-for="exercise in paginatedExercises" :key="exercise.id" class="flex items-center mb-2">
+            <input v-model="state.exercises" type="checkbox" :value="exercise" class="mr-2">
+            <span>{{ exercise.name }}</span>
           </div>
-          <p v-else class="text-gray-500 text-sm">Valitud kategoorias pole harjutusi.</p>
+        </div>
+        <p v-else class="text-gray-500 text-sm">Valitud kategoorias pole harjutusi.</p>
+      </div>
+
+      <div class="flex justify-between mt-2">
+        <button :disabled="page === 1" class="px-3 py-1 border rounded disabled:opacity-50" @click="prevPage">Previous</button>
+        <button :disabled="page === totalPages" class="px-3 py-1 border rounded disabled:opacity-50" @click="nextPage">Next</button>
+      </div>
+
+      <div class="mt-4">
+        <h3>Valitud harjutused:</h3>
+          <ul>
+            <li v-for="ex in state.exercises" :key="ex.id">{{ ex.name }}</li>
+          </ul>
         </div>
 
-        <div class="flex justify-between mt-6">
+        <div class="flex justify-between mt-4">
           <UButton type="submit" class="px-6">Loo</UButton>
           <UButton as="NuxtLink" to="/trainingplans" variant="soft" class="px-6">Tühista</UButton>
         </div>
-      </uform>
+      </UForm>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { reactive, computed, ref } from "vue"
-import { useWorkoutStore, ExerciseCategory } from "@/stores/exercises"
+import { reactive, ref, computed } from "vue"
+import { useWorkoutStore, ExerciseCategory, type Exercise } from "@/stores/exercises"
 import { useTrainingplanStore } from "@/stores/trainingplans"
 import type { Trainingplan } from "@/stores/trainingplans"
 import type { FormError } from "@nuxt/ui"
 
 const workoutStore = useWorkoutStore()
 const { addTrainingplan } = useTrainingplanStore()
-
 const exercises = workoutStore.exercises
-const selectedCategory = ref<string>("")
 
-const categoryOptions = Object.values(ExerciseCategory).map((label) => ({
+const selectedCategory = ref<ExerciseCategory | "">("")
+
+
+const categoryOptions = Object.values(ExerciseCategory).map(label => ({
   label,
-  value: label,
+  value: label as ExerciseCategory,
 }))
 
 const filteredExercises = computed(() => {
@@ -72,10 +76,24 @@ const filteredExercises = computed(() => {
   return exercises.filter(ex => ex.category === selectedCategory.value)
 })
 
+const page = ref(1)
+const pageSize = 7
+const totalPages = computed(() => Math.ceil(filteredExercises.value.length / pageSize))
+const paginatedExercises = computed(() => {
+  const start = (page.value - 1) * pageSize
+  return filteredExercises.value.slice(start, start + pageSize)
+})
+function nextPage() {
+  if (page.value < totalPages.value) page.value++
+}
+function prevPage() {
+  if (page.value > 1) page.value--
+}
+
 const state = reactive<Trainingplan>({
   id: 0,
   name: "",
-  exercises: [],
+  exercises: [] as Exercise[],
 })
 
 const validate = (state: Trainingplan): FormError[] => {
