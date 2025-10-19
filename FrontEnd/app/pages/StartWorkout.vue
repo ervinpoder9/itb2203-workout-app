@@ -24,9 +24,9 @@
         </div>
         
         <button
-          @click="addExerciseToWorkout"
           :disabled="!selectedExerciseId"
           class="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed transition"
+          @click="addExerciseToWorkout"
         >
           Add to Workout
         </button>
@@ -49,8 +49,8 @@
           <div class="flex justify-between items-start mb-3">
             <h3 class="text-lg font-semibold">{{ item.exercise.name }}</h3>
             <button
-              @click="removeExercise(index)"
               class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600 transition text-sm"
+              @click="removeExercise(index)"
             >
               Remove
             </button>
@@ -64,7 +64,7 @@
                 type="text"
                 placeholder="e.g. 50"
                 class="w-full border border-gray-300 rounded px-3 py-2"
-              />
+              >
             </div>
 
             <div>
@@ -74,7 +74,7 @@
                 type="text"
                 placeholder="e.g. 10"
                 class="w-full border border-gray-300 rounded px-3 py-2"
-              />
+              >
             </div>
 
             <div>
@@ -84,7 +84,7 @@
                 type="text"
                 placeholder="e.g. 3"
                 class="w-full border border-gray-300 rounded px-3 py-2"
-              />
+              >
             </div>
 
             <div>
@@ -94,7 +94,7 @@
                 type="text"
                 placeholder="e.g. 60s"
                 class="w-full border border-gray-300 rounded px-3 py-2"
-              />
+              >
             </div>
           </div>
         </div>
@@ -102,15 +102,15 @@
 
       <div v-if="workoutExercises.length > 0" class="flex gap-4 mt-6 pt-6 border-t">
         <button
-          @click="saveWorkout"
           class="flex-1 px-6 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition font-semibold"
+          @click="saveWorkout"
         >
           Save Workout
         </button>
         
         <button
-          @click="discardWorkout"
           class="flex-1 px-6 py-3 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition font-semibold"
+          @click="discardWorkout"
         >
           Discard Workout
         </button>

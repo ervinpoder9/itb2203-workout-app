@@ -58,7 +58,7 @@
         </table>
       </div>
 
-      <button @click="selectedSession = null" class="mt-4 px-4 py-2 border rounded-md">
+      <button class="mt-4 px-4 py-2 border rounded-md" @click="selectedSession = null">
         ← Tagasi
       </button>
     </div>
