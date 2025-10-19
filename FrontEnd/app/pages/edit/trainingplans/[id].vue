@@ -15,13 +15,27 @@
         </UFormField>
 
         <div>
+          <label for="category" class="block mb-1 font-medium">Category</label>
+          <select
+            id="category"
+            v-model="state.category"
+            class="border rounded p-2 w-full"
+          >
+            <option value="" disabled>Select category</option>
+            <option v-for="cat in categoryOptions" :key="cat.value" :value="cat.value">
+              {{ cat.label }}
+            </option>
+          </select>
+        </div>
+
+        <div>
           <label class="block font-medium mb-2 text-gray-700">Select exercises</label>
           <div
-            v-if="exercises.length"
+            v-if="filteredExercises.length"
             class="bg-gray-50 border rounded-lg p-3 max-h-52 overflow-y-auto"
           >
             <div
-              v-for="exercise in exercises"
+              v-for="exercise in filteredExercises"
               :key="exercise.id"
               class="flex items-center space-x-2 mb-2"
             >
@@ -34,7 +48,7 @@
               <span class="text-gray-700">{{ exercise.name }}</span>
             </div>
           </div>
-          <p v-else class="text-gray-500 text-sm">No exercises available.</p>
+          <p v-else class="text-gray-500 text-sm">No exercises available for this category.</p>
         </div>
 
         <div class="flex justify-between mt-6">
@@ -48,16 +62,13 @@
   </div>
 </template>
 
-
 <script setup lang="ts">
 import { reactive, computed, onMounted } from "vue"
-import type { FormError, FormErrorEvent } from "@nuxt/ui"
 import { useRoute, useRouter } from "vue-router"
 import { useTrainingplanStore } from "@/stores/trainingplans"
-import { useWorkoutStore } from "@/stores/exercises"
+import { useWorkoutStore, ExerciseCategory, type Exercise } from "@/stores/exercises"
 import type { Trainingplan } from "@/stores/trainingplans"
-import type { Exercise } from "@/stores/exercises"
-
+import type { FormError, FormErrorEvent } from "@nuxt/ui"
 
 const route = useRoute()
 const router = useRouter()
@@ -75,10 +86,21 @@ const trainingplanId = Number(route.params.id)
 const existingTrainingplan = getTrainingplanById(trainingplanId)
 if (!existingTrainingplan) router.push("/trainingplans")
 
+const categoryOptions = Object.values(ExerciseCategory).map((label) => ({
+  label,
+  value: label,
+}))
+
 const state = reactive({
   id: existingTrainingplan?.id ?? 0,
   name: existingTrainingplan?.name ?? "",
   exercises: existingTrainingplan?.exercises.map(ex => ex.id) ?? [] as number[],
+  category: existingTrainingplan?.exercises[0]?.category ?? "",
+})
+
+const filteredExercises = computed(() => {
+  if (!state.category) return exercises.value
+  return exercises.value.filter(ex => ex.category === state.category)
 })
 
 const validate = (state: Trainingplan): FormError[] => {

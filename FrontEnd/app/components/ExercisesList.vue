@@ -28,6 +28,7 @@ const columns: TableColumn<Exercise>[] = [
   { accessorKey: "sets", header: "Sets" },
   { accessorKey: "time", header: "Time" },
   { accessorKey: "comments", header: "Comments" },
+  { accessorKey: "category", header: "Category" },
   {
     accessorKey: "actions",
     header: "Actions",

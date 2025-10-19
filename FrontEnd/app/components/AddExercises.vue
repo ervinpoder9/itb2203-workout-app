@@ -14,6 +14,20 @@
           <UInput v-model="state.name" />
         </UFormField>
 
+        <div>
+          <label for="category" class="block mb-1 font-medium">Category</label>
+          <select
+            id="category"
+            v-model="state.category"
+            class="border rounded p-2 w-full"
+          >
+            <option value="" disabled>Select category</option>
+            <option v-for="cat in categoryOptions" :key="cat.value" :value="cat.value">
+              {{ cat.label }}
+            </option>
+          </select>
+        </div>
+
         <UFormField label="Description" name="description">
           <UInput v-model="state.description" />
         </UFormField>
@@ -47,10 +61,9 @@
   </div>
 </template>
 
-
 <script setup lang="ts">
-import type { Exercise } from "@/stores/exercises"
-import { useWorkoutStore } from "@/stores/exercises"
+import { reactive } from "vue"
+import { useWorkoutStore, ExerciseCategory, type Exercise } from "@/stores/exercises"
 import type { FormError, FormErrorEvent } from "@nuxt/ui"
 
 const { addExercise } = useWorkoutStore()
@@ -64,11 +77,18 @@ const state = reactive<Exercise>({
   sets: "",
   time: "",
   comments: "",
+  category: null,
 })
+
+const categoryOptions = Object.values(ExerciseCategory).map((label) => ({
+  label,
+  value: label,
+}))
 
 const validate = (state: Exercise): FormError[] => {
   const errors: FormError[] = []
   if (!state.name) errors.push({ name: "name", message: "Required" })
+  if (!state.category) errors.push({ name: "category", message: "Select category" })
   return errors
 }
 

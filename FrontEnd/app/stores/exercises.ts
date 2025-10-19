@@ -10,6 +10,16 @@ export interface Exercise {
   time: string
   comments: string
   sets: string
+  category: ExerciseCategory | null
+}
+
+export enum ExerciseCategory {
+  LEGS = "Jalg",
+  BACK = "Selg",
+  SHOULDERS = "Õlad",
+  ARMS = "Käed",
+  CHEST = "Rind",
+  CORE = "Kõhulihased",
 }
 
 export const useWorkoutStore = defineStore("workout", () => {
@@ -18,44 +28,26 @@ export const useWorkoutStore = defineStore("workout", () => {
   const exercises = ref<Exercise[]>([
     {
       id: 1,
-      name: "Exercise 1",
-      description: "Description 1",
+      name: "Kükid",
+      description: "Jalalihaste harjutus",
       difficulty: "5kg",
       repetitions: "10",
       sets: "3",
       time: "60s",
-      comments: "Good",
+      comments: "Hea alguseks",
+      category: ExerciseCategory.LEGS,
     },
     {
       id: 2,
-      name: "Exercise 2",
-      description: "Description 2",
+      name: "Kangiga tõmme",
+      description: "Seljalihaste harjutus",
       difficulty: "10kg",
       repetitions: "8",
-      sets: "1",
+      sets: "3",
       time: "45s",
-      comments: "Hard",
-    },
-    {
-      id: 3,
-      name: "Exercise 3",
-      description: "Description 3",
-      difficulty: "",
-      repetitions: "",
-      sets: "",
-      time: "",
-      comments: "Not bad",
-    },
-    {
-      id: 4,
-      name: "Exercise 4",
-      description: "Description 4",
-      difficulty: "8kg",
-      repetitions: "15",
-      sets: "5",
-      time: "2min",
-      comments: "Record next time",
-    },
+      comments: "Raske",
+      category: ExerciseCategory.BACK,
+    }
   ])
 
   const addExercise = (exercise: Omit<Exercise, "id">) => {
