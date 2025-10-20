@@ -18,15 +18,11 @@
             <th class="p-3 text-left">Sets</th>
             <th class="p-3 text-left">Time</th>
             <th class="p-3 text-left">Comments</th>
-
-
-
-
           </tr>
         </thead>
         <tbody>
           <tr
-            v-for="ex in exercises"
+            v-for="ex in paginatedExercises"
             :key="ex.id"
             class="cursor-pointer hover:bg-gray-50 border-t"
             @click="selectExercise(ex)"
@@ -60,9 +56,26 @@
       </table>
     </div>
 
+    <div class="flex justify-between items-center mt-4">
+      <button
+        class="px-4 py-2 border rounded disabled:opacity-50"
+        :disabled="currentPage === 1"
+        @click="currentPage--"
+      >
+        Previous
+      </button>
+      <span>Page {{ currentPage }} of {{ totalPages }}</span>
+      <button
+        class="px-4 py-2 border rounded disabled:opacity-50"
+        :disabled="currentPage === totalPages"
+        @click="currentPage++"
+      >
+        Next
+      </button>
+    </div>
+
     <div v-if="selectedExercise" class="mt-8">
       <ExerciseTrainingplansView :exercise="selectedExercise" />
-
       <button
         class="mt-4 px-4 py-2 border rounded-md"
         @click="selectedExercise = null"
@@ -74,7 +87,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue"
+import { ref, computed } from "vue"
 import { useWorkoutStore, type Exercise } from "@/stores/exercises"
 import { storeToRefs } from "pinia"
 import { useRouter } from "vue-router"
@@ -97,4 +110,14 @@ function editExercise(id: number) {
 function deleteExercise(id: number) {
   workoutStore.removeExercise(id)
 }
+
+const currentPage = ref(1)
+const pageSize = 10
+
+const totalPages = computed(() => Math.ceil(exercises.value.length / pageSize))
+
+const paginatedExercises = computed(() => {
+  const start = (currentPage.value - 1) * pageSize
+  return exercises.value.slice(start, start + pageSize)
+})
 </script>
