@@ -1,58 +1,87 @@
 <template>
-  <div>
+  <div class="max-w-6xl mx-auto px-4 py-8">
+    <h1 class="text-2xl font-semibold mb-4">Exercises list</h1>
+
     <div v-if="exercises.length === 0">
-      No exercises available
+      <p class="text-gray-500">Ühtegi harjutust pole saadaval.</p>
     </div>
-    <UTable v-else :columns="columns" :data="exercises" class="flex-1" />
+
+    <div v-else class="overflow-x-auto rounded-xl border">
+      <table class="min-w-full text-sm">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="p-3 text-left">Nimi</th>
+            <th class="p-3 text-left">Kategooria</th>
+            <th class="p-3 text-left">Raskus</th>
+            <th class="p-3 text-left">Tegevused</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="ex in exercises"
+            :key="ex.id"
+            class="cursor-pointer hover:bg-gray-50 border-t"
+            @click="selectExercise(ex)"
+          >
+            <td class="p-3 font-medium">{{ ex.name }}</td>
+            <td class="p-3">{{ ex.category }}</td>
+            <td class="p-3">{{ ex.difficulty }}</td>
+            <td class="p-3">
+              <div class="flex gap-2">
+                <button
+                  class="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 transition"
+                  @click.stop="editExercise(ex.id)"
+                >
+                  Edit
+                </button>
+                <button
+                  class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600 transition"
+                  @click.stop="deleteExercise(ex.id)"
+                >
+                  Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div v-if="selectedExercise" class="mt-8">
+      <ExerciseTrainingplansView :exercise="selectedExercise" />
+
+      <button
+        class="mt-4 px-4 py-2 border rounded-md"
+        @click="selectedExercise = null"
+      >
+        Cancel
+      </button>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { h } from "vue"
-import type { TableColumn } from "@nuxt/ui"
-import { storeToRefs } from "pinia"
+import { ref } from "vue"
 import { useWorkoutStore, type Exercise } from "@/stores/exercises"
-
-defineProps<{ title: string }>()
+import { storeToRefs } from "pinia"
+import { useRouter } from "vue-router"
+import ExerciseTrainingplansView from "./ExerciseTrainingplanView.vue"
 
 const workoutStore = useWorkoutStore()
 const { exercises } = storeToRefs(workoutStore)
 const router = useRouter()
 
-const columns: TableColumn<Exercise>[] = [
-  { accessorKey: "id", header: "ID" },
-  { accessorKey: "name", header: "Name" },
-  { accessorKey: "description", header: "Description" },
-  { accessorKey: "difficulty", header: "Difficulty" },
-  { accessorKey: "repetitions", header: "Repetitions" },
-  { accessorKey: "sets", header: "Sets" },
-  { accessorKey: "time", header: "Time" },
-  { accessorKey: "comments", header: "Comments" },
-  { accessorKey: "category", header: "Category" },
-  {
-    accessorKey: "actions",
-    header: "Actions",
-    cell: ({ row }) =>
-      h("div", { class: "flex gap-2" }, [
-        h(
-          "button",
-          {
-            onClick: () => router.push(`/edit/exercises/${row.original.id}`),
-            class:
-              "px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 transition",
-          },
-          "Edit"
-        ),
-        h(
-          "button",
-          {
-            onClick: () => workoutStore.removeExercise(row.original.id),
-            class:
-              "px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 transition",
-          },
-          "Delete"
-        ),
-      ]),
-  },
-]
+const selectedExercise = ref<Exercise | null>(null)
+
+function selectExercise(exercise: Exercise) {
+  selectedExercise.value = exercise
+}
+
+function editExercise(id: number) {
+  router.push(`/edit/exercises/${id}`)
+}
+
+function deleteExercise(id: number) {
+  workoutStore.removeExercise(id)
+}
 </script>
