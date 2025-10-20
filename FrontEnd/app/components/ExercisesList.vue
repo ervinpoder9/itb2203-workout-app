@@ -1,58 +1,123 @@
 <template>
-  <div>
+  <div class="max-w-6xl mx-auto px-4 py-8">
+    <h1 class="text-2xl font-semibold mb-4">Exercises list</h1>
+
     <div v-if="exercises.length === 0">
-      No exercises available
+      <p class="text-gray-500">Ühtegi harjutust pole saadaval.</p>
     </div>
-    <UTable v-else :columns="columns" :data="exercises" class="flex-1" />
+
+    <div v-else class="overflow-x-auto rounded-xl border">
+      <table class="min-w-full text-sm">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="p-3 text-left">Name</th>
+            <th class="p-3 text-left">Category</th>
+            <th class="p-3 text-left">Description</th>
+            <th class="p-3 text-left">Difficulty</th>
+            <th class="p-3 text-left">Repetitions</th>
+            <th class="p-3 text-left">Sets</th>
+            <th class="p-3 text-left">Time</th>
+            <th class="p-3 text-left">Comments</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="ex in paginatedExercises"
+            :key="ex.id"
+            class="cursor-pointer hover:bg-gray-50 border-t"
+            @click="selectExercise(ex)"
+          >
+            <td class="p-3 font-medium">{{ ex.name }}</td>
+            <td class="p-3">{{ ex.category }}</td>
+            <td class="p-3">{{ ex.description }}</td>
+            <td class="p-3">{{ ex.difficulty }}</td>
+            <td class="p-3">{{ ex.repetitions }}</td>
+            <td class="p-3">{{ ex.sets }}</td>
+            <td class="p-3">{{ ex.time }}</td>
+            <td class="p-3">{{ ex.comments }}</td>
+            <td class="p-3">
+              <div class="flex gap-2">
+                <button
+                  class="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 transition"
+                  @click.stop="editExercise(ex.id)"
+                >
+                  Edit
+                </button>
+                <button
+                  class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600 transition"
+                  @click.stop="deleteExercise(ex.id)"
+                >
+                  Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="flex justify-between items-center mt-4">
+      <button
+        class="px-4 py-2 border rounded disabled:opacity-50"
+        :disabled="currentPage === 1"
+        @click="currentPage--"
+      >
+        Previous
+      </button>
+      <span>Page {{ currentPage }} of {{ totalPages }}</span>
+      <button
+        class="px-4 py-2 border rounded disabled:opacity-50"
+        :disabled="currentPage === totalPages"
+        @click="currentPage++"
+      >
+        Next
+      </button>
+    </div>
+
+    <div v-if="selectedExercise" class="mt-8">
+      <ExerciseTrainingplansView :exercise="selectedExercise" />
+      <button
+        class="mt-4 px-4 py-2 border rounded-md"
+        @click="selectedExercise = null"
+      >
+        Close
+      </button>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { h } from "vue"
-import type { TableColumn } from "@nuxt/ui"
-import { storeToRefs } from "pinia"
+import { ref, computed } from "vue"
 import { useWorkoutStore, type Exercise } from "@/stores/exercises"
-
-defineProps<{ title: string }>()
+import { storeToRefs } from "pinia"
+import { useRouter } from "vue-router"
+import ExerciseTrainingplansView from "./ExerciseTrainingplanView.vue"
 
 const workoutStore = useWorkoutStore()
 const { exercises } = storeToRefs(workoutStore)
 const router = useRouter()
 
-const columns: TableColumn<Exercise>[] = [
-  { accessorKey: "id", header: "ID" },
-  { accessorKey: "name", header: "Name" },
-  { accessorKey: "description", header: "Description" },
-  { accessorKey: "difficulty", header: "Difficulty" },
-  { accessorKey: "repetitions", header: "Repetitions" },
-  { accessorKey: "sets", header: "Sets" },
-  { accessorKey: "time", header: "Time" },
-  { accessorKey: "comments", header: "Comments" },
-  { accessorKey: "category", header: "Category" },
-  {
-    accessorKey: "actions",
-    header: "Actions",
-    cell: ({ row }) =>
-      h("div", { class: "flex gap-2" }, [
-        h(
-          "button",
-          {
-            onClick: () => router.push(`/edit/exercises/${row.original.id}`),
-            class:
-              "px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 transition",
-          },
-          "Edit"
-        ),
-        h(
-          "button",
-          {
-            onClick: () => workoutStore.removeExercise(row.original.id),
-            class:
-              "px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 transition",
-          },
-          "Delete"
-        ),
-      ]),
-  },
-]
+const selectedExercise = ref<Exercise | null>(null)
+
+function selectExercise(exercise: Exercise) {
+  selectedExercise.value = exercise
+}
+
+function editExercise(id: number) {
+  router.push(`/edit/exercises/${id}`)
+}
+
+function deleteExercise(id: number) {
+  workoutStore.removeExercise(id)
+}
+
+const currentPage = ref(1)
+const pageSize = 10
+
+const totalPages = computed(() => Math.ceil(exercises.value.length / pageSize))
+
+const paginatedExercises = computed(() => {
+  const start = (currentPage.value - 1) * pageSize
+  return exercises.value.slice(start, start + pageSize)
+})
 </script>
