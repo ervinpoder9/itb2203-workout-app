@@ -1,18 +1,18 @@
 <template>
   <div class="max-w-6xl mx-auto px-4 py-8">
-    <h1 class="text-2xl font-semibold mb-4">Treeningplaanid</h1>
+    <h1 class="text-2xl font-semibold mb-4">Trainingplans</h1>
 
     <div v-if="trainingplans.length === 0">
-      <p class="text-gray-500">Ühtegi treeningplaani pole saadaval.</p>
+      <p class="text-gray-500">No trainingplans available.</p>
     </div>
 
     <div v-else class="overflow-x-auto rounded-xl border">
       <table class="min-w-full text-sm">
         <thead class="bg-gray-50">
           <tr>
-            <th class="p-3 text-left">Nimi</th>
-            <th class="p-3 text-left">Harjutuste arv</th>
-            <th class="p-3 text-left">Tegevused</th>
+            <th class="p-3 text-left">Name</th>
+            <th class="p-3 text-left">Number of exercises</th>
+            <th class="p-3 text-left">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -45,15 +45,14 @@
       </table>
     </div>
 
-    <!-- Detailvaade -->
     <div v-if="selectedPlan" class="mt-8">
-      <h2 class="text-xl font-medium mb-4">{{ selectedPlan.name }} – Harjutused</h2>
+      <h2 class="text-xl font-medium mb-4">{{ selectedPlan.name }} – Exercises</h2>
 
       <div class="overflow-x-auto rounded-xl border">
         <table class="min-w-full text-sm">
           <thead class="bg-gray-50">
             <tr>
-              <th class="p-3 text-left">Harjutus</th>
+              <th class="p-3 text-left">Exercise</th>
             </tr>
           </thead>
           <tbody>
@@ -72,7 +71,7 @@
         class="mt-4 px-4 py-2 border rounded-md"
         @click="selectedPlan = null"
       >
-        ← Tagasi
+        Close
       </button>
     </div>
   </div>
