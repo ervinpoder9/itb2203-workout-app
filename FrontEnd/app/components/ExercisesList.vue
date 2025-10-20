@@ -10,10 +10,18 @@
       <table class="min-w-full text-sm">
         <thead class="bg-gray-50">
           <tr>
-            <th class="p-3 text-left">Nimi</th>
-            <th class="p-3 text-left">Kategooria</th>
-            <th class="p-3 text-left">Raskus</th>
-            <th class="p-3 text-left">Tegevused</th>
+            <th class="p-3 text-left">Name</th>
+            <th class="p-3 text-left">Category</th>
+            <th class="p-3 text-left">Description</th>
+            <th class="p-3 text-left">Difficulty</th>
+            <th class="p-3 text-left">Repetitions</th>
+            <th class="p-3 text-left">Sets</th>
+            <th class="p-3 text-left">Time</th>
+            <th class="p-3 text-left">Comments</th>
+
+
+
+
           </tr>
         </thead>
         <tbody>
@@ -25,7 +33,12 @@
           >
             <td class="p-3 font-medium">{{ ex.name }}</td>
             <td class="p-3">{{ ex.category }}</td>
+            <td class="p-3">{{ ex.description }}</td>
             <td class="p-3">{{ ex.difficulty }}</td>
+            <td class="p-3">{{ ex.repetitions }}</td>
+            <td class="p-3">{{ ex.sets }}</td>
+            <td class="p-3">{{ ex.time }}</td>
+            <td class="p-3">{{ ex.comments }}</td>
             <td class="p-3">
               <div class="flex gap-2">
                 <button
@@ -54,7 +67,7 @@
         class="mt-4 px-4 py-2 border rounded-md"
         @click="selectedExercise = null"
       >
-        Cancel
+        Close
       </button>
     </div>
   </div>

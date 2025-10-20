@@ -7,7 +7,7 @@
     </div>
 
     <div v-else>
-      <h3 class="text-lg font-semibold mt-4">
+      <h3 class="text-lg font-semibold mb-2">
         Training Plans including exercise: <span class="font-bold">{{ exercise.name }}</span>
       </h3>
 
@@ -15,8 +15,29 @@
         This exercise is not included in any training plan.
       </div>
 
-      <div v-else>
-        <UTable :columns="columns" :data="relatedPlans" class="mt-2 flex-1" />
+      <div v-else class="overflow-x-auto rounded-xl border">
+        <table class="min-w-full text-sm">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="p-3 text-left">ID</th>
+              <th class="p-3 text-left">Training Plan Name</th>
+              <th class="p-3 text-left">Exercises</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="plan in relatedPlans"
+              :key="plan.id"
+              class="border-t hover:bg-gray-50 cursor-default"
+            >
+              <td class="p-3">{{ plan.id }}</td>
+              <td class="p-3 font-medium">{{ plan.name }}</td>
+              <td class="p-3">
+                {{ plan.exercises.map(ex => ex.name).join(", ") || "-" }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </div>
@@ -24,9 +45,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue"
-import type { TableColumn } from "@nuxt/ui"
 import { useTrainingplanStore } from "@/stores/trainingplans"
-import type { Trainingplan } from "@/stores/trainingplans"
 import type { Exercise } from "@/stores/exercises"
 import { storeToRefs } from "pinia"
 
@@ -41,15 +60,4 @@ const relatedPlans = computed(() => {
     tp.exercises.some(ex => ex.id === props.exercise!.id)
   )
 })
-
-const columns: TableColumn<Trainingplan>[] = [
-  { accessorKey: "id", header: "ID" },
-  { accessorKey: "name", header: "Training Plan Name" },
-  {
-    accessorKey: "exercises",
-    header: "Exercises",
-    cell: ({ row }) =>
-      row.original.exercises?.map((ex: Exercise) => ex.name).join(", ") || "-",
-  },
-]
 </script>
