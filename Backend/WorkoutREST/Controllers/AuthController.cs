@@ -4,6 +4,8 @@ using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 [ApiController]
 [Route("api/[controller]")]
@@ -44,6 +46,7 @@ public class AuthController : ControllerBase
         return Ok(new { token });
     }
 
+
     private string GenerateJwtToken(string username)
     {
         var claims = new[]
@@ -63,4 +66,13 @@ public class AuthController : ControllerBase
 
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
+    
+    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+    [HttpGet("me")]
+    public IActionResult Me()
+    {
+        return Ok(new { username = User.Identity?.Name });
+    }
+
+
 }
