@@ -25,8 +25,8 @@ import ChooseTrainingTypeButtons from "@/components/ChooseTrainingTypeButtons.vu
 
 .back-button-wrapper {
   position: absolute;
-  padding: 10px 10px;
-  top: 20px;
-  left: 20px;
+  top: 16px;
+  left: 16px;
+  padding: 0;
 }
 </style>
