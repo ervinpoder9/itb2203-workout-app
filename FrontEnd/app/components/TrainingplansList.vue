@@ -17,7 +17,7 @@
         </thead>
         <tbody>
           <tr
-            v-for="plan in trainingplans"
+            v-for="plan in paginatedPlans"
             :key="plan.id"
             class="cursor-pointer hover:bg-gray-50 border-t"
             @click="selectPlan(plan)"
@@ -43,6 +43,24 @@
           </tr>
         </tbody>
       </table>
+    </div>
+
+    <div class="flex justify-between items-center mt-4">
+      <button
+        class="px-4 py-2 border rounded disabled:opacity-50"
+        :disabled="currentPage === 1"
+        @click="currentPage--"
+      >
+        Previous
+      </button>
+      <span>Page {{ currentPage }} of {{ totalPages }}</span>
+      <button
+        class="px-4 py-2 border rounded disabled:opacity-50"
+        :disabled="currentPage === totalPages"
+        @click="currentPage++"
+      >
+        Next
+      </button>
     </div>
 
     <div v-if="selectedPlan" class="mt-8">
@@ -78,7 +96,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue"
+import { ref, computed } from "vue"
 import { storeToRefs } from "pinia"
 import { useTrainingplanStore, type Trainingplan } from "@/stores/trainingplans"
 import { useRouter } from "vue-router"
@@ -100,6 +118,16 @@ function editPlan(id: number) {
 function deletePlan(id: number) {
   trainingplanStore.removeTrainingplan(id)
 }
+
+const currentPage = ref(1)
+const pageSize = 10
+
+const totalPages = computed(() => Math.ceil(trainingplans.value.length / pageSize))
+
+const paginatedPlans = computed(() => {
+  const start = (currentPage.value - 1) * pageSize
+  return trainingplans.value.slice(start, start + pageSize)
+})
 </script>
 
 <style scoped>
