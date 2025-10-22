@@ -63,10 +63,12 @@
 
 <script setup lang="ts">
 import { reactive } from "vue"
+import { useRouter } from "vue-router"
 import { useWorkoutStore, ExerciseCategory, type Exercise } from "@/stores/exercises"
 import type { FormError, FormErrorEvent } from "@nuxt/ui"
 
 const { addExercise } = useWorkoutStore()
+const router = useRouter()
 
 const state = reactive<Exercise>({
   id: 0,
@@ -94,7 +96,7 @@ const validate = (state: Exercise): FormError[] => {
 
 async function onSubmit() {
   await addExercise({ ...state })
-  await navigateTo("/exercises")
+  router.back()
 }
 
 async function onError(event: FormErrorEvent) {
