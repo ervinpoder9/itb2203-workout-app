@@ -3,7 +3,13 @@
     <h1 class="text-3xl font-bold mb-6">Current Workout</h1>
 
     <div class="bg-white rounded-lg shadow p-6 mb-6">
-      <h2 class="text-xl font-semibold mb-4">Add Exercise</h2>
+      <!-- Muudetud pealkiri klikitavaks -->
+      <h2
+        class="text-xl font-semibold mb-4 cursor-pointer text-green-600 hover:underline"
+        @click="navigateTo('/addExercises')"
+      >
+        Add Exercise
+      </h2>
       
       <div class="flex gap-4 items-end">
         <div class="flex-1">
@@ -59,59 +65,29 @@
           <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div>
               <label class="block text-sm font-medium mb-1">Weight (kg)</label>
-              <input
-                v-model="item.weight"
-                type="text"
-                placeholder="e.g. 50"
-                class="w-full border border-gray-300 rounded px-3 py-2"
-              >
+              <input v-model="item.weight" type="text" placeholder="e.g. 50" class="w-full border border-gray-300 rounded px-3 py-2">
             </div>
-
             <div>
               <label class="block text-sm font-medium mb-1">Reps</label>
-              <input
-                v-model="item.reps"
-                type="text"
-                placeholder="e.g. 10"
-                class="w-full border border-gray-300 rounded px-3 py-2"
-              >
+              <input v-model="item.reps" type="text" placeholder="e.g. 10" class="w-full border border-gray-300 rounded px-3 py-2">
             </div>
-
             <div>
               <label class="block text-sm font-medium mb-1">Sets</label>
-              <input
-                v-model="item.sets"
-                type="text"
-                placeholder="e.g. 3"
-                class="w-full border border-gray-300 rounded px-3 py-2"
-              >
+              <input v-model="item.sets" type="text" placeholder="e.g. 3" class="w-full border border-gray-300 rounded px-3 py-2">
             </div>
-
             <div>
               <label class="block text-sm font-medium mb-1">Time</label>
-              <input
-                v-model="item.time"
-                type="text"
-                placeholder="e.g. 60s"
-                class="w-full border border-gray-300 rounded px-3 py-2"
-              >
+              <input v-model="item.time" type="text" placeholder="e.g. 60s" class="w-full border border-gray-300 rounded px-3 py-2">
             </div>
           </div>
         </div>
       </div>
 
       <div v-if="workoutExercises.length > 0" class="flex gap-4 mt-6 pt-6 border-t">
-        <button
-          class="flex-1 px-6 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition font-semibold"
-          @click="saveWorkout"
-        >
+        <button class="flex-1 px-6 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition font-semibold" @click="saveWorkout">
           Save Workout
         </button>
-        
-        <button
-          class="flex-1 px-6 py-3 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition font-semibold"
-          @click="discardWorkout"
-        >
+        <button class="flex-1 px-6 py-3 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition font-semibold" @click="discardWorkout">
           Discard Workout
         </button>
       </div>
@@ -123,6 +99,7 @@
 import { ref, computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useWorkoutStore, type Exercise } from '@/stores/exercises'
+import { navigateTo } from '#app'
 
 const workoutStore = useWorkoutStore()
 const { exercises } = storeToRefs(workoutStore)
