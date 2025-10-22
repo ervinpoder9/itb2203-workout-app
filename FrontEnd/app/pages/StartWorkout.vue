@@ -10,6 +10,23 @@
         Add Exercise
       </h2>
 
+      <div class="mb-4">
+        <label class="block text-sm font-medium mb-2">Filter by Category</label>
+        <select
+          v-model="selectedCategory"
+          class="w-full border border-gray-300 rounded px-3 py-2"
+        >
+          <option value="">All Categories</option>
+          <option
+            v-for="cat in categoryOptions"
+            :key="cat.value"
+            :value="cat.value"
+          >
+            {{ cat.label }}
+          </option>
+        </select>
+      </div>
+
       <div class="flex gap-4 items-end">
         <div class="flex-1">
           <label class="block text-sm font-medium mb-2">Select Exercise</label>
@@ -105,13 +122,14 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useWorkoutStore, type Exercise } from '@/stores/exercises'
+import { useWorkoutStore, type Exercise, ExerciseCategory } from '@/stores/exercises'
 import { navigateTo } from '#app'
 
 const workoutStore = useWorkoutStore()
 const { exercises } = storeToRefs(workoutStore)
 
 const selectedExerciseId = ref<number | ''>('')
+const selectedCategory = ref<string>('')
 const workoutExercises = ref<Array<{
   exercise: Exercise
   weight: string
@@ -120,18 +138,27 @@ const workoutExercises = ref<Array<{
   time: string
 }>>([])
 
+const categoryOptions = Object.values(ExerciseCategory).map(label => ({
+  label,
+  value: label
+}))
+
 const sortOrder = ref<'asc' | 'desc'>('asc')
 const toggleSortOrder = () => {
   sortOrder.value = sortOrder.value === 'asc' ? 'desc' : 'asc'
 }
 
-const availableExercises = computed(() =>
-  [...exercises.value].sort((a, b) =>
+const availableExercises = computed(() => {
+  let filtered = exercises.value
+  if (selectedCategory.value) {
+    filtered = filtered.filter(ex => ex.category === selectedCategory.value)
+  }
+  return [...filtered].sort((a, b) =>
     sortOrder.value === 'asc'
       ? a.name.localeCompare(b.name)
       : b.name.localeCompare(a.name)
   )
-)
+})
 
 watch(availableExercises, (list: Exercise[]) => {
   if (!selectedExerciseId.value) {
