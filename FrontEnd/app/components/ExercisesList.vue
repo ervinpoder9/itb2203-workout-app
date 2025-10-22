@@ -1,6 +1,5 @@
 <template>
-  <div class="max-w-6xl mx-auto px-4 py-8">
-    <h1 class="text-2xl font-semibold mb-4">Exercises list</h1>
+  <div class="max-w-6xl mx-auto px-4">
 
     <div v-if="exercises.length === 0">
       <p class="text-gray-500">Ühtegi harjutust pole saadaval.</p>
@@ -18,6 +17,7 @@
             <th class="p-3 text-left">Sets</th>
             <th class="p-3 text-left">Time</th>
             <th class="p-3 text-left">Comments</th>
+            <th class="p-3 text-left">Actions</th>
           </tr>
         </thead>
         <tbody>
