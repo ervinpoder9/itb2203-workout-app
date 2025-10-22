@@ -22,6 +22,41 @@ export const useTrainingplanStore = defineStore("workoutPlan", () => {
         (ex): ex is Exercise => ex !== undefined
       ),
     },
+    {
+      id: 2,
+      name: "Trainingplan 2",
+      exercises: [exercises.value[0], exercises.value[1]].filter(
+        (ex): ex is Exercise => ex !== undefined
+      ),
+    },
+    {
+      id: 3,
+      name: "Trainingplan 3",
+      exercises: [exercises.value[0], exercises.value[1]].filter(
+        (ex): ex is Exercise => ex !== undefined
+      ),
+    },
+    {
+      id: 4,
+      name: "Trainingplan 4",
+      exercises: [exercises.value[0], exercises.value[1]].filter(
+        (ex): ex is Exercise => ex !== undefined
+      ),
+    },
+    {
+      id: 5,
+      name: "Trainingplan 5",
+      exercises: [exercises.value[0]].filter(
+        (ex): ex is Exercise => ex !== undefined
+      ),
+    },
+    {
+      id: 6,
+      name: "Trainingplan 6",
+      exercises: [exercises.value[0]].filter(
+        (ex): ex is Exercise => ex !== undefined
+      ),
+    },
   ])
 
   const addTrainingplan = (trainingplan: Omit<Trainingplan, "id">) => {
