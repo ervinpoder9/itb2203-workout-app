@@ -1,8 +1,13 @@
 using Microsoft.EntityFrameworkCore;
+using YourApp.Models;
 
-public class AppDbContext : DbContext
+namespace YourApp.Data
 {
-    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+    public class AppDbContext : DbContext
+    {
+        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
-    public DbSet<AppUser> Users { get; set; }
+        public DbSet<Workout> Workouts { get; set; }
+        public DbSet<Exercise> Exercises { get; set; }
+    }
 }

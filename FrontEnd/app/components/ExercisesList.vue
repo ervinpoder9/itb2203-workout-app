@@ -1,8 +1,24 @@
 <template>
   <div class="max-w-6xl mx-auto px-4 py-8">
-    <h1 class="text-2xl font-semibold mb-4">Exercises list</h1>
 
-    <div v-if="exercises.length === 0">
+    <div class="mb-4">
+      <label class="block text-sm font-medium mb-2">Filter by Category</label>
+      <select
+        v-model="selectedCategory"
+        class="w-full md:w-64 border border-gray-300 rounded px-3 py-2"
+      >
+        <option value="">All Categories</option>
+        <option
+          v-for="cat in categoryOptions"
+          :key="cat.value"
+          :value="cat.value"
+        >
+          {{ cat.label }}
+        </option>
+      </select>
+    </div>
+
+    <div v-if="filteredExercises.length === 0">
       <p class="text-gray-500">Ühtegi harjutust pole saadaval.</p>
     </div>
 
@@ -18,6 +34,7 @@
             <th class="p-3 text-left">Sets</th>
             <th class="p-3 text-left">Time</th>
             <th class="p-3 text-left">Comments</th>
+            <th class="p-3 text-left">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -88,7 +105,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from "vue"
-import { useWorkoutStore, type Exercise } from "@/stores/exercises"
+import { useWorkoutStore, type Exercise, ExerciseCategory } from "@/stores/exercises"
 import { storeToRefs } from "pinia"
 import { useRouter } from "vue-router"
 import ExerciseTrainingplansView from "./ExerciseTrainingplanView.vue"
@@ -98,6 +115,12 @@ const { exercises } = storeToRefs(workoutStore)
 const router = useRouter()
 
 const selectedExercise = ref<Exercise | null>(null)
+const selectedCategory = ref<string>("")
+
+const categoryOptions = Object.values(ExerciseCategory).map(label => ({
+  label,
+  value: label
+}))
 
 function selectExercise(exercise: Exercise) {
   selectedExercise.value = exercise
@@ -114,10 +137,15 @@ function deleteExercise(id: number) {
 const currentPage = ref(1)
 const pageSize = 10
 
-const totalPages = computed(() => Math.ceil(exercises.value.length / pageSize))
+const filteredExercises = computed(() => {
+  if (!selectedCategory.value) return exercises.value
+  return exercises.value.filter(ex => ex.category === selectedCategory.value)
+})
+
+const totalPages = computed(() => Math.ceil(filteredExercises.value.length / pageSize))
 
 const paginatedExercises = computed(() => {
   const start = (currentPage.value - 1) * pageSize
-  return exercises.value.slice(start, start + pageSize)
+  return filteredExercises.value.slice(start, start + pageSize)
 })
 </script>

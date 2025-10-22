@@ -3,32 +3,47 @@
     <h1 class="text-3xl font-bold mb-6">Current Workout</h1>
 
     <div class="bg-white rounded-lg shadow p-6 mb-6">
-      <!-- Muudetud pealkiri klikitavaks -->
       <h2
         class="text-xl font-semibold mb-4 cursor-pointer text-green-600 hover:underline"
         @click="navigateTo('/addExercises')"
       >
         Add Exercise
       </h2>
-      
+
+      <div class="mb-4">
+        <label class="block text-sm font-medium mb-2">Filter by Category</label>
+        <select
+          v-model="selectedCategory"
+          class="w-full border border-gray-300 rounded px-3 py-2"
+        >
+          <option value="">All Categories</option>
+          <option
+            v-for="cat in categoryOptions"
+            :key="cat.value"
+            :value="cat.value"
+          >
+            {{ cat.label }}
+          </option>
+        </select>
+      </div>
+
       <div class="flex gap-4 items-end">
         <div class="flex-1">
           <label class="block text-sm font-medium mb-2">Select Exercise</label>
-          <select 
-            v-model="selectedExerciseId" 
+          <select
+            v-model="selectedExerciseId"
             class="w-full border border-gray-300 rounded px-3 py-2"
           >
-            <option value="">Choose an exercise</option>
-            <option 
-              v-for="exercise in availableExercises" 
-              :key="exercise.id" 
+            <option
+              v-for="exercise in availableExercises"
+              :key="exercise.id"
               :value="exercise.id"
             >
               {{ exercise.name }}
             </option>
           </select>
         </div>
-        
+
         <button
           :disabled="!selectedExerciseId"
           class="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed transition"
@@ -37,18 +52,27 @@
           Add to Workout
         </button>
       </div>
+
+      <div class="mt-3 flex justify-end">
+        <button
+          class="px-3 py-1 text-sm border rounded bg-gray-100 hover:bg-gray-200"
+          @click="toggleSortOrder"
+        >
+          Sort: {{ sortOrder === 'asc' ? 'A–Z' : 'Z–A' }}
+        </button>
+      </div>
     </div>
 
     <div class="bg-white rounded-lg shadow p-6">
       <h2 class="text-xl font-semibold mb-4">Workout Exercises</h2>
-      
+
       <div v-if="workoutExercises.length === 0" class="text-gray-500 text-center py-8">
         No exercises added yet. Add some exercises to start your workout!
       </div>
 
       <div v-else class="space-y-4">
-        <div 
-          v-for="(item, index) in workoutExercises" 
+        <div
+          v-for="(item, index) in workoutExercises"
           :key="index"
           class="border border-gray-200 rounded-lg p-4"
         >
@@ -96,15 +120,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useWorkoutStore, type Exercise } from '@/stores/exercises'
+import { useWorkoutStore, type Exercise, ExerciseCategory } from '@/stores/exercises'
 import { navigateTo } from '#app'
 
 const workoutStore = useWorkoutStore()
 const { exercises } = storeToRefs(workoutStore)
 
 const selectedExerciseId = ref<number | ''>('')
+const selectedCategory = ref<string>('')
 const workoutExercises = ref<Array<{
   exercise: Exercise
   weight: string
@@ -113,11 +138,37 @@ const workoutExercises = ref<Array<{
   time: string
 }>>([])
 
-const availableExercises = computed(() => exercises.value)
+const categoryOptions = Object.values(ExerciseCategory).map(label => ({
+  label,
+  value: label
+}))
+
+const sortOrder = ref<'asc' | 'desc'>('asc')
+const toggleSortOrder = () => {
+  sortOrder.value = sortOrder.value === 'asc' ? 'desc' : 'asc'
+}
+
+const availableExercises = computed(() => {
+  let filtered = exercises.value
+  if (selectedCategory.value) {
+    filtered = filtered.filter(ex => ex.category === selectedCategory.value)
+  }
+  return [...filtered].sort((a, b) =>
+    sortOrder.value === 'asc'
+      ? a.name.localeCompare(b.name)
+      : b.name.localeCompare(a.name)
+  )
+})
+
+watch(availableExercises, (list: Exercise[]) => {
+  if (!selectedExerciseId.value) {
+    selectedExerciseId.value = list[0]?.id ?? ''
+  }
+})
 
 function addExerciseToWorkout() {
   if (!selectedExerciseId.value) return
-  
+
   const exercise = exercises.value.find(ex => ex.id === selectedExerciseId.value)
   if (!exercise) return
 
@@ -129,7 +180,7 @@ function addExerciseToWorkout() {
     time: ''
   })
 
-  selectedExerciseId.value = ''
+  selectedExerciseId.value = availableExercises.value[0]?.id ?? ''
 }
 
 function removeExercise(index: number) {
