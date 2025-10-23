@@ -1,4 +1,4 @@
-namespace YourApp.DTOs
+namespace WorkoutREST.DTOs
 {
     public class ExerciseDto
     {

@@ -3,11 +3,11 @@ using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using YourApp.Data;
-using YourApp.Models;
-using YourApp.DTOs;
+using WorkoutREST.Data;
+using WorkoutREST.Models;
+using WorkoutREST.DTOs;
 
-namespace YourApp.Api.Controllers
+namespace WorkoutREST.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using YourApp.Models;
+using WorkoutREST.Models;
 
-namespace YourApp.Data
+namespace WorkoutREST.Data
 {
     public class AppDbContext : DbContext
     {
@@ -9,5 +9,6 @@ namespace YourApp.Data
 
         public DbSet<Workout> Workouts { get; set; }
         public DbSet<Exercise> Exercises { get; set; }
+        public DbSet<AppUser> Users { get; set; }
     }
 }

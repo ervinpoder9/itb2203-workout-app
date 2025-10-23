@@ -1,4 +1,4 @@
-namespace YourApp.Models
+namespace WorkoutREST.Models
 {
     public class Exercise
     {

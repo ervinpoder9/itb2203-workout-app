@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace YourApp.Models
+namespace WorkoutREST.Models
 {
     public class Workout
     {

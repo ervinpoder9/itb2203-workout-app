@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace YourApp.DTOs
+namespace WorkoutREST.DTOs
 {
     public class WorkoutDto
     {

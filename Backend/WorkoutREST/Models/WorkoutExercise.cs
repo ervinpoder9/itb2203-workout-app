@@ -1,4 +1,4 @@
-using YourApp.Models;
+using WorkoutREST.Models;
 
 public class WorkoutExercise
 {
