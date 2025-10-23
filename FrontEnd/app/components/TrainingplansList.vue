@@ -1,7 +1,4 @@
 <template>
-  <div class="max-w-6xl mx-auto px-4 py-8">
-    <h1 class="text-2xl font-semibold mb-4">Trainingplans</h1>
-
     <div v-if="trainingplans.length === 0">
       <p class="text-gray-500">No trainingplans available.</p>
     </div>
@@ -92,7 +89,6 @@
         Close
       </button>
     </div>
-  </div>
 </template>
 
 <script setup lang="ts">
