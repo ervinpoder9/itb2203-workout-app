@@ -1,9 +1,9 @@
 <template>
     <UButton
-        variant="soft"
-        class="back-button flex items-center justify-center text-[20px] font-normal px-2 py-2 text-gray-700 bg-white 
-            hover:bg-white active:bg-white rounded-md transition-colors duration-200"
-        :style="{ minWidth: '50px' }"
+        color="white" 
+        variant="solid"
+        class="shadow-none border-0 text-black gap-1 p-2"
+        style="font-size: 20px; font-weight: 400; line-height: 30px"
         @click="goBack"
     >
         ← Back
