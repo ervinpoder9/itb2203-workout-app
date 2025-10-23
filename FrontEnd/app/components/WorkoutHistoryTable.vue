@@ -1,67 +1,63 @@
 <template>
-  <div class="max-w-6xl mx-auto px-4 py-8">
-    <h1 class="text-2xl font-semibold mb-4">Treeningute ajalugu</h1>
+  <div class="overflow-x-auto rounded-xl border">
+    <table class="min-w-full text-sm">
+      <thead class="bg-gray-50">
+        <tr>
+          <th class="p-3 text-left">Date</th>
+          <th class="p-3 text-left">Time</th>
+          <th class="p-3 text-left">Number of Exercises</th>
+          <th class="p-3 text-left">Duration</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          v-for="session in sessions"
+          :key="session.id"
+          class="cursor-pointer hover:bg-gray-50 border-t"
+          @click="selectSession(session)"
+        >
+          <td class="p-3">{{ formatDate(session.date) }}</td>
+          <td class="p-3">{{ formatTime(session.date) }}</td>
+          <td class="p-3">{{ session.exercises.length }}</td>
+          <td class="p-3">{{ session.duration }} min</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div v-if="selectedSession" class="mt-8">
+    <h2 class="text-xl font-medium mb-4">{{ formatDate(selectedSession.date) }} – Exercises</h2>
 
     <div class="overflow-x-auto rounded-xl border">
       <table class="min-w-full text-sm">
         <thead class="bg-gray-50">
           <tr>
-            <th class="p-3 text-left">Kuupäev</th>
-            <th class="p-3 text-left">Kellaaeg</th>
-            <th class="p-3 text-left">Harjutuste arv</th>
-            <th class="p-3 text-left">Kestus</th>
+            <th class="p-3 text-left">Exercise</th>
+            <th class="p-3 text-left">Sets</th>
+            <th class="p-3 text-left">Repetitions</th>
+            <th class="p-3 text-left">Weight (kg)</th>
           </tr>
         </thead>
         <tbody>
-          <tr
-            v-for="session in sessions"
-            :key="session.id"
-            class="cursor-pointer hover:bg-gray-50 border-t"
-            @click="selectSession(session)"
-          >
-            <td class="p-3">{{ formatDate(session.date) }}</td>
-            <td class="p-3">{{ formatTime(session.date) }}</td>
-            <td class="p-3">{{ session.exercises.length }}</td>
-            <td class="p-3">{{ session.duration }} min</td>
+          <tr v-for="exercise in selectedSession.exercises" :key="exercise.id" class="border-t">
+            <td class="p-3 font-medium">{{ exercise.name }}</td>
+            <td class="p-3" colspan="3">
+              <table class="w-full text-xs">
+                <tr v-for="(set, index) in exercise.sets" :key="index" class="border-b last:border-none">
+                  <td class="p-2">{{ index + 1 }}</td>
+                  <td class="p-2">{{ set.reps }}</td>
+                  <td class="p-2">{{ set.weight }}</td>
+                </tr>
+              </table>
+            </td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <div v-if="selectedSession" class="mt-8">
-      <h2 class="text-xl font-medium mb-4">{{ formatDate(selectedSession.date) }} – Harjutused</h2>
-
-      <div class="overflow-x-auto rounded-xl border">
-        <table class="min-w-full text-sm">
-          <thead class="bg-gray-50">
-            <tr>
-              <th class="p-3 text-left">Harjutus</th>
-              <th class="p-3 text-left">Seeria</th>
-              <th class="p-3 text-left">Kordused</th>
-              <th class="p-3 text-left">Raskus (kg)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="exercise in selectedSession.exercises" :key="exercise.id" class="border-t">
-              <td class="p-3 font-medium">{{ exercise.name }}</td>
-              <td class="p-3" colspan="3">
-                <table class="w-full text-xs">
-                  <tr v-for="(set, index) in exercise.sets" :key="index" class="border-b last:border-none">
-                    <td class="p-2">{{ index + 1 }}</td>
-                    <td class="p-2">{{ set.reps }}</td>
-                    <td class="p-2">{{ set.weight }}</td>
-                  </tr>
-                </table>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <button class="mt-4 px-4 py-2 border rounded-md" @click="selectedSession = null">
-        ← Tagasi
-      </button>
-    </div>
+    <button class="mt-4 px-4 py-2 border rounded-md" @click="selectedSession = null">
+      ← Tagasi
+    </button>
   </div>
 </template>
 
