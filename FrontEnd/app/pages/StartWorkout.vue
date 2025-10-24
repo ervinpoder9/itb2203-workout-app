@@ -3,17 +3,11 @@
     <BackButton class="mt-4 ml-4 mr-10" />
     <ToDashboardButton/>
     <div class="max-w-6xl mx-auto px-4 py-4">
-      <h1 class="text-2xl font-semibold mb-6">Workout history</h1>
+      <h1 class="text-2xl font-semibold mb-2">Workout history</h1>
 
-    <div class="bg-white rounded-lg shadow p-6 mb-6">
-      <h2
-        class="text-xl font-semibold mb-4 cursor-pointer text-green-600 hover:underline"
-        @click="navigateTo('/addExercises')"
-      >
-        Add Exercise
-      </h2>
+      <AddExercisesButton/>
 
-      <div class="mb-4">
+      <div class="mb-4 mt-4">
         <label class="block text-sm font-medium mb-2">Filter by Category</label>
         <select
           v-model="selectedCategory"
@@ -120,13 +114,14 @@
       </div>
     </div>
   </div>
-</div></template>
+</template>
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useWorkoutStore, type Exercise, ExerciseCategory } from '@/stores/exercises'
-import { navigateTo } from '#app'
+
+import AddExercisesButton from '~/components/AddExercisesButton.vue'
 
 const workoutStore = useWorkoutStore()
 const { exercises } = storeToRefs(workoutStore)

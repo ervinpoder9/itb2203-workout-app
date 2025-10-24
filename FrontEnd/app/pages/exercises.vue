@@ -5,11 +5,13 @@
     <div class="max-w-6xl mx-auto px-4 py-4">
       <h1 class="text-3xl font-bold mb-2 ml-4">Exercises List</h1>
 
-      <NuxtLink to="/addExercises">
-        <UButton color="primary" class="mb-4 ml-4">Add Exercises</UButton>
-      </NuxtLink>
+      <AddExercisesButton class="ml-4"/>
 
-      <ExercisesList title="Exercises page" />
+      <ExercisesList title="Exercises page" class="mt-4"/>
     </div>
   </div>
 </template>
+
+<script setup>
+import AddExercisesButton from '~/components/AddExercisesButton.vue'
+</script>
