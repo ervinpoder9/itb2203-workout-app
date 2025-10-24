@@ -1,11 +1,11 @@
 <template>
   <div>
     <BackButton class="mt-4 ml-4 mr-10" />
-    <ToDashboardButton/>
+    <ToDashboardButton />
     <div class="max-w-6xl mx-auto px-4 py-4">
       <h1 class="text-2xl font-semibold mb-2">Workout history</h1>
 
-      <AddExercisesButton/>
+      <AddExercisesButton />
 
       <div class="mb-4 mt-4">
         <label class="block text-sm font-medium mb-2">Filter by Category</label>
@@ -63,11 +63,14 @@
     <div class="bg-white rounded-lg shadow p-6">
       <h2 class="text-xl font-semibold mb-4">Workout Exercises</h2>
 
-      <div v-if="workoutExercises.length === 0" class="text-gray-500 text-center py-8">
+      <div
+        v-if="workoutExercises.length === 0"
+        class="text-gray-500 text-center py-8"
+      >
         No exercises added yet. Add some exercises to start your workout!
       </div>
 
-      <div v-else class="space-y-4">
+      <div v-else class="space-y-6">
         <div
           v-for="(item, index) in workoutExercises"
           :key="index"
@@ -83,32 +86,66 @@
             </button>
           </div>
 
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div>
-              <label class="block text-sm font-medium mb-1">Weight (kg)</label>
-              <input v-model="item.weight" type="text" placeholder="e.g. 50" class="w-full border border-gray-300 rounded px-3 py-2">
+          <div class="space-y-3">
+            <div
+              v-for="(set, sIndex) in item.sets"
+              :key="sIndex"
+              class="grid grid-cols-3 gap-4 items-end"
+            >
+              <div>
+                <label class="block text-sm font-medium mb-1"
+                  >Set {{ sIndex + 1 }} - Weight (kg)</label
+                >
+                <input
+                  v-model="set.weight"
+                  type="number"
+                  placeholder="e.g. 50"
+                  class="w-full border border-gray-300 rounded px-3 py-2"
+                >
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium mb-1">Reps</label>
+                <input
+                  v-model="set.reps"
+                  type="number"
+                  placeholder="e.g. 10"
+                  class="w-full border border-gray-300 rounded px-3 py-2"
+                >
+              </div>
+
+              <button
+                class="px-3 py-2 bg-red-400 text-white rounded hover:bg-red-500 transition text-sm"
+                @click="removeSet(index, sIndex)"
+              >
+                Remove Set
+              </button>
             </div>
-            <div>
-              <label class="block text-sm font-medium mb-1">Reps</label>
-              <input v-model="item.reps" type="text" placeholder="e.g. 10" class="w-full border border-gray-300 rounded px-3 py-2">
-            </div>
-            <div>
-              <label class="block text-sm font-medium mb-1">Sets</label>
-              <input v-model="item.sets" type="text" placeholder="e.g. 3" class="w-full border border-gray-300 rounded px-3 py-2">
-            </div>
-            <div>
-              <label class="block text-sm font-medium mb-1">Time</label>
-              <input v-model="item.time" type="text" placeholder="e.g. 60s" class="w-full border border-gray-300 rounded px-3 py-2">
-            </div>
+
+            <button
+              class="mt-2 px-3 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition text-sm"
+              @click="addSet(index)"
+            >
+              + Add Set
+            </button>
           </div>
         </div>
       </div>
 
-      <div v-if="workoutExercises.length > 0" class="flex gap-4 mt-6 pt-6 border-t">
-        <button class="flex-1 px-6 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition font-semibold" @click="saveWorkout">
+      <div
+        v-if="workoutExercises.length > 0"
+        class="flex gap-4 mt-6 pt-6 border-t"
+      >
+        <button
+          class="flex-1 px-6 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition font-semibold"
+          @click="saveWorkout"
+        >
           Save Workout
         </button>
-        <button class="flex-1 px-6 py-3 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition font-semibold" @click="discardWorkout">
+        <button
+          class="flex-1 px-6 py-3 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition font-semibold"
+          @click="discardWorkout"
+        >
           Discard Workout
         </button>
       </div>
@@ -120,7 +157,6 @@
 import { ref, computed, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useWorkoutStore, type Exercise, ExerciseCategory } from '@/stores/exercises'
-
 import AddExercisesButton from '~/components/AddExercisesButton.vue'
 
 const workoutStore = useWorkoutStore()
@@ -128,13 +164,18 @@ const { exercises } = storeToRefs(workoutStore)
 
 const selectedExerciseId = ref<number | ''>('')
 const selectedCategory = ref<string>('')
-const workoutExercises = ref<Array<{
-  exercise: Exercise
+
+interface WorkoutSet {
   weight: string
   reps: string
-  sets: string
-  time: string
-}>>([])
+}
+
+interface WorkoutExercise {
+  exercise: Exercise
+  sets: WorkoutSet[]
+}
+
+const workoutExercises = ref<WorkoutExercise[]>([])
 
 const categoryOptions = Object.values(ExerciseCategory).map(label => ({
   label,
@@ -166,27 +207,32 @@ watch(availableExercises, (list: Exercise[]) => {
 
 function addExerciseToWorkout() {
   if (!selectedExerciseId.value) return
-
   const exercise = exercises.value.find(ex => ex.id === selectedExerciseId.value)
   if (!exercise) return
 
   workoutExercises.value.push({
     exercise,
-    weight: '',
-    reps: '',
-    sets: '',
-    time: ''
+    sets: [{ weight: '', reps: '' }]
   })
 
   selectedExerciseId.value = availableExercises.value[0]?.id ?? ''
 }
 
-function removeExercise(index: number) {
-  workoutExercises.value.splice(index, 1)
+function addSet(exerciseIndex: number) {
+  const exercise = workoutExercises.value[exerciseIndex]
+  if (!exercise) return
+  exercise.sets.push({ weight: '', reps: '' })
+}
+
+function removeSet(exerciseIndex: number, setIndex: number) {
+  const exercise = workoutExercises.value[exerciseIndex]
+  if (!exercise) return
+  exercise.sets.splice(setIndex, 1)
 }
 
 function saveWorkout() {
-  alert('Workout saved! (Demo only - not actually saved)')
+  console.log('Workout data:', workoutExercises.value)
+  alert('Workout saved! (Demo only)')
   workoutExercises.value = []
 }
 
