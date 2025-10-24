@@ -1,6 +1,9 @@
 <template>
-  <div class="max-w-4xl mx-auto p-6">
-    <h1 class="text-3xl font-bold mb-6">Current Workout</h1>
+  <div>
+    <BackButton class="mt-4 ml-4 mr-10" />
+    <ToDashboardButton/>
+    <div class="max-w-6xl mx-auto px-4 py-4">
+      <h1 class="text-2xl font-semibold mb-6">Workout history</h1>
 
     <div class="bg-white rounded-lg shadow p-6 mb-6">
       <h2
@@ -117,7 +120,7 @@
       </div>
     </div>
   </div>
-</template>
+</div></template>
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
