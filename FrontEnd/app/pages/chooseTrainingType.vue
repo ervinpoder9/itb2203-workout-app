@@ -1,9 +1,10 @@
 <template>
   <div class="centered-wrapper">
-    <div class="back-button-wrapper">
-      <BackButton />
+    <div class="buttons-wrapper">
+      <BackButton class="mt-4 ml-4 mr-10" />
+      <ToDashboardButton/>
     </div>
-    <ChooseTrainingTypeButtons />
+    <ChooseTrainingTypeButtons /> 
   </div>
 </template>
 
@@ -23,10 +24,10 @@ import ChooseTrainingTypeButtons from "@/components/ChooseTrainingTypeButtons.vu
   position: relative;
 }
 
-.back-button-wrapper {
+.buttons-wrapper {
   position: absolute;
-  top: 16px;
-  left: 16px;
+  top: 0px;
+  left: 0px;
   padding: 0;
 }
 </style>

@@ -1,10 +1,11 @@
 <template>
   <div>
-    <BackButton class="mt-4 ml-4" />
-      <div class="max-w-6xl mx-auto px-4 py-4">
-        <h1 class="text-2xl font-semibold mb-6">Workout history</h1>
-        <WorkoutHistoryTable />
-      </div>
+    <BackButton class="mt-4 ml-4 mr-10" />
+    <ToDashboardButton/>
+    <div class="max-w-6xl mx-auto px-4 py-4">
+      <h1 class="text-2xl font-semibold mb-6">Workout history</h1>
+      <WorkoutHistoryTable />
+    </div>
   </div>
 </template>
 
