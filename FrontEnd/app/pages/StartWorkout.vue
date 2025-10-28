@@ -231,10 +231,38 @@ function removeSet(exerciseIndex: number, setIndex: number) {
   exercise.sets.splice(setIndex, 1)
 }
 
-function saveWorkout() {
-  console.log('Workout data:', workoutExercises.value)
-  alert('Workout saved! (Demo only)')
-  workoutExercises.value = []
+function removeExercise(index: number) {
+  workoutExercises.value.splice(index, 1)
+}
+
+async function saveWorkout() {
+  const payload = {
+    exercises: workoutExercises.value.map(item => ({
+      exerciseId: item.exercise.id,
+      sets: item.sets.map(set => ({
+        weight: Number(set.weight),
+        reps: Number(set.reps)
+      }))
+    }))
+  }
+
+  try {
+    const response = await fetch('http://localhost:5000/api/workout/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+
+    if (response.ok) {
+      alert('Workout saved successfully!')
+      workoutExercises.value = []
+    } else {
+      alert('Failed to save workout')
+    }
+  } catch (error) {
+    console.error(error)
+    alert('Error saving workout')
+  }
 }
 
 function discardWorkout() {
