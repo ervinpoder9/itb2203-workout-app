@@ -1,5 +1,6 @@
 <template>
   <div>
+    <LogoutButton />
     <BackButton class="mt-4 ml-4 mr-10" />
     <ToDashboardButton />
     <div class="max-w-6xl mx-auto px-4 py-4">

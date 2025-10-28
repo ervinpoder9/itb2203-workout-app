@@ -1,6 +1,6 @@
 <template>
   <div class="dashboard-container">
-    <div class="logout-container">
+    <div>
       <LogoutButton />
     </div>
 
@@ -23,18 +23,10 @@ definePageMeta({
 })
 </script>
 
----
-
 <style scoped>
 .dashboard-container {
   position: relative;
   height: 100vh;
-}
-
-.logout-container {
-  position: absolute;
-  top: 20px;
-  right: 20px;
 }
 
 .button-container {

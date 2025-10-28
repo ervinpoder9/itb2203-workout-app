@@ -1,5 +1,6 @@
 <template>
   <div>
+    <LogoutButton />
     <AddTrainingplans />
   </div>
 </template>

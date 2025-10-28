@@ -3,6 +3,7 @@
     <div class="buttons-wrapper">
       <BackButton class="mt-4 ml-4 mr-10" />
       <ToDashboardButton/>
+      <LogoutButton />
     </div>
     <ChooseTrainingTypeButtons /> 
   </div>
