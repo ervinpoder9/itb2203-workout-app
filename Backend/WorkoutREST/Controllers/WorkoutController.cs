@@ -26,13 +26,27 @@ namespace WorkoutREST.Api.Controllers
             var workouts = await _context.Workouts
                 .Include(w => w.Exercises)
                 .OrderByDescending(w => w.Date)
+                .Select(w => new
+                {
+                    w.Id,
+                    w.Date,
+                    Exercises = w.Exercises.Select(e => new
+                    {
+                        e.Id,
+                        e.Name,
+                        e.Weight,
+                        e.Reps,
+                        e.Sets,
+                        e.Time
+                    }).ToList()
+                })
                 .ToListAsync();
 
             return Ok(workouts);
         }
 
         [HttpPost]
-        public async Task<ActionResult<Workout>> CreateWorkout([FromBody] WorkoutDto dto)
+        public async Task<ActionResult> CreateWorkout([FromBody] WorkoutDto dto)
         {
             if (dto == null || dto.Exercises == null || !dto.Exercises.Any())
                 return BadRequest("Invalid workout data");
@@ -53,7 +67,24 @@ namespace WorkoutREST.Api.Controllers
             _context.Workouts.Add(workout);
             await _context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetWorkouts), new { id = workout.Id }, workout);
+            // Return simple success response instead of the full workout object
+            return Ok(new { message = "Workout saved successfully", workoutId = workout.Id });
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<ActionResult> DeleteWorkout(int id)
+        {
+            var workout = await _context.Workouts
+                .Include(w => w.Exercises)
+                .FirstOrDefaultAsync(w => w.Id == id);
+
+            if (workout == null)
+                return NotFound("Workout not found");
+
+            _context.Workouts.Remove(workout);
+            await _context.SaveChangesAsync();
+
+            return Ok(new { message = "Workout deleted successfully" });
         }
     }
 }

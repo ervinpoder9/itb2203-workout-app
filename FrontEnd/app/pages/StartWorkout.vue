@@ -1,10 +1,9 @@
 <template>
   <div>
-    <LogoutButton />
     <BackButton class="mt-4 ml-4 mr-10" />
     <ToDashboardButton />
     <div class="max-w-6xl mx-auto px-4 py-4">
-      <h1 class="text-2xl font-semibold mb-2">Workout history</h1>
+      <h1 class="text-2xl font-semibold mb-2">Start Workout</h1>
 
       <AddExercisesButton />
 
@@ -219,6 +218,10 @@ function addExerciseToWorkout() {
   selectedExerciseId.value = availableExercises.value[0]?.id ?? ''
 }
 
+function removeExercise(index: number) {
+  workoutExercises.value.splice(index, 1)
+}
+
 function addSet(exerciseIndex: number) {
   const exercise = workoutExercises.value[exerciseIndex]
   if (!exercise) return
@@ -231,37 +234,27 @@ function removeSet(exerciseIndex: number, setIndex: number) {
   exercise.sets.splice(setIndex, 1)
 }
 
-function removeExercise(index: number) {
-  workoutExercises.value.splice(index, 1)
-}
-
 async function saveWorkout() {
-  const payload = {
-    exercises: workoutExercises.value.map(item => ({
-      exerciseId: item.exercise.id,
-      sets: item.sets.map(set => ({
-        weight: Number(set.weight),
-        reps: Number(set.reps)
-      }))
-    }))
-  }
-
   try {
-    const response = await fetch('http://localhost:5000/api/workout/save', {
+    // Format the data for the backend
+    const exercises = workoutExercises.value.map(item => ({
+      name: item.exercise.name,
+      weight: item.sets.map(s => s.weight).join(','),
+      reps: item.sets.map(s => s.reps).join(','),
+      sets: item.sets.length.toString(),
+      time: ''
+    }))
+
+    await $fetch('http://localhost:5055/api/workout', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: { exercises }
     })
 
-    if (response.ok) {
-      alert('Workout saved successfully!')
-      workoutExercises.value = []
-    } else {
-      alert('Failed to save workout')
-    }
+    alert('Workout saved successfully!')
+    workoutExercises.value = []
   } catch (error) {
-    console.error(error)
-    alert('Error saving workout')
+    console.error('Error saving workout:', error)
+    alert('Failed to save workout. Please try again.')
   }
 }
 
