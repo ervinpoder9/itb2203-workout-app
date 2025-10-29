@@ -6,20 +6,31 @@
           <th class="p-3 text-left">Date</th>
           <th class="p-3 text-left">Time</th>
           <th class="p-3 text-left">Number of Exercises</th>
-          <th class="p-3 text-left">Duration</th>
+          <th class="p-3 text-left">Actions</th>
         </tr>
       </thead>
       <tbody>
+        <tr v-if="sessions.length === 0">
+          <td colspan="4" class="p-3 text-center text-gray-500">
+            No workout history yet. Complete a workout to see it here!
+          </td>
+        </tr>
         <tr
           v-for="session in sessions"
           :key="session.id"
-          class="cursor-pointer hover:bg-gray-50 border-t"
-          @click="selectSession(session)"
+          class="hover:bg-gray-50 border-t"
         >
-          <td class="p-3">{{ formatDate(session.date) }}</td>
-          <td class="p-3">{{ formatTime(session.date) }}</td>
-          <td class="p-3">{{ session.exercises.length }}</td>
-          <td class="p-3">{{ session.duration }} min</td>
+          <td class="p-3 cursor-pointer" @click="selectSession(session)">{{ formatDate(session.date) }}</td>
+          <td class="p-3 cursor-pointer" @click="selectSession(session)">{{ formatTime(session.date) }}</td>
+          <td class="p-3 cursor-pointer" @click="selectSession(session)">{{ session.exercises.length }}</td>
+          <td class="p-3">
+            <button
+              class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600 transition text-sm"
+              @click="deleteWorkout(session.id)"
+            >
+              Delete
+            </button>
+          </td>
         </tr>
       </tbody>
     </table>
@@ -56,75 +67,95 @@
     </div>
 
     <button class="mt-4 px-4 py-2 border rounded-md" @click="selectedSession = null">
-      ← Tagasi
+      ← Back
     </button>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 
 interface SetEntry {
-  reps: number
-  weight: number
+  reps: string
+  weight: string
 }
 interface ExerciseEntry {
-  id: string
+  id: number
   name: string
   sets: SetEntry[]
 }
 interface WorkoutSession {
-  id: string
+  id: number
   date: string
-  duration: number
   exercises: ExerciseEntry[]
 }
 
-const sessions = ref<WorkoutSession[]>([
-  {
-    id: '1',
-    date: '2025-10-13T10:00:00',
-    duration: 45,
-    exercises: [
-      {
-        id: 'a',
-        name: 'Kükid',
-        sets: [
-          { reps: 10, weight: 60 },
-          { reps: 8, weight: 70 }
-        ]
-      },
-      {
-        id: 'b',
-        name: 'Lamades surumine',
-        sets: [
-          { reps: 12, weight: 40 },
-          { reps: 10, weight: 45 }
-        ]
-      }
-    ]
-  },
-  {
-    id: '2',
-    date: '2025-10-11T09:00:00',
-    duration: 60,
-    exercises: [
-      {
-        id: 'c',
-        name: 'Jõutõmme',
-        sets: [
-          { reps: 5, weight: 100 },
-          { reps: 5, weight: 110 }
-        ]
-      }
-    ]
-  }
-])
-
+const sessions = ref<WorkoutSession[]>([])
 const selectedSession = ref<WorkoutSession | null>(null)
+
+onMounted(async () => {
+  await fetchWorkouts()
+})
+
+async function fetchWorkouts() {
+  try {
+    const data = await $fetch<any[]>('http://localhost:5055/api/workout')
+    
+    // Transform backend data into frontend format
+    sessions.value = data.map(workout => ({
+      id: workout.id,
+      date: workout.date,
+      exercises: workout.exercises.map((ex: any) => {
+        // Parse comma-separated values back into sets
+        const weights = ex.weight.split(',')
+        const reps = ex.reps.split(',')
+        const numSets = Math.max(weights.length, reps.length)
+        
+        const sets: SetEntry[] = []
+        for (let i = 0; i < numSets; i++) {
+          sets.push({
+            weight: weights[i] || '',
+            reps: reps[i] || ''
+          })
+        }
+        
+        return {
+          id: ex.id,
+          name: ex.name,
+          sets
+        }
+      })
+    }))
+  } catch (error) {
+    console.error('Error fetching workouts:', error)
+  }
+}
 
 function selectSession(session: WorkoutSession) {
   selectedSession.value = session
+}
+
+async function deleteWorkout(id: number) {
+  if (!confirm('Are you sure you want to delete this workout?')) {
+    return
+  }
+
+  try {
+    await $fetch(`http://localhost:5055/api/workout/${id}`, {
+      method: 'DELETE'
+    })
+    
+    // Remove from local list
+    sessions.value = sessions.value.filter(s => s.id !== id)
+    
+    // If deleted workout was selected, clear selection
+    if (selectedSession.value?.id === id) {
+      selectedSession.value = null
+    }
+  } catch (error) {
+    console.error('Error deleting workout:', error)
+    alert('Failed to delete workout. Please try again.')
+  }
 }
 
 function formatDate(iso: string) {
