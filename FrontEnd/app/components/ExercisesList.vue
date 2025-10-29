@@ -11,6 +11,7 @@
           <tr>
             <th class="p-3 text-left">Name</th>
             <th class="p-3 text-left">Category</th>
+            <th class="p-3 text-left">Intensity</th>
             <th class="p-3 text-left">Description</th>
             <th class="p-3 text-left">Difficulty</th>
             <th class="p-3 text-left">Repetitions</th>
@@ -29,6 +30,7 @@
           >
             <td class="p-3 font-medium">{{ ex.name }}</td>
             <td class="p-3">{{ ex.category }}</td>
+            <td class="p-3">{{ ex.intensity }}</td>
             <td class="p-3">{{ ex.description }}</td>
             <td class="p-3">{{ ex.difficulty }}</td>
             <td class="p-3">{{ ex.repetitions }}</td>
@@ -90,6 +92,7 @@
 import { ref, computed } from "vue"
 import { useWorkoutStore, type Exercise } from "@/stores/exercises"
 import { storeToRefs } from "pinia"
+import { useRouter } from "vue-router"
 import ExerciseTrainingplansView from "./ExerciseTrainingplanView.vue"
 
 const workoutStore = useWorkoutStore()

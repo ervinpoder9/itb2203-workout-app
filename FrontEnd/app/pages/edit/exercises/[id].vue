@@ -28,6 +28,20 @@
           </select>
         </div>
 
+        <div>
+          <label for="intensity" class="block mb-1 font-medium">Intensity</label>
+          <select
+            id="intensity"
+            v-model="state.intensity"
+            class="border rounded p-2 w-full"
+          >
+            <option value="" disabled>Select intensity</option>
+            <option v-for="level in intensityOptions" :key="level" :value="level">
+              {{ level }}
+            </option>
+          </select>
+        </div>
+
         <UFormField label="Description" name="description">
           <UInput v-model="state.description" />
         </UFormField>
@@ -54,7 +68,7 @@
 
         <div class="flex justify-between mt-6">
           <UButton type="submit" class="px-6">Save</UButton>
-          <UButton as="NuxtLink" to="/exercises" variant="soft" class="px-6">Cancel</UButton>
+          <UButton variant="soft" class="px-6" @click="router.back()">Cancel</UButton>
         </div>
       </UForm>
     </div>
@@ -67,6 +81,11 @@ import { useRoute, useRouter } from "vue-router"
 import { useWorkoutStore, ExerciseCategory, type Exercise } from "@/stores/exercises"
 import type { FormError, FormErrorEvent } from "@nuxt/ui"
 
+// Laiendatud tüüp, mis sisaldab intensiivsust
+type ExerciseFormState = Exercise & {
+  intensity: string | null
+}
+
 const route = useRoute()
 const router = useRouter()
 const { getExerciseById, updateExercise } = useWorkoutStore()
@@ -78,7 +97,7 @@ if (!existingExercise) {
   router.push("/exercises")
 }
 
-const state = reactive<Exercise>({
+const state = reactive<ExerciseFormState>({
   id: existingExercise?.id || 0,
   name: existingExercise?.name || "",
   description: existingExercise?.description || "",
@@ -88,6 +107,7 @@ const state = reactive<Exercise>({
   time: existingExercise?.time || "",
   comments: existingExercise?.comments || "",
   category: existingExercise?.category || null,
+  intensity: existingExercise?.intensity || null,
 })
 
 const categoryOptions = Object.values(ExerciseCategory).map((label) => ({
@@ -95,10 +115,13 @@ const categoryOptions = Object.values(ExerciseCategory).map((label) => ({
   value: label,
 }))
 
-const validate = (state: Exercise): FormError[] => {
+const intensityOptions = ["kerge", "keskmine", "raske"]
+
+const validate = (formState: ExerciseFormState): FormError[] => {
   const errors: FormError[] = []
-  if (!state.name) errors.push({ name: "name", message: "Required" })
-  if (!state.category) errors.push({ name: "category", message: "Select category" })
+  if (!formState.name) errors.push({ name: "name", message: "Required" })
+  if (!formState.category) errors.push({ name: "category", message: "Select category" })
+  if (!formState.intensity) errors.push({ name: "intensity", message: "Select intensity" })
   return errors
 }
 

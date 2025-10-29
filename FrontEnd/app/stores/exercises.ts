@@ -11,6 +11,7 @@ export interface Exercise {
   comments: string
   sets: string
   category: ExerciseCategory | null
+  intensity?: string | null
 }
 
 export enum ExerciseCategory {
@@ -20,6 +21,11 @@ export enum ExerciseCategory {
   ARMS = "Käed",
   CHEST = "Rind",
   CORE = "Kõhulihased",
+}
+export enum ExerciseIntensity {
+  LOW = "Madal",
+  AVERAGE = "Keskmine",
+  HIGH = "Kõrge",
 }
 
 export const useWorkoutStore = defineStore("workout", () => {
@@ -36,6 +42,7 @@ const exercises = ref<Exercise[]>([
     time: "60s",
     comments: "Hea alguseks",
     category: ExerciseCategory.LEGS,
+    intensity: ExerciseIntensity.LOW,
   },
   {
     id: 2,
@@ -47,6 +54,7 @@ const exercises = ref<Exercise[]>([
     time: "45s",
     comments: "Raske, tee korralikult",
     category: ExerciseCategory.LEGS,
+    intensity: ExerciseIntensity.AVERAGE,
   },
   {
     id: 3,
@@ -58,6 +66,7 @@ const exercises = ref<Exercise[]>([
     time: "50s",
     comments: "Tasakaal oluline",
     category: ExerciseCategory.LEGS,
+    intensity: ExerciseIntensity.AVERAGE,
   },
   {
     id: 4,
@@ -69,6 +78,7 @@ const exercises = ref<Exercise[]>([
     time: "60s",
     comments: "Hoidke selg sirge",
     category: ExerciseCategory.LEGS,
+    intensity: ExerciseIntensity.AVERAGE,
   },
   {
     id: 5,
@@ -80,6 +90,7 @@ const exercises = ref<Exercise[]>([
     time: "60s",
     comments: "Hoidke puusad ühtlaselt",
     category: ExerciseCategory.LEGS,
+    intensity: ExerciseIntensity.LOW,
   },
   {
     id: 6,
@@ -91,6 +102,7 @@ const exercises = ref<Exercise[]>([
     time: "40s",
     comments: "Hoidke liikumine kontrollitud",
     category: ExerciseCategory.LEGS,
+    intensity: ExerciseIntensity.LOW,
   },
   {
     id: 7,
@@ -102,6 +114,7 @@ const exercises = ref<Exercise[]>([
     time: "50s",
     comments: "Võite hoida raskust käes",
     category: ExerciseCategory.LEGS,
+    intensity: ExerciseIntensity.AVERAGE,
   },
   {
     id: 8,
@@ -113,6 +126,7 @@ const exercises = ref<Exercise[]>([
     time: "45s",
     comments: "Hoia selg sirge",
     category: ExerciseCategory.LEGS,
+    intensity: ExerciseIntensity.HIGH,
   },
   {
     id: 9,
@@ -124,6 +138,7 @@ const exercises = ref<Exercise[]>([
     time: "30s",
     comments: "Pinguta reisi",
     category: ExerciseCategory.LEGS,
+    intensity: ExerciseIntensity.AVERAGE,
   },
   {
     id: 10,
@@ -135,9 +150,9 @@ const exercises = ref<Exercise[]>([
     time: "50s",
     comments: "Hoidke tasakaal",
     category: ExerciseCategory.LEGS,
+    intensity: ExerciseIntensity.HIGH,
   },
 
-  // Mõned näited teistest kategooriatest
   {
     id: 11,
     name: "Kangiga tõmme",
@@ -148,6 +163,7 @@ const exercises = ref<Exercise[]>([
     time: "45s",
     comments: "Raske",
     category: ExerciseCategory.BACK,
+    intensity: ExerciseIntensity.HIGH,
   },
   {
     id: 12,
@@ -159,6 +175,7 @@ const exercises = ref<Exercise[]>([
     time: "45s",
     comments: "Hoidke kontrolli",
     category: ExerciseCategory.CHEST,
+    intensity: ExerciseIntensity.AVERAGE,
   },
 ])
 
