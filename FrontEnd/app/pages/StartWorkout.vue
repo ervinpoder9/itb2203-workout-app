@@ -1,7 +1,6 @@
 <template>
   <div>
     <BackButton class="mt-4 ml-4 mr-10" />
-    <ToDashboardButton />
     <div class="max-w-6xl mx-auto px-4 py-4">
       <h1 class="text-2xl font-semibold mb-2">Start Workout</h1>
 
