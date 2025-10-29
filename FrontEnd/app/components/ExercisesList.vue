@@ -46,7 +46,7 @@
             <th class="p-3 text-left">Category</th>
             <th class="p-3 text-left">Intensity</th>
             <th class="p-3 text-left">Description</th>
-            <th class="p-3 text-left">Difficulty</th>
+            <th class="p-3 text-left">Weight</th>
             <th class="p-3 text-left">Repetitions</th>
             <th class="p-3 text-left">Sets</th>
             <th class="p-3 text-left">Time</th>
@@ -65,8 +65,8 @@
             <td class="p-3">{{ ex.category }}</td>
             <td class="p-3">{{ ex.intensity }}</td>
             <td class="p-3">{{ ex.description }}</td>
-            <td class="p-3">{{ ex.difficulty }}</td>
-            <td class="p-3">{{ ex.repetitions }}</td>
+            <td class="p-3">{{ ex.weight }}</td> <!-- serverist tulnud weight -->
+            <td class="p-3">{{ ex.reps }}</td>    <!-- serverist tulnud reps -->
             <td class="p-3">{{ ex.sets }}</td>
             <td class="p-3">{{ ex.time }}</td>
             <td class="p-3">{{ ex.comments }}</td>
@@ -122,19 +122,38 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from "vue"
-import { useWorkoutStore, type Exercise, ExerciseCategory, ExerciseIntensity } from "@/stores/exercises"
-import { storeToRefs } from "pinia"
+import { ref, computed, onMounted } from "vue"
 import { useRouter } from "vue-router"
 import ExerciseTrainingplansView from "./ExerciseTrainingplanView.vue"
+import type { Exercise } from "@/stores/exercises"
+import { ExerciseCategory, ExerciseIntensity } from "@/stores/exercises"
 
-const workoutStore = useWorkoutStore()
-const { exercises } = storeToRefs(workoutStore)
 const router = useRouter()
-
+const exercises = ref<Exercise[]>([])
 const selectedExercise = ref<Exercise | null>(null)
 const selectedCategory = ref("")
 const selectedIntensity = ref("")
+
+const currentPage = ref(1)
+const pageSize = 10
+
+const categoryOptions = Object.values(ExerciseCategory).map(label => ({ label, value: label }))
+const intensityOptions = Object.values(ExerciseIntensity).map(label => ({ label, value: label }))
+
+const filteredExercises = computed(() =>
+  exercises.value.filter((ex) => {
+    const categoryMatch = selectedCategory.value === "" || ex.category === selectedCategory.value
+    const intensityMatch = selectedIntensity.value === "" || ex.intensity === selectedIntensity.value
+    return categoryMatch && intensityMatch
+  })
+)
+
+const totalPages = computed(() => Math.ceil(filteredExercises.value.length / pageSize))
+
+const paginatedExercises = computed(() => {
+  const start = (currentPage.value - 1) * pageSize
+  return filteredExercises.value.slice(start, start + pageSize)
+})
 
 function selectExercise(exercise: Exercise) {
   selectedExercise.value = exercise
@@ -144,35 +163,33 @@ function editExercise(id: number) {
   router.push(`/edit/exercises/${id}`)
 }
 
-function deleteExercise(id: number) {
-  workoutStore.removeExercise(id)
+async function deleteExercise(id: number) {
+  try {
+    const res = await fetch(`http://localhost:5055/api/exercises/${id}`, { method: "DELETE" })
+    if (!res.ok) {
+      const errorData = await res.json()
+      console.error("Failed to delete exercise:", errorData)
+      return
+    }
+
+    exercises.value = exercises.value.filter(e => e.id !== id)
+    console.log("Exercise deleted successfully")
+  } catch (err) {
+    console.error("Network error. Could not delete exercise.", err)
+  }
 }
 
-const currentPage = ref(1)
-const pageSize = 10
+async function loadExercises() {
+  try {
+    const res = await fetch("http://localhost:5055/api/exercises")
+    if (!res.ok) throw new Error("Failed to fetch exercises")
+    exercises.value = await res.json()
+  } catch (err) {
+    console.error(err)
+  }
+}
 
-const categoryOptions = Object.values(ExerciseCategory).map(label => ({
-  label,
-  value: label
-}))
-
-const intensityOptions = Object.values(ExerciseIntensity).map(label => ({
-  label,
-  value: label
-}))
-
-const filteredExercises = computed(() => {
-  return exercises.value.filter((ex) => {
-    const categoryMatch = selectedCategory.value === "" || ex.category === selectedCategory.value
-    const intensityMatch = selectedIntensity.value === "" || ex.intensity === selectedIntensity.value
-    return categoryMatch && intensityMatch
-  })
-})
-
-const totalPages = computed(() => Math.ceil(filteredExercises.value.length / pageSize))
-
-const paginatedExercises = computed(() => {
-  const start = (currentPage.value - 1) * pageSize
-  return filteredExercises.value.slice(start, start + pageSize)
+onMounted(() => {
+  loadExercises()
 })
 </script>

@@ -51,27 +51,35 @@ namespace WorkoutREST.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Category")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Comments")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Intensity")
+                        .HasColumnType("text");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Reps")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Sets")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Time")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Weight")
-                        .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("WorkoutId")
+                    b.Property<int?>("WorkoutId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
@@ -101,9 +109,7 @@ namespace WorkoutREST.Migrations
                 {
                     b.HasOne("WorkoutREST.Models.Workout", "Workout")
                         .WithMany("Exercises")
-                        .HasForeignKey("WorkoutId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("WorkoutId");
 
                     b.Navigation("Workout");
                 });

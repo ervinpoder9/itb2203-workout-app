@@ -14,44 +14,34 @@
           <UInput v-model="state.name" />
         </UFormField>
 
-        <div>
-          <label for="category" class="block mb-1 font-medium">Category</label>
-          <select
-            id="category"
-            v-model="state.category"
-            class="border rounded p-2 w-full"
-          >
-            <option value="" disabled>Select category</option>
+        <UFormField label="Category" name="category">
+          <select v-model="state.category" class="border rounded p-2 w-full">
+            <option :value="null" disabled>Select category</option>
             <option v-for="cat in categoryOptions" :key="cat.value" :value="cat.value">
               {{ cat.label }}
             </option>
           </select>
-        </div>
+        </UFormField>
 
-        <div>
-          <label for="intensity" class="block mb-1 font-medium">Intensity</label>
-          <select
-            id="intensity"
-            v-model="state.intensity"
-            class="border rounded p-2 w-full"
-          >
-            <option value="" disabled>Select intensity</option>
+        <UFormField label="Intensity" name="intensity">
+          <select v-model="state.intensity" class="border rounded p-2 w-full">
+            <option :value="null" disabled>Select intensity</option>
             <option v-for="level in intensityOptions" :key="level" :value="level">
               {{ level }}
             </option>
           </select>
-        </div>
+        </UFormField>
 
         <UFormField label="Description" name="description">
           <UInput v-model="state.description" />
         </UFormField>
 
-        <UFormField label="Difficulty" name="difficulty">
-          <UInput v-model="state.difficulty" />
+        <UFormField label="Weight" name="weight">
+          <UInput v-model="state.weight" />
         </UFormField>
 
-        <UFormField label="Repetitions" name="repetitions">
-          <UInput v-model="state.repetitions" />
+        <UFormField label="Repetitions" name="reps">
+          <UInput v-model="state.reps" />
         </UFormField>
 
         <UFormField label="Sets" name="sets">
@@ -78,27 +68,27 @@
 <script setup lang="ts">
 import { reactive } from "vue"
 import { useRouter } from "vue-router"
-import { useWorkoutStore, ExerciseCategory, type Exercise } from "@/stores/exercises"
+import { ExerciseCategory, ExerciseIntensity, type Exercise } from "@/stores/exercises"
 import type { FormError, FormErrorEvent } from "@nuxt/ui"
 
 type ExerciseFormState = Exercise & {
   intensity: string | null
+  category: ExerciseCategory | null
 }
 
-const { addExercise } = useWorkoutStore()
 const router = useRouter()
 
 const state = reactive<ExerciseFormState>({
   id: 0,
   name: "",
   description: "",
-  difficulty: "",
-  repetitions: "",
+  weight: "",
+  reps: "",
   sets: "",
   time: "",
   comments: "",
   category: null,
-  intensity: null,
+  intensity: null
 })
 
 const categoryOptions = Object.values(ExerciseCategory).map((label) => ({
@@ -106,7 +96,7 @@ const categoryOptions = Object.values(ExerciseCategory).map((label) => ({
   value: label,
 }))
 
-const intensityOptions = ["kerge", "keskmine", "raske"]
+const intensityOptions = Object.values(ExerciseIntensity) // ["Madal", "Keskmine", "Kõrge"]
 
 const validate = (formState: ExerciseFormState): FormError[] => {
   const errors: FormError[] = []
@@ -117,8 +107,38 @@ const validate = (formState: ExerciseFormState): FormError[] => {
 }
 
 async function onSubmit() {
-  await addExercise({ ...state })
-  router.back()
+  try {
+    const dto = {
+      name: state.name,
+      reps: state.reps,
+      sets: state.sets,
+      time: state.time,
+      weight: state.weight,
+      description: state.description,
+      comments: state.comments,
+      category: state.category || null,
+      intensity: state.intensity || null,
+    }
+
+    const response = await fetch("http://localhost:5055/api/exercises", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(dto),
+    })
+
+    if (!response.ok) {
+      const errorData = await response.json()
+      console.error("Failed to save exercise:", errorData)
+      alert("Failed to save exercise.")
+      return
+    }
+
+    await response.json()
+    router.push("/exercises")
+  } catch (err) {
+    console.error("Error submitting exercise:", err)
+    alert("Network error. Could not save exercise.")
+  }
 }
 
 async function onError(event: FormErrorEvent) {
