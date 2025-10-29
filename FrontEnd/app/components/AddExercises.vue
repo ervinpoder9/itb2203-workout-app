@@ -54,7 +54,7 @@
 
         <div class="flex justify-between mt-6">
           <UButton type="submit" class="px-6">Add</UButton>
-          <UButton as="NuxtLink" to="/exercises" variant="soft" class="px-6">Cancel</UButton>
+          <UButton variant="soft" class="px-6" @click="router.back()">Cancel</UButton>
         </div>
       </UForm>
     </div>
