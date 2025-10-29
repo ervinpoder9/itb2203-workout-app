@@ -12,13 +12,30 @@
           v-model="selectedCategory"
           class="w-full border border-gray-300 rounded px-3 py-2"
         >
-          <option value="">All Categories</option>
+          <option value="">Kõik kategooriad</option>
           <option
             v-for="cat in categoryOptions"
             :key="cat.value"
             :value="cat.value"
           >
             {{ cat.label }}
+          </option>
+        </select>
+      </div>
+
+      <div class="mb-4 mt-4">
+        <label class="block text-sm font-medium mb-2">Filter by Intensity</label>
+        <select
+          v-model="selectedIntensity"
+          class="w-full border border-gray-300 rounded px-3 py-2"
+        >
+          <option value="">Kõik intensiivsused</option>
+          <option
+            v-for="int in intensityOptions"
+            :key="int.value"
+            :value="int.value"
+          >
+            {{ int.label }}
           </option>
         </select>
       </div>
@@ -155,7 +172,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useWorkoutStore, type Exercise, ExerciseCategory } from '@/stores/exercises'
+import { useWorkoutStore, type Exercise, ExerciseCategory, ExerciseIntensity } from '@/stores/exercises'
 import AddExercisesButton from '~/components/AddExercisesButton.vue'
 
 const workoutStore = useWorkoutStore()
@@ -163,6 +180,7 @@ const { exercises } = storeToRefs(workoutStore)
 
 const selectedExerciseId = ref<number | ''>('')
 const selectedCategory = ref<string>('')
+const selectedIntensity = ref<string>('')
 
 interface WorkoutSet {
   weight: string
@@ -181,6 +199,11 @@ const categoryOptions = Object.values(ExerciseCategory).map(label => ({
   value: label
 }))
 
+const intensityOptions = Object.values(ExerciseIntensity).map(label => ({
+  label,
+  value: label
+}))
+
 const sortOrder = ref<'asc' | 'desc'>('asc')
 const toggleSortOrder = () => {
   sortOrder.value = sortOrder.value === 'asc' ? 'desc' : 'asc'
@@ -190,6 +213,9 @@ const availableExercises = computed(() => {
   let filtered = exercises.value
   if (selectedCategory.value) {
     filtered = filtered.filter(ex => ex.category === selectedCategory.value)
+  }
+  if (selectedIntensity.value) {
+    filtered = filtered.filter(ex => ex.intensity === selectedIntensity.value)
   }
   return [...filtered].sort((a, b) =>
     sortOrder.value === 'asc'
@@ -235,7 +261,6 @@ function removeSet(exerciseIndex: number, setIndex: number) {
 
 async function saveWorkout() {
   try {
-    // Format the data for the backend
     const exercises = workoutExercises.value.map(item => ({
       name: item.exercise.name,
       weight: item.sets.map(s => s.weight).join(','),
