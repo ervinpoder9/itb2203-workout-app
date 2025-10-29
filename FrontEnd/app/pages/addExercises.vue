@@ -18,13 +18,3 @@ definePageMeta({
   middleware: 'auth'
 })
 </script>
-
-<style scoped>
-
-
-.logout-container {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-}
-</style>
