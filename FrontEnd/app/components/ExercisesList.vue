@@ -4,7 +4,7 @@
       <input
         v-model="searchQuery"
         type="text"
-        placeholder="Otsi nime järgi"
+        placeholder="Search by exercise name"
         class="w-full border border-gray-300 rounded px-3 py-2"/>
     </div>
 
@@ -13,7 +13,7 @@
       <select
         v-model="selectedCategory"
         class="w-full border border-gray-300 rounded px-3 py-2">
-        <option value="">Kõik kategooriad</option>
+        <option value="">All categories</option>
         <option
           v-for="cat in categoryOptions"
           :key="cat.value"
@@ -28,7 +28,7 @@
       <select
         v-model="selectedIntensity"
         class="w-full border border-gray-300 rounded px-3 py-2">
-        <option value="">Kõik intensiivsused</option>
+        <option value="">All intensities</option>
         <option
           v-for="int in intensityOptions"
           :key="int.value"
@@ -39,7 +39,7 @@
     </div>
 
     <div v-if="filteredExercises.length === 0">
-      <p class="text-gray-500">Ühtegi harjutust pole saadaval.</p>
+      <p class="text-gray-500">No exercises available.</p>
     </div>
 
     <div v-else class="overflow-x-auto rounded-xl border">

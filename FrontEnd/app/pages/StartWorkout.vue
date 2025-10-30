@@ -12,7 +12,7 @@
           v-model="selectedCategory"
           class="w-full border border-gray-300 rounded px-3 py-2"
         >
-          <option value="">Kõik kategooriad</option>
+          <option value="">All categories</option>
           <option
             v-for="cat in categoryOptions"
             :key="cat.value"
@@ -29,7 +29,7 @@
           v-model="selectedIntensity"
           class="w-full border border-gray-300 rounded px-3 py-2"
         >
-          <option value="">Kõik intensiivsused</option>
+          <option value="">All categories</option>
           <option
             v-for="int in intensityOptions"
             :key="int.value"

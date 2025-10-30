@@ -96,7 +96,7 @@ const categoryOptions = Object.values(ExerciseCategory).map((label) => ({
   value: label,
 }))
 
-const intensityOptions = Object.values(ExerciseIntensity) // ["Madal", "Keskmine", "Kõrge"]
+const intensityOptions = Object.values(ExerciseIntensity)
 
 const validate = (formState: ExerciseFormState): FormError[] => {
   const errors: FormError[] = []
