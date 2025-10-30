@@ -101,12 +101,10 @@ async function fetchWorkouts() {
   try {
     const data = await $fetch<any[]>('http://localhost:5055/api/workout')
     
-    // Transform backend data into frontend format
     sessions.value = data.map(workout => ({
       id: workout.id,
       date: workout.date,
       exercises: workout.exercises.map((ex: any) => {
-        // Parse comma-separated values back into sets
         const weights = ex.weight.split(',')
         const reps = ex.reps.split(',')
         const numSets = Math.max(weights.length, reps.length)
@@ -145,10 +143,8 @@ async function deleteWorkout(id: number) {
       method: 'DELETE'
     })
     
-    // Remove from local list
     sessions.value = sessions.value.filter(s => s.id !== id)
     
-    // If deleted workout was selected, clear selection
     if (selectedSession.value?.id === id) {
       selectedSession.value = null
     }

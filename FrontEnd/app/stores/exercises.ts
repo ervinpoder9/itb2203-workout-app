@@ -15,17 +15,17 @@ export interface Exercise {
 }
 
 export enum ExerciseCategory {
-  LEGS = "Jalg",
-  BACK = "Selg",
-  SHOULDERS = "Õlad",
-  ARMS = "Käed",
-  CHEST = "Rind",
-  CORE = "Kõhulihased",
+  LEGS = "Legs",
+  BACK = "Back",
+  SHOULDERS = "Shoulders",
+  ARMS = "Arms",
+  CHEST = "Chest",
+  CORE = "Core",
 }
 export enum ExerciseIntensity {
-  LOW = "Madal",
-  AVERAGE = "Keskmine",
-  HIGH = "Kõrge",
+  LOW = "Low",
+  AVERAGE = "Medium",
+  HIGH = "High",
 }
 
 export const useWorkoutStore = defineStore("workout", () => {

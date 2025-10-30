@@ -13,7 +13,7 @@
       <input
         v-model="searchQuery"
         type="text"
-        placeholder="Otsi treeningplaani nime järgi"
+        placeholder="Search training plan by name"
         class="w-full border border-gray-300 rounded px-3 py-2 mb-4"/>
 
       <TrainingplansList :search="searchQuery" title="Trainingplans page" />

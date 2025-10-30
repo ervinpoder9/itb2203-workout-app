@@ -17,7 +17,6 @@ namespace WorkoutREST.Api.Controllers
             _context = context;
         }
 
-        // GET: api/exercises
         [HttpGet]
         public async Task<ActionResult<IEnumerable<ExerciseDto>>> GetExercises()
         {
@@ -41,7 +40,6 @@ namespace WorkoutREST.Api.Controllers
             return Ok(exercises);
         }
 
-        // GET: api/exercises/{id}
         [HttpGet("{id}")]
         public async Task<ActionResult<ExerciseDto>> GetExercise(int id)
         {
@@ -65,7 +63,6 @@ namespace WorkoutREST.Api.Controllers
             return Ok(dto);
         }
 
-        // POST: api/exercises
         [HttpPost]
         public async Task<ActionResult> CreateExercise([FromBody] ExerciseDto dto)
         {
@@ -91,14 +88,12 @@ namespace WorkoutREST.Api.Controllers
             return Ok(new { message = "Exercise created successfully", id = exercise.Id });
         }
 
-        // PUT: api/exercises/{id}
         [HttpPut("{id}")]
         public async Task<ActionResult> UpdateExercise(int id, [FromBody] ExerciseDto dto)
         {
             var exercise = await _context.Exercises.FindAsync(id);
             if (exercise == null) return NotFound("Exercise not found");
 
-            // Kõik POST väljad ka PUT meetodis
             exercise.Name = dto.Name;
             exercise.Reps = dto.Reps;
             exercise.Sets = dto.Sets;
@@ -115,8 +110,6 @@ namespace WorkoutREST.Api.Controllers
             return Ok(new { message = "Exercise updated successfully" });
         }
 
-
-        // DELETE: api/exercises/{id}
         [HttpDelete("{id}")]
         public async Task<ActionResult> DeleteExercise(int id)
         {
