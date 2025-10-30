@@ -1,17 +1,23 @@
 <template>
   <div class="max-w-6xl mx-auto px-4">
     <div class="mb-4 mt-4">
+      <input
+        v-model="searchQuery"
+        type="text"
+        placeholder="Otsi nime järgi"
+        class="w-full border border-gray-300 rounded px-3 py-2"/>
+    </div>
+
+    <div class="mb-4 mt-4">
       <label class="block text-sm font-medium mb-2">Filter by Category</label>
       <select
         v-model="selectedCategory"
-        class="w-full border border-gray-300 rounded px-3 py-2"
-      >
+        class="w-full border border-gray-300 rounded px-3 py-2">
         <option value="">Kõik kategooriad</option>
         <option
           v-for="cat in categoryOptions"
           :key="cat.value"
-          :value="cat.value"
-        >
+          :value="cat.value">
           {{ cat.label }}
         </option>
       </select>
@@ -21,14 +27,12 @@
       <label class="block text-sm font-medium mb-2">Filter by Intensity</label>
       <select
         v-model="selectedIntensity"
-        class="w-full border border-gray-300 rounded px-3 py-2"
-      >
+        class="w-full border border-gray-300 rounded px-3 py-2">
         <option value="">Kõik intensiivsused</option>
         <option
           v-for="int in intensityOptions"
           :key="int.value"
-          :value="int.value"
-        >
+          :value="int.value">
           {{ int.label }}
         </option>
       </select>
@@ -65,8 +69,8 @@
             <td class="p-3">{{ ex.category }}</td>
             <td class="p-3">{{ ex.intensity }}</td>
             <td class="p-3">{{ ex.description }}</td>
-            <td class="p-3">{{ ex.weight }}</td> <!-- serverist tulnud weight -->
-            <td class="p-3">{{ ex.reps }}</td>    <!-- serverist tulnud reps -->
+            <td class="p-3">{{ ex.weight }}</td>
+            <td class="p-3">{{ ex.reps }}</td>
             <td class="p-3">{{ ex.sets }}</td>
             <td class="p-3">{{ ex.time }}</td>
             <td class="p-3">{{ ex.comments }}</td>
@@ -74,14 +78,12 @@
               <div class="flex gap-2">
                 <button
                   class="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 transition"
-                  @click.stop="editExercise(ex.id)"
-                >
+                  @click.stop="editExercise(ex.id)">
                   Edit
                 </button>
                 <button
                   class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600 transition"
-                  @click.stop="deleteExercise(ex.id)"
-                >
+                  @click.stop="deleteExercise(ex.id)">
                   Delete
                 </button>
               </div>
@@ -95,16 +97,14 @@
       <button
         class="px-4 py-2 border rounded disabled:opacity-50"
         :disabled="currentPage === 1"
-        @click="currentPage--"
-      >
+        @click="currentPage--">
         Previous
       </button>
       <span>Page {{ currentPage }} of {{ totalPages }}</span>
       <button
         class="px-4 py-2 border rounded disabled:opacity-50"
         :disabled="currentPage === totalPages"
-        @click="currentPage++"
-      >
+        @click="currentPage++">
         Next
       </button>
     </div>
@@ -113,8 +113,7 @@
       <ExerciseTrainingplansView :exercise="selectedExercise" />
       <button
         class="mt-4 px-4 py-2 border rounded-md"
-        @click="selectedExercise = null"
-      >
+        @click="selectedExercise = null">
         Close
       </button>
     </div>
@@ -133,6 +132,7 @@ const exercises = ref<Exercise[]>([])
 const selectedExercise = ref<Exercise | null>(null)
 const selectedCategory = ref("")
 const selectedIntensity = ref("")
+const searchQuery = ref("")
 
 const currentPage = ref(1)
 const pageSize = 10
@@ -144,7 +144,8 @@ const filteredExercises = computed(() =>
   exercises.value.filter((ex) => {
     const categoryMatch = selectedCategory.value === "" || ex.category === selectedCategory.value
     const intensityMatch = selectedIntensity.value === "" || ex.intensity === selectedIntensity.value
-    return categoryMatch && intensityMatch
+    const nameMatch = ex.name.toLowerCase().includes(searchQuery.value.toLowerCase())
+    return categoryMatch && intensityMatch && nameMatch
   })
 )
 
@@ -171,11 +172,9 @@ async function deleteExercise(id: number) {
       console.error("Failed to delete exercise:", errorData)
       return
     }
-
     exercises.value = exercises.value.filter(e => e.id !== id)
-    console.log("Exercise deleted successfully")
   } catch (err) {
-    console.error("Network error. Could not delete exercise.", err)
+    console.error("Network error:", err)
   }
 }
 
@@ -185,7 +184,7 @@ async function loadExercises() {
     if (!res.ok) throw new Error("Failed to fetch exercises")
     exercises.value = await res.json()
   } catch (err) {
-    console.error(err)
+    console.error("Error loading exercises:", err)
   }
 }
 
