@@ -1,44 +1,120 @@
 <template>
-  <div class="index-container">
-    <h1>Tere tulemast treeninguportaali!</h1>
-    <div class="auth-buttons">
-      <NuxtLink to="/login" class="btn">Logi sisse</NuxtLink>
-      <NuxtLink to="/register" class="btn">Registreeru</NuxtLink>
+  <div class="flex justify-center items-center min-h-screen bg-gray-50">
+    <div class="bg-white shadow-lg rounded-xl p-8 w-full max-w-md border border-green-200">
+      <h2 class="text-2xl font-semibold text-center mb-6 text-green-600">
+        {{ isRegistering ? 'Create Account' : 'Login' }}
+      </h2>
+
+      <UForm
+        :state="state"
+        :validate="validate"
+        class="space-y-6 flex flex-col items-center"
+        @submit.prevent="isRegistering ? register() : login()"
+      >
+        <UFormField label="Username" name="username" class="w-full max-w-sm flex flex-col">
+          <UInput
+            v-model="state.username"
+            placeholder="Enter username"
+            icon="i-heroicons-user"
+            class="w-full max-w-sm"
+          />
+        </UFormField>
+
+        <UFormField label="Password" name="password" class="w-full max-w-sm flex flex-col">
+          <UInput
+            v-model="state.password"
+            placeholder="Enter password"
+            type="password"
+            icon="i-heroicons-lock-closed"
+            class="w-full max-w-sm"
+          />
+        </UFormField>
+
+        <div class="mt-2 flex flex-col gap-3 w-full max-w-sm">
+          <UButton
+            type="submit"
+            block
+            class="py-2 hover:bg-green-600 transition"
+          >
+            {{ isRegistering ? 'Register' : 'Login' }}
+          </UButton>
+
+          <UButton
+            variant="soft"
+            block
+            class="py-2 font-medium"
+            @click="toggleMode"
+          >
+            {{ isRegistering ? 'Back to Login' : 'Create an Account' }}
+          </UButton>
+        </div>
+      </UForm>
+
+      <p v-if="errorMessage" class="text-red-500 text-center mt-4">
+        {{ errorMessage }}
+      </p>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-// Ei ole vaja lisada midagi keerulist, sest see on lihtne leht
+import { reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import type { FormError } from '@nuxt/ui'
+
+const router = useRouter()
+const errorMessage = ref('')
+const isRegistering = ref(false)
+
+interface AuthFormState {
+  username: string
+  password: string
+}
+
+const state = reactive<AuthFormState>({
+  username: '',
+  password: ''
+})
+
+const validate = (s: AuthFormState): FormError[] => {
+  const errors: FormError[] = []
+  if (!s.username) errors.push({ name: 'username', message: 'Required' })
+  if (!s.password) errors.push({ name: 'password', message: 'Required' })
+  return errors
+}
+
+const toggleMode = () => {
+  isRegistering.value = !isRegistering.value
+  errorMessage.value = ''
+  state.username = ''
+  state.password = ''
+}
+
+const login = async (): Promise<void> => {
+  try {
+    const res: { token: string } = await $fetch('http://localhost:5055/api/auth/login', {
+      method: 'POST',
+      body: { username: state.username, password: state.password }
+    })
+    localStorage.setItem('token', res.token)
+    await router.push('/dashboard')
+  } catch (err) {
+    console.error(err)
+    errorMessage.value = 'Login failed. Please check your credentials.'
+  }
+}
+
+const register = async (): Promise<void> => {
+  try {
+    await $fetch('http://localhost:5055/api/auth/register', {
+      method: 'POST',
+      body: { username: state.username, password: state.password }
+    })
+    isRegistering.value = false
+    errorMessage.value = 'Account created successfully! You can now log in.'
+  } catch (err) {
+    console.error(err)
+    errorMessage.value = 'Registration failed. Try again.'
+  }
+}
 </script>
-
-<style scoped>
-.index-container {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  text-align: center;
-}
-
-.auth-buttons {
-  display: flex;
-  gap: 20px;
-  margin-top: 30px;
-}
-
-.btn {
-  font-size: 20px;
-  padding: 12px 24px;
-  border-radius: 8px;
-  background-color: #4CAF50;
-  color: white;
-  text-decoration: none;
-  transition: background-color 0.3s ease;
-}
-
-.btn:hover {
-  background-color: #45a049;
-}
-</style>
