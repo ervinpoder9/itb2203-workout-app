@@ -2,35 +2,40 @@
   <div class="min-h-screen bg-linear-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 text-gray-800 dark:text-gray-100">
     <div class="max-w-6xl mx-auto py-10 px-6 space-y-10">
 
-      <!-- 👋 Welcome Section -->
-      <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 class="text-3xl font-bold tracking-tight">
-            Welcome back, <span class="text-green-500">{{ username }}</span>!
-          </h1>
-          <p class="text-gray-500 dark:text-gray-400 mt-1">
-            Continue your training or review your recent results.
-          </p>
-        </div>
+      <!-- Welcome Section -->
+      <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 flex-wrap">
+    <div>
+      <h1 class="text-3xl font-bold tracking-tight">
+        Welcome back, <span class="text-green-500">{{ username }}</span>!
+      </h1>
+      <p class="text-gray-500 dark:text-gray-400 mt-1">
+        Continue your training or review your recent results.
+      </p>
+    </div>
 
-        <div class="flex items-center gap-3">
-          <button
-            @click="navigateTo('/settings')"
-            class="px-4 py-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 rounded-lg font-medium text-gray-700 dark:text-gray-200 transition"
-          >
-            ⚙️ Settings
-          </button>
-          <button
-            @click="startWorkout"
-            class="px-5 py-3 bg-linear-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold rounded-xl shadow-md transition-transform hover:scale-105"
-          >
-            🚀 Start Workout
-          </button>
-             <LogoutButton />
-        </div>
-      </section>
+    <div class="flex flex-wrap items-center justify-end gap-4 sm:gap-6 mt-3 sm:mt-0">
+      <button
+        @click="navigateTo('/settings')"
+        class="inline-flex items-center justify-center px-5 py-3 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 rounded-xl font-medium text-gray-700 dark:text-gray-200 shadow-sm transition-all duration-200 hover:-translate-y-0.5"
+      >
+      Settings
+      </button>
 
-      <!-- 📊 Weekly Progress -->
+      <button
+        @click="startWorkout"
+        class="inline-flex items-center justify-center px-6 py-3 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold rounded-xl shadow-md transition-all duration-200 hover:-translate-y-0.5"
+      >
+        🚀Start Workout
+      </button>
+
+        <LogoutButton
+          class="inline-flex items-center justify-center px-5 py-3 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-xl shadow-md transition-all duration-200 hover:-translate-y-0.5"
+        />
+      </div>
+
+  </section>
+
+      <!-- Weekly Progress -->
       <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="p-6 bg-white dark:bg-slate-800 rounded-2xl shadow-lg flex flex-col justify-between">
           <div>
@@ -51,7 +56,7 @@
           </div>
         </div>
 
-        <!-- 🏋️ Active Plan -->
+        <!-- Active Plan -->
         <div class="p-6 bg-white dark:bg-slate-800 rounded-2xl shadow-lg">
           <h2 class="text-xl font-semibold mb-2">Active Workout Plan</h2>
           <p class="text-gray-500 dark:text-gray-400 mb-4">
@@ -71,48 +76,46 @@
         </div>
       </section>
 
-      <!-- 📜 Workout History -->
-      <!-- 📜 Workout History -->
-<section class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6">
-  <div class="flex items-center justify-between mb-4">
-    <h2 class="text-xl font-semibold">Workout History</h2>
-    <button
-      @click="viewHistory"
-      class="px-4 py-2 text-sm font-semibold text-green-500 hover:text-green-600 transition-colors"
-    >
-      View All
-    </button>
-  </div>
+      <!-- Workout History -->
+      <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-semibold">Workout History</h2>
+          <button
+            @click="viewHistory"
+            class="px-4 py-2 text-sm font-semibold text-green-500 hover:text-green-600 transition-colors"
+          >
+            View All
+          </button>
+        </div>
 
-  <div class="overflow-x-auto rounded-xl border">
-    <table class="min-w-full text-sm">
-      <thead class="bg-gray-50">
-        <tr>
-          <th class="p-3 text-left">Date</th>
-          <th class="p-3 text-left">Time</th>
-          <th class="p-3 text-left">Exercises</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-if="recentWorkouts.length === 0">
-          <td colspan="3" class="p-3 text-center text-gray-500">
-            No workout history yet. Complete a workout to see it here!
-          </td>
-        </tr>
-        <tr
-          v-for="(workout, i) in recentWorkouts"
-          :key="i"
-          class="border-t hover:bg-gray-50"
-        >
-          <td class="p-3">{{ formatDate(workout.date) }}</td>
-          <td class="p-3">{{ formatTime(workout.date) }}</td>
-          <td class="p-3">{{ workout.exercises?.length || 0 }}</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
+        <div class="overflow-x-auto rounded-xl border">
+          <table class="min-w-full text-sm">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="p-3 text-left">Date</th>
+                <th class="p-3 text-left">Time</th>
+                <th class="p-3 text-left">Exercises</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="recentWorkouts.length === 0">
+                <td colspan="3" class="p-3 text-center text-gray-500">
+                  No workout history yet. Complete a workout to see it here!
+                </td>
+              </tr>
+              <tr
+                v-for="(workout, i) in recentWorkouts"
+                :key="i"
+                class="border-t hover:bg-gray-50"
+              >
+                <td class="p-3">{{ formatDate(workout.date) }}</td>
+                <td class="p-3">{{ formatTime(workout.date) }}</td>
+                <td class="p-3">{{ workout.exercises?.length || 0 }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
 
     </div>
   </div>
@@ -122,9 +125,9 @@
 import { ref, computed, onMounted } from 'vue'
 import { navigateTo } from '#app'
 
-const username = ref('Alver')
+const username = ref('')
 const workoutsDone = ref(0)
-const weeklyGoal = ref(Number(localStorage.getItem('weeklyGoal')) || 5)
+const weeklyGoal = ref(5)
 const activePlan = ref<any>(null)
 const recentWorkouts = ref<any[]>([])
 
@@ -133,8 +136,8 @@ const progressPercent = computed(() =>
 )
 
 const progressColor = computed(() => {
-  if (progressPercent.value < 50) return 'bg-red-500'
-  if (progressPercent.value < 80) return 'bg-yellow-400'
+  if (progressPercent.value < 50) return 'bg-green-400'
+  if (progressPercent.value < 80) return 'bg-green-500'
   return 'bg-gradient-to-r from-green-500 to-green-600'
 })
 
@@ -143,27 +146,46 @@ const formatTime = (d: string) => new Date(d).toLocaleTimeString([], { hour: '2-
 
 onMounted(async () => {
   try {
-    // Aktiivne kava
+    // 👤 Kasutajanimi (loetakse lokaalsest või tokenist)
+    const storedUser = localStorage.getItem('username')
+    if (storedUser && storedUser !== 'null' && storedUser !== 'undefined') {
+      username.value = storedUser
+    } else {
+      // Kui username puudub, proovime tokeni kaudu (nt JWT /auth/me endpoint)
+      const token = localStorage.getItem('token')
+      if (token) {
+        const userRes = await fetch('http://localhost:5055/api/auth/me', {
+          headers: { Authorization: `Bearer ${token}` }
+        })
+        if (userRes.ok) {
+          const user = await userRes.json()
+          username.value = user.username || 'User'
+          localStorage.setItem('username', username.value)
+        } else {
+          username.value = 'User'
+        }
+      } else {
+        username.value = 'User'
+      }
+    }
+
+    const storedGoal = localStorage.getItem('weeklyGoal')
+    if (storedGoal) weeklyGoal.value = Number(storedGoal)
+
     const planRes = await fetch('http://localhost:5055/api/workoutplans/active')
     if (planRes.ok) activePlan.value = await planRes.json()
 
-    // Kõik treeningud
     const workoutsRes = await fetch('http://localhost:5055/api/workout')
     if (workoutsRes.ok) {
       const allWorkouts = await workoutsRes.json()
-      // võta ainult viimased 7
       recentWorkouts.value = allWorkouts.slice(0, 7)
     }
 
-    // Statistika
     const statsRes = await fetch('http://localhost:5055/api/stats/weekly')
     if (statsRes.ok) {
       const stats = await statsRes.json()
       workoutsDone.value = stats.completed
-
-      if (!localStorage.getItem('weeklyGoal')) {
-        weeklyGoal.value = stats.goal
-      }
+      if (!storedGoal) weeklyGoal.value = stats.goal
     }
   } catch (err) {
     console.error('❌ Failed to fetch dashboard data', err)
@@ -173,3 +195,5 @@ onMounted(async () => {
 const startWorkout = () => navigateTo('/StartWorkout')
 const viewHistory = () => navigateTo('/workoutHistory')
 </script>
+
+
