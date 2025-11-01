@@ -1,21 +1,21 @@
-      <!--  addExercises -->
 <template>
-  <div class="page-container">
-    <div class="logout-container">
+  <BasePage>
+    <template #nav>
+      <BackButton />
+      <ToDashboardButton />
       <LogoutButton />
-    </div>
+    </template>
 
-    <div>
-      <AddExercises />
-    </div>
-  </div>
+    <AddExercises />
+  </BasePage>
 </template>
 
 <script setup lang="ts">
+import BasePage from '~/components/BasePage.vue'
+import BackButton from '~/components/BackButton.vue'
+import ToDashboardButton from '~/components/ToDashboardButton.vue'
 import LogoutButton from '~/components/LogoutButton.vue'
 import AddExercises from '~/components/AddExercises.vue'
 
-definePageMeta({
-  middleware: 'auth'
-})
+definePageMeta({ middleware: 'auth' })
 </script>

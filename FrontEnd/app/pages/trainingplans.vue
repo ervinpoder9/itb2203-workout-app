@@ -1,37 +1,40 @@
-      <!-- trainingplans -->
 <template>
-  <div>
-    <LogoutButton />
-    <BackButton class="mt-4 ml-4 mr-10" />
-    <ToDashboardButton />
-    <div class="max-w-6xl mx-auto px-4 py-4">
-      <h1 class="text-3xl font-bold mb-2">Trainingplans List</h1>
+  <BasePage>
+    <template #nav>
+      <BackButton />
+      <ToDashboardButton />
+      <LogoutButton />
+    </template>
 
-      <NuxtLink to="/addTrainingplans">
-        <UButton color="primary" class="mb-4">Add Trainingplans</UButton>
-      </NuxtLink>
+    <div>
+      <h1 class="text-3xl font-bold mb-4 text-green-600">Training Plans</h1>
+      <div class="flex justify-between items-center mb-6">
+        <NuxtLink to="/addTrainingplans">
+          <button class="px-4 py-2 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-lg shadow-md transition">
+            + Add Plan
+          </button>
+        </NuxtLink>
 
-      <input
-        v-model="searchQuery"
-        type="text"
-        placeholder="Search training plan by name"
-        class="w-full border border-gray-300 rounded px-3 py-2 mb-4"/>
-
-      <TrainingplansList :search="searchQuery" title="Trainingplans page" />
+        <input
+          v-model="searchQuery"
+          type="text"
+          placeholder="Search by name..."
+          class="border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none"
+        />
+      </div>
+      <TrainingplansList :search="searchQuery" title="Training Plans" />
     </div>
-  </div>
+  </BasePage>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
-import LogoutButton from '~/components/LogoutButton.vue'
+import BasePage from '~/components/BasePage.vue'
 import BackButton from '~/components/BackButton.vue'
 import ToDashboardButton from '~/components/ToDashboardButton.vue'
+import LogoutButton from '~/components/LogoutButton.vue'
 import TrainingplansList from '~/components/TrainingplansList.vue'
 
 const searchQuery = ref('')
-
-definePageMeta({
-  middleware: 'auth'
-})
+definePageMeta({ middleware: 'auth' })
 </script>

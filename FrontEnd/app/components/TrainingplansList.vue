@@ -91,7 +91,14 @@ import { storeToRefs } from "pinia"
 import { useTrainingplanStore, type Trainingplan } from "@/stores/trainingplans"
 import { useRouter } from "vue-router"
 
-const props = defineProps<{ search: string }>()
+const props = defineProps<{
+  search?: string
+  selectable?: boolean
+}>()
+
+const emit = defineEmits<{
+  (e: 'select', plan: Trainingplan): void
+}>()
 
 const router = useRouter()
 const trainingplanStore = useTrainingplanStore()
@@ -116,7 +123,7 @@ const pageSize = 10
 
 const filteredPlans = computed(() =>
   trainingplans.value.filter(plan =>
-    plan.name.toLowerCase().includes(props.search.toLowerCase())
+plan.name.toLowerCase().includes(props.search?.toLowerCase() || "")
   )
 )
 
@@ -126,4 +133,12 @@ const paginatedPlans = computed(() => {
   const start = (currentPage.value - 1) * pageSize
   return filteredPlans.value.slice(start, start + pageSize)
 })
+
+function handleRowClick(plan: Trainingplan) {
+  if (props.selectable) {
+    emit('select', plan)
+  } else {
+    selectedPlan.value = plan
+  }
+}
 </script>

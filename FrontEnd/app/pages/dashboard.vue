@@ -1,40 +1,39 @@
-      <!-- Dashboard -->
+<!-- Dashboard.vue -->
 <template>
   <div class="min-h-screen bg-linear-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 text-gray-800 dark:text-gray-100">
     <div class="max-w-6xl mx-auto py-10 px-6 space-y-10">
 
       <!-- Welcome Section -->
       <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 flex-wrap">
-    <div>
-      <h1 class="text-3xl font-bold tracking-tight">
-        Welcome back, <span class="text-green-500">{{ username }}</span>!
-      </h1>
-      <p class="text-gray-500 dark:text-gray-400 mt-1">
-        Continue your training or review your recent results.
-      </p>
-    </div>
+        <div>
+          <h1 class="text-3xl font-bold tracking-tight">
+            Welcome back, <span class="text-green-500">{{ username }}</span>!
+          </h1>
+          <p class="text-gray-500 dark:text-gray-400 mt-1">
+            Continue your training or review your recent results.
+          </p>
+        </div>
 
-    <div class="flex flex-wrap items-center justify-end gap-4 sm:gap-6 mt-3 sm:mt-0">
-      <button
-        @click="navigateTo('/settings')"
-        class="inline-flex items-center justify-center px-5 py-3 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 rounded-xl font-medium text-gray-700 dark:text-gray-200 shadow-sm transition-all duration-200 hover:-translate-y-0.5"
-      >
-      Settings
-      </button>
+        <div class="flex flex-wrap items-center justify-end gap-4 sm:gap-6 mt-3 sm:mt-0">
+          <button
+            @click="navigateTo('/settings')"
+            class="inline-flex items-center justify-center px-5 py-3 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 rounded-xl font-medium text-gray-700 dark:text-gray-200 shadow-sm transition-all duration-200 hover:-translate-y-0.5"
+          >
+            Settings
+          </button>
 
-      <button
-        @click="startWorkout"
-        class="inline-flex items-center justify-center px-6 py-3 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold rounded-xl shadow-md transition-all duration-200 hover:-translate-y-0.5"
-      >
-        🚀Start Workout
-      </button>
+          <button
+            @click="startWorkout"
+            class="inline-flex items-center justify-center px-6 py-3 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold rounded-xl shadow-md transition-all duration-200 hover:-translate-y-0.5"
+          >
+            🚀Start Workout
+          </button>
 
-        <LogoutButton
-          class="inline-flex items-center justify-center px-5 py-3 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-xl shadow-md transition-all duration-200 hover:-translate-y-0.5"
-        />
-      </div>
-
-  </section>
+          <LogoutButton
+            class="inline-flex items-center justify-center px-5 py-3 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-xl shadow-md transition-all duration-200 hover:-translate-y-0.5"
+          />
+        </div>
+      </section>
 
       <!-- Weekly Progress -->
       <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -77,6 +76,47 @@
         </div>
       </section>
 
+      <!-- Exercises Preview -->
+      <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-semibold">Exercises</h2>
+          <NuxtLink
+            to="/exercises"
+            class="px-4 py-2 text-sm font-semibold text-green-500 hover:text-green-600 transition-colors"
+          >
+            More
+          </NuxtLink>
+        </div>
+
+        <div v-if="limitedExercises.length === 0">
+          <p class="text-gray-500 text-sm">No exercises available.</p>
+        </div>
+
+        <div v-else class="overflow-x-auto rounded-xl border">
+          <table class="min-w-full text-sm">
+            <thead class="bg-gray-50 dark:bg-slate-800/30">
+              <tr>
+                <th class="p-3 text-left">Name</th>
+                <th class="p-3 text-left">Category</th>
+                <th class="p-3 text-left">Intensity</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="ex in limitedExercises"
+                :key="ex.id"
+                class="border-t hover:bg-gray-50 dark:hover:bg-slate-700 cursor-pointer transition"
+                @click="$router.push(`/exercises/${ex.id}`)"
+              >
+                <td class="p-3 font-medium">{{ ex.name }}</td>
+                <td class="p-3">{{ ex.category }}</td>
+                <td class="p-3">{{ ex.intensity }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <!-- Workout History -->
       <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6">
         <div class="flex items-center justify-between mb-4">
@@ -107,7 +147,7 @@
               <tr
                 v-for="(workout, i) in recentWorkouts"
                 :key="i"
-                class="border-t hover:bg-gray-50"
+                class="border-t hover:bg-gray-50 dark:hover:bg-slate-700 transition"
               >
                 <td class="p-3">{{ formatDate(workout.date) }}</td>
                 <td class="p-3">{{ formatTime(workout.date) }}</td>
@@ -132,6 +172,10 @@ const weeklyGoal = ref(5)
 const activePlan = ref<any>(null)
 const recentWorkouts = ref<any[]>([])
 
+// ✅ Exercises preview
+const exercises = ref<any[]>([])
+const limitedExercises = computed(() => exercises.value.slice(0, 7))
+
 const progressPercent = computed(() =>
   weeklyGoal.value > 0 ? (workoutsDone.value / weeklyGoal.value) * 100 : 0
 )
@@ -143,16 +187,16 @@ const progressColor = computed(() => {
 })
 
 const formatDate = (d: string) => new Date(d).toLocaleDateString('et-EE')
-const formatTime = (d: string) => new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+const formatTime = (d: string) =>
+  new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
 onMounted(async () => {
   try {
-    // 👤 Kasutajanimi (loetakse lokaalsest või tokenist)
+    // 👤 Kasutajanimi
     const storedUser = localStorage.getItem('username')
     if (storedUser && storedUser !== 'null' && storedUser !== 'undefined') {
       username.value = storedUser
     } else {
-      // Kui username puudub, proovime tokeni kaudu (nt JWT /auth/me endpoint)
       const token = localStorage.getItem('token')
       if (token) {
         const userRes = await fetch('http://localhost:5055/api/auth/me', {
@@ -188,6 +232,11 @@ onMounted(async () => {
       workoutsDone.value = stats.completed
       if (!storedGoal) weeklyGoal.value = stats.goal
     }
+
+    // ✅ Exercises for preview box
+    const exRes = await fetch('http://localhost:5055/api/exercises')
+    if (exRes.ok) exercises.value = await exRes.json()
+
   } catch (err) {
     console.error('❌ Failed to fetch dashboard data', err)
   }
@@ -196,5 +245,3 @@ onMounted(async () => {
 const startWorkout = () => navigateTo('/StartWorkout')
 const viewHistory = () => navigateTo('/workoutHistory')
 </script>
-
-
