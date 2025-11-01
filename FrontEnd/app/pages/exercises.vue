@@ -1,3 +1,4 @@
+      <!-- exercises -->
 <template>
   <div>
     <LogoutButton />

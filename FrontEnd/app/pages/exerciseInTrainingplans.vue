@@ -1,7 +1,8 @@
+      <!-- exerciseInTrainingplans -->
 <template>
   <div>
     <LogoutButton />
-    <ExerciseTrainingplanView />
+    <ExerciseTrainingplanView{} />
   </div>
 </template>
 

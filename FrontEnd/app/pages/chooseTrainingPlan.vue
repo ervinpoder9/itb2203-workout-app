@@ -1,3 +1,5 @@
+      <!-- choosetrainingPlan -->
+
 <template>
   <div>
     <LogoutButton />

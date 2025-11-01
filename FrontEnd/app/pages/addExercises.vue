@@ -1,3 +1,4 @@
+      <!--  addExercises -->
 <template>
   <div class="page-container">
     <div class="logout-container">

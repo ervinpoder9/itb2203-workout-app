@@ -1,3 +1,4 @@
+      <!-- chooseTrainingType -->
 <template>
   <div class="centered-wrapper">
     <div class="buttons-wrapper">

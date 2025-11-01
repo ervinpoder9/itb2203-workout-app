@@ -1,3 +1,4 @@
+      <!-- addTrainingplans -->
 <template>
   <div>
     <LogoutButton />

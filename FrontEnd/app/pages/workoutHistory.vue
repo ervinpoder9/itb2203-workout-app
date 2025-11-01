@@ -1,3 +1,4 @@
+      <!-- workouthistory -->
 <template>
   <div>
     <LogoutButton />
