@@ -92,15 +92,21 @@ const toggleMode = () => {
 
 const login = async (): Promise<void> => {
   try {
-    const res: { token: string } = await $fetch('http://localhost:5055/api/auth/login', {
+  const res: { token: string } = await $fetch('http://localhost:5055/api/auth/login', {
       method: 'POST',
-      body: { username: state.username, password: state.password }
+      body: { username: state.username, password: state.password },
     })
-    localStorage.setItem('token', res.token)
+
+    // 🟩 Only access localStorage on client
+if (typeof window !== 'undefined' && res.token) {
+        localStorage.setItem('token', res.token)
+    }
+
+    // 🟢 Redirect to dashboard after successful login
     await router.push('/dashboard')
-  } catch (err) {
+  } catch (err: any) {
     console.error(err)
-    errorMessage.value = 'Login failed. Please check your credentials.'
+    errorMessage.value = err?.data || 'Login failed. Please check your credentials.'
   }
 }
 

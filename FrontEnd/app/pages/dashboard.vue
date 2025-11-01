@@ -1,56 +1,160 @@
 <template>
-  <div class="dashboard-container">
-    <div>
-      <LogoutButton />
-    </div>
+  <div class="min-h-screen bg-linear-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 text-gray-800 dark:text-gray-100">
+    <div class="max-w-6xl mx-auto py-10 px-6 space-y-10">
 
-    <div class="button-container">
-      <StartWorkoutButton />
-      <CreateExercisesAndTrainingPlan />
-      <WorkoutHistory />
+      <!-- 👋 Welcome Section -->
+      <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 class="text-3xl font-bold tracking-tight">
+            Welcome back, <span class="text-green-500">{{ username }}</span>!
+          </h1>
+          <p class="text-gray-500 dark:text-gray-400 mt-1">
+            Continue your training or review your recent results.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button
+            @click="navigateTo('/settings')"
+            class="px-4 py-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 rounded-lg font-medium text-gray-700 dark:text-gray-200 transition"
+          >
+            ⚙️ Settings
+          </button>
+          <button
+            @click="startWorkout"
+            class="px-5 py-3 bg-linear-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold rounded-xl shadow-md transition-transform hover:scale-105"
+          >
+            🚀 Start Workout
+          </button>
+        </div>
+      </section>
+
+      <!-- 📊 Weekly Progress -->
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="p-6 bg-white dark:bg-slate-800 rounded-2xl shadow-lg flex flex-col justify-between">
+          <div>
+            <h2 class="text-xl font-semibold mb-2">This Week’s Progress</h2>
+            <p class="text-gray-500 dark:text-gray-400 mb-4">
+              You’ve completed {{ workoutsDone }} / {{ weeklyGoal }} workouts this week
+            </p>
+            <div class="w-full bg-gray-200 dark:bg-slate-700 rounded-full h-3">
+              <div
+                class="h-3 rounded-full transition-all duration-500"
+                :class="progressColor"
+                :style="{ width: progressPercent + '%' }"
+              ></div>
+            </div>
+          </div>
+          <div class="text-right text-sm mt-3 text-gray-400">
+            {{ Number(progressPercent || 0).toFixed(0) }}%
+          </div>
+        </div>
+
+        <!-- 🏋️ Active Plan -->
+        <div class="p-6 bg-white dark:bg-slate-800 rounded-2xl shadow-lg">
+          <h2 class="text-xl font-semibold mb-2">Active Workout Plan</h2>
+          <p class="text-gray-500 dark:text-gray-400 mb-4">
+            {{ activePlan?.name || "No active plan selected" }}
+          </p>
+          <ul v-if="activePlan?.exercises?.length" class="space-y-2">
+            <li
+              v-for="(exercise, i) in activePlan.exercises"
+              :key="i"
+              class="flex justify-between items-center border-b border-slate-200 dark:border-slate-700 pb-2"
+            >
+              <span>{{ exercise.name }}</span>
+              <span class="text-sm text-gray-400">{{ exercise.sets }}x{{ exercise.reps }}</span>
+            </li>
+          </ul>
+          <p v-else class="text-gray-400">No exercises found.</p>
+        </div>
+      </section>
+
+      <!-- 📜 Workout History -->
+      <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-semibold">Workout History</h2>
+          <button
+            @click="viewHistory"
+            class="px-4 py-2 text-sm font-semibold text-green-500 hover:text-green-600 transition-colors"
+          >
+            View All
+          </button>
+        </div>
+        <table v-if="recentWorkouts.length" class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-slate-700 text-gray-500 text-sm">
+              <th class="pb-2">Date</th>
+              <th class="pb-2">Workout</th>
+              <th class="pb-2">Duration</th>
+              <th class="pb-2 text-right">Calories</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="(workout, i) in recentWorkouts"
+              :key="i"
+              class="border-b border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition"
+            >
+              <td class="py-2">{{ formatDate(workout.date) }}</td>
+              <td>{{ workout.name }}</td>
+              <td>{{ workout.duration }} min</td>
+              <td class="text-right">{{ workout.calories }} kcal</td>
+            </tr>
+          </tbody>
+        </table>
+        <p v-else class="text-gray-400">No workout history found.</p>
+      </section>
+
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import LogoutButton from '~/components/LogoutButton.vue'
-import StartWorkoutButton from '~/components/StartWorkoutButton.vue'
-import CreateExercisesAndTrainingPlan from '~/components/CreateExercisesAndTrainingPlan.vue'
-import WorkoutHistory from '~/components/WorkoutHistory.vue'
+import { ref, computed, onMounted } from 'vue'
+import { navigateTo } from '#app'
 
-definePageMeta({
-  middleware: 'auth'
+const username = ref('Alver')
+const workoutsDone = ref(0)
+const weeklyGoal = ref(Number(localStorage.getItem('weeklyGoal')) || 5)
+const activePlan = ref<any>(null)
+const recentWorkouts = ref<any[]>([])
+
+const progressPercent = computed(() =>
+  weeklyGoal.value > 0 ? (workoutsDone.value / weeklyGoal.value) * 100 : 0
+)
+
+// 💚 Use green theme for progress
+const progressColor = computed(() => {
+  if (progressPercent.value < 50) return 'bg-red-500'
+  if (progressPercent.value < 80) return 'bg-yellow-400'
+  return 'bg-gradient-to-r from-green-500 to-green-600'
 })
+
+const formatDate = (d: string) => new Date(d).toLocaleDateString()
+
+onMounted(async () => {
+  try {
+    const planRes = await fetch('http://localhost:5055/api/workoutplans/active')
+    if (planRes.ok) activePlan.value = await planRes.json()
+
+    const historyRes = await fetch('http://localhost:5055/api/workouts/recent')
+    if (historyRes.ok) recentWorkouts.value = await historyRes.json()
+
+    const statsRes = await fetch('http://localhost:5055/api/stats/weekly')
+    if (statsRes.ok) {
+      const stats = await statsRes.json()
+      workoutsDone.value = stats.completed
+
+      if (!localStorage.getItem('weeklyGoal')) {
+        weeklyGoal.value = stats.goal
+      }
+    }
+  } catch (err) {
+    console.error('❌ Failed to fetch dashboard data', err)
+  }
+})
+
+const startWorkout = () => navigateTo('/StartWorkout')
+const viewHistory = () => navigateTo('/workoutHistory')
 </script>
-
-<style scoped>
-.dashboard-container {
-  position: relative;
-  height: 100vh;
-}
-
-.button-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 40px;
-  height: 100%;
-}
-
-.button-container :deep(button) {
-  font-size: 32px;
-  padding: 20px 40px;
-  min-width: 200px;
-  text-align: center;
-  border-radius: 8px;
-  background-color: #4CAF50;
-  color: white;
-  border: none;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-}
-
-.button-container :deep(button:hover) {
-  background-color: #45a049;
-}
-</style>

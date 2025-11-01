@@ -8,7 +8,7 @@ const router = useRouter()
 
 const logout = () => {
   localStorage.removeItem('token')
-  router.push('/login')
+  router.push('/')
 }
 </script>
 
