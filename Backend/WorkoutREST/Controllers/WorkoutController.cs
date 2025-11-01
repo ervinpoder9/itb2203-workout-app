@@ -86,5 +86,24 @@ namespace WorkoutREST.Api.Controllers
 
             return Ok(new { message = "Workout deleted successfully" });
         }
+        [HttpGet("recent")]
+        public async Task<IActionResult> GetRecentWorkouts()
+        {
+            var workouts = await _context.Workouts
+                .Include(w => w.Exercises)
+                .OrderByDescending(w => w.Date)
+                .Take(7)
+                .Select(w => new
+                {
+                    w.Id,
+                    Date = w.Date.ToString("yyyy-MM-dd"),
+                    Time = w.Date.ToString("HH:mm"),
+                    ExerciseCount = w.Exercises.Count
+                })
+                .ToListAsync();
+
+            return Ok(workouts);
+}
     }
+    
 }

@@ -8,6 +8,7 @@
       <p class="text-gray-500 dark:text-gray-400">
         Customize your preferences and account details below.
       </p>
+        <LogoutButton />
 
       <!-- 🗓 Weekly Goal -->
       <div class="bg-white dark:bg-slate-800 rounded-2xl shadow p-6 space-y-3">

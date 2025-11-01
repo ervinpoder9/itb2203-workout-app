@@ -3,11 +3,18 @@
 </template>
 
 <script setup lang="ts">
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+
 const router = useRouter()
+const route = useRoute()
+
+const isIndex = computed(() => route.path === '/')
 
 const logout = () => {
-  localStorage.removeItem('token')
+  if (typeof window !== 'undefined') {
+    localStorage.removeItem('token')
+    localStorage.removeItem('weeklyGoal')
+  }
   router.push('/')
 }
 </script>
@@ -17,17 +24,29 @@ const logout = () => {
   position: fixed;
   top: 20px;
   right: 20px;
+  padding: 8px 16px;
   font-size: 14px;
-  padding: 6px 12px;
-  border-radius: 6px;
-  background-color: #e0e0e0;
-  color: #333;
-  border: 1px solid #ccc;
+  font-weight: 600;
+  border-radius: 8px;
+  background: linear-gradient(to right, #22c55e, #16a34a); /* green gradient */
+  color: #fff;
+  border: none;
   cursor: pointer;
-  transition: background-color 0.3s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  transition: all 0.25s ease;
+  z-index: 50;
 }
 
 .logout-button:hover {
-  background-color: #d5d5d5;
+  transform: scale(1.05);
+  background: linear-gradient(to right, #16a34a, #15803d);
+}
+
+@media (max-width: 640px) {
+  .logout-button {
+    top: 14px;
+    right: 14px;
+    padding: 6px 12px;
+  }
 }
 </style>

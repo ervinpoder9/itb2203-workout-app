@@ -26,6 +26,7 @@
           >
             🚀 Start Workout
           </button>
+             <LogoutButton />
         </div>
       </section>
 
@@ -71,40 +72,47 @@
       </section>
 
       <!-- 📜 Workout History -->
-      <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6">
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-xl font-semibold">Workout History</h2>
-          <button
-            @click="viewHistory"
-            class="px-4 py-2 text-sm font-semibold text-green-500 hover:text-green-600 transition-colors"
-          >
-            View All
-          </button>
-        </div>
-        <table v-if="recentWorkouts.length" class="w-full text-left border-collapse">
-          <thead>
-            <tr class="border-b border-slate-200 dark:border-slate-700 text-gray-500 text-sm">
-              <th class="pb-2">Date</th>
-              <th class="pb-2">Workout</th>
-              <th class="pb-2">Duration</th>
-              <th class="pb-2 text-right">Calories</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="(workout, i) in recentWorkouts"
-              :key="i"
-              class="border-b border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition"
-            >
-              <td class="py-2">{{ formatDate(workout.date) }}</td>
-              <td>{{ workout.name }}</td>
-              <td>{{ workout.duration }} min</td>
-              <td class="text-right">{{ workout.calories }} kcal</td>
-            </tr>
-          </tbody>
-        </table>
-        <p v-else class="text-gray-400">No workout history found.</p>
-      </section>
+      <!-- 📜 Workout History -->
+<section class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6">
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="text-xl font-semibold">Workout History</h2>
+    <button
+      @click="viewHistory"
+      class="px-4 py-2 text-sm font-semibold text-green-500 hover:text-green-600 transition-colors"
+    >
+      View All
+    </button>
+  </div>
+
+  <div class="overflow-x-auto rounded-xl border">
+    <table class="min-w-full text-sm">
+      <thead class="bg-gray-50">
+        <tr>
+          <th class="p-3 text-left">Date</th>
+          <th class="p-3 text-left">Time</th>
+          <th class="p-3 text-left">Exercises</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-if="recentWorkouts.length === 0">
+          <td colspan="3" class="p-3 text-center text-gray-500">
+            No workout history yet. Complete a workout to see it here!
+          </td>
+        </tr>
+        <tr
+          v-for="(workout, i) in recentWorkouts"
+          :key="i"
+          class="border-t hover:bg-gray-50"
+        >
+          <td class="p-3">{{ formatDate(workout.date) }}</td>
+          <td class="p-3">{{ formatTime(workout.date) }}</td>
+          <td class="p-3">{{ workout.exercises?.length || 0 }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
 
     </div>
   </div>
@@ -124,23 +132,30 @@ const progressPercent = computed(() =>
   weeklyGoal.value > 0 ? (workoutsDone.value / weeklyGoal.value) * 100 : 0
 )
 
-// 💚 Use green theme for progress
 const progressColor = computed(() => {
   if (progressPercent.value < 50) return 'bg-red-500'
   if (progressPercent.value < 80) return 'bg-yellow-400'
   return 'bg-gradient-to-r from-green-500 to-green-600'
 })
 
-const formatDate = (d: string) => new Date(d).toLocaleDateString()
+const formatDate = (d: string) => new Date(d).toLocaleDateString('et-EE')
+const formatTime = (d: string) => new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
 onMounted(async () => {
   try {
+    // Aktiivne kava
     const planRes = await fetch('http://localhost:5055/api/workoutplans/active')
     if (planRes.ok) activePlan.value = await planRes.json()
 
-    const historyRes = await fetch('http://localhost:5055/api/workouts/recent')
-    if (historyRes.ok) recentWorkouts.value = await historyRes.json()
+    // Kõik treeningud
+    const workoutsRes = await fetch('http://localhost:5055/api/workout')
+    if (workoutsRes.ok) {
+      const allWorkouts = await workoutsRes.json()
+      // võta ainult viimased 7
+      recentWorkouts.value = allWorkouts.slice(0, 7)
+    }
 
+    // Statistika
     const statsRes = await fetch('http://localhost:5055/api/stats/weekly')
     if (statsRes.ok) {
       const stats = await statsRes.json()
