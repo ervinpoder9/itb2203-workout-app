@@ -6,8 +6,9 @@
     <div class="max-w-6xl mx-auto py-6 px-6">
       <div class="flex items-center justify-between mb-8">
         <div class="flex items-center gap-2 text-gray-600 dark:text-gray-300">
-          <span class="text-lg">←</span>
-          <ToDashboardButton />
+          <span class="text-lg">
+            <ToDashboardButton />
+          </span>
         </div>
         <LogoutButton />
       </div>
@@ -26,15 +27,15 @@
 
           <div class="flex items-center gap-4">
             <input
-              type="number"
               v-model.number="weeklyGoal"
+              type="number"
               min="1"
               max="14"
               class="w-24 border rounded-lg px-3 py-2 dark:bg-slate-700 dark:border-slate-600 focus:ring-2 focus:ring-green-500 outline-none transition"
-            />
+            >
             <button
-              @click="saveSettings"
               class="px-4 py-2 bg-linear-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white rounded-lg font-semibold transition"
+              @click="saveSettings"
             >
               Save
             </button>
@@ -51,35 +52,35 @@
             <div>
               <label class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Current Password</label>
               <input
-                type="password"
                 v-model="oldPassword"
+                type="password"
                 class="w-full border rounded-lg px-3 py-2 dark:bg-slate-700 dark:border-slate-600 focus:ring-2 focus:ring-green-500 outline-none transition"
-              />
+              >
             </div>
 
             <div>
               <label class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">New Password</label>
               <input
-                type="password"
                 v-model="newPassword"
+                type="password"
                 class="w-full border rounded-lg px-3 py-2 dark:bg-slate-700 dark:border-slate-600 focus:ring-2 focus:ring-green-500 outline-none transition"
-              />
+              >
             </div>
 
             <div>
               <label class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Confirm New Password</label>
               <input
-                type="password"
                 v-model="confirmPassword"
+                type="password"
                 class="w-full border rounded-lg px-3 py-2 dark:bg-slate-700 dark:border-slate-600 focus:ring-2 focus:ring-green-500 outline-none transition"
-              />
+              >
             </div>
 
             <p v-if="passwordError" class="text-red-500 text-sm mt-2">{{ passwordError }}</p>
 
             <button
-              @click="changePassword"
               class="w-full mt-3 px-4 py-2 bg-linear-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white rounded-lg font-semibold transition"
+              @click="changePassword"
             >
               Update Password
             </button>
@@ -178,7 +179,4 @@ const changePassword = async () => {
     passwordError.value = err.message || 'Failed to update password.'
   }
 }
-
-
-const goBack = () => navigateTo('/dashboard')
 </script>

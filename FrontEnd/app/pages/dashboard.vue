@@ -172,7 +172,6 @@ const weeklyGoal = ref(5)
 const activePlan = ref<any>(null)
 const recentWorkouts = ref<any[]>([])
 
-// ✅ Exercises preview
 const exercises = ref<any[]>([])
 const limitedExercises = computed(() => exercises.value.slice(0, 7))
 
@@ -192,7 +191,6 @@ const formatTime = (d: string) =>
 
 onMounted(async () => {
   try {
-    // 👤 Kasutajanimi
     const storedUser = localStorage.getItem('username')
     if (storedUser && storedUser !== 'null' && storedUser !== 'undefined') {
       username.value = storedUser
@@ -233,7 +231,6 @@ onMounted(async () => {
       if (!storedGoal) weeklyGoal.value = stats.goal
     }
 
-    // ✅ Exercises for preview box
     const exRes = await fetch('http://localhost:5055/api/exercises')
     if (exRes.ok) exercises.value = await exRes.json()
 
