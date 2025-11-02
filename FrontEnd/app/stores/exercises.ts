@@ -29,9 +29,17 @@ export enum ExerciseIntensity {
 }
 
 export const useWorkoutStore = defineStore("workout", () => {
+  const exercises = ref<Exercise[]>([])
   const nextId = ref(5)
 
-const exercises = ref<Exercise[]>([])
+  const fetchExercises = async () => {
+    try {
+      const response = await $fetch<Exercise[]>("http://localhost:5055/api/exercises")
+      exercises.value = response
+    } catch (error) {
+      console.error("Failed to fetch exercises:", error)
+    }
+  }
 
   const addExercise = (exercise: Omit<Exercise, "id"> & { id?: number }) => {
   exercises.value.push({
@@ -61,6 +69,7 @@ const exercises = ref<Exercise[]>([])
 
   return {
     exercises,
+    fetchExercises,
     addExercise,
     removeExercise,
     getExerciseById,
