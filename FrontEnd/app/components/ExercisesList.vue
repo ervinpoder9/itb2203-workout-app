@@ -5,7 +5,7 @@
         v-model="searchQuery"
         type="text"
         placeholder="Search by exercise name"
-        class="w-full border border-gray-300 rounded px-3 py-2"/>
+        class="w-full border border-gray-300 rounded px-3 py-2">
     </div>
 
     <div class="mb-4 mt-4">

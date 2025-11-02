@@ -98,12 +98,10 @@ const login = async (): Promise<void> => {
       body: { username: state.username, password: state.password },
     })
 
-    // 🟩 Only access localStorage on client
 if (typeof window !== 'undefined' && res.token) {
         localStorage.setItem('token', res.token)
     }
 
-    // 🟢 Redirect to dashboard after successful login
     await router.push('/dashboard')
   } catch (err: any) {
     console.error(err)

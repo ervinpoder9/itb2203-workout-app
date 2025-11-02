@@ -20,7 +20,7 @@
           type="text"
           placeholder="Search by name..."
           class="border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none"
-        />
+        >
       </div>
       <TrainingplansList :search="searchQuery" title="Training Plans" />
     </div>

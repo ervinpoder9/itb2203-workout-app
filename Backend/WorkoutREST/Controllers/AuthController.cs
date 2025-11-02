@@ -81,7 +81,6 @@ public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto dto
     if (dto == null || string.IsNullOrWhiteSpace(dto.OldPassword) || string.IsNullOrWhiteSpace(dto.NewPassword))
         return BadRequest("Invalid request data.");
 
-    // get the current username from JWT
     var username = User.Identity?.Name;
     if (string.IsNullOrEmpty(username))
         return Unauthorized("User not identified.");
@@ -90,15 +89,12 @@ public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto dto
     if (user == null)
         return Unauthorized("User not found.");
 
-    // verify old password
     if (!BCrypt.Net.BCrypt.Verify(dto.OldPassword, user.PasswordHash))
         return BadRequest("Old password is incorrect.");
 
-    // ensure new password is not the same
     if (dto.OldPassword == dto.NewPassword)
         return BadRequest("New password must be different from old password.");
 
-    // hash and save new password
     user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.NewPassword);
     await _context.SaveChangesAsync();
 

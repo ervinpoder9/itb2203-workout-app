@@ -67,7 +67,6 @@ namespace WorkoutREST.Api.Controllers
             _context.Workouts.Add(workout);
             await _context.SaveChangesAsync();
 
-            // Return simple success response instead of the full workout object
             return Ok(new { message = "Workout saved successfully", workoutId = workout.Id });
         }
 
