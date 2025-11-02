@@ -1,106 +1,101 @@
-      <!-- settings -->
+
 <template>
   <div
     class="min-h-screen bg-linear-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 text-gray-800 dark:text-gray-100"
   >
-    <div class="max-w-xl mx-auto py-10 px-6 space-y-10">
-      <!-- Header -->
-      <h1 class="text-3xl font-bold tracking-tight text-green-500">Settings ⚙️</h1>
-      <p class="text-gray-500 dark:text-gray-400">
-        Customize your preferences and account details below.
-      </p>
-        <LogoutButton />
-
-      <!-- 🗓 Weekly Goal -->
-      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow p-6 space-y-3">
-        <h2 class="font-semibold text-lg text-green-600">Weekly Workout Goal</h2>
-        <p class="text-gray-500 text-sm">
-          Set how many workouts you aim to complete each week.
-        </p>
-
-        <div class="flex items-center gap-4">
-          <input
-            type="number"
-            v-model.number="weeklyGoal"
-            min="1"
-            max="14"
-            class="w-24 border rounded-lg px-3 py-2 dark:bg-slate-700 dark:border-slate-600 focus:ring-2 focus:ring-green-500 outline-none transition"
-          />
-          <button
-            @click="saveSettings"
-            class="px-4 py-2 bg-linear-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white rounded-lg font-semibold transition"
-          >
-            Save
-          </button>
+    <div class="max-w-6xl mx-auto py-6 px-6">
+      <div class="flex items-center justify-between mb-8">
+        <div class="flex items-center gap-2 text-gray-600 dark:text-gray-300">
+          <span class="text-lg">←</span>
+          <ToDashboardButton />
         </div>
+        <LogoutButton />
       </div>
 
-      <!-- 🔑 Change Password -->
-      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow p-6 space-y-4">
-        <h2 class="font-semibold text-lg text-green-600">Change Password</h2>
-        <p class="text-gray-500 text-sm">
-          Enter your current password and a new one. The new password must be different and entered twice.
+      <div class="max-w-xl mx-auto space-y-10">
+        <h1 class="text-3xl font-bold tracking-tight text-green-500">Settings ⚙️</h1>
+        <p class="text-gray-500 dark:text-gray-400">
+          Customize your preferences and account details below.
         </p>
 
-        <div class="space-y-3">
-          <div>
-            <label class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Current Password</label>
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow p-6 space-y-3">
+          <h2 class="font-semibold text-lg text-green-600">Weekly Workout Goal</h2>
+          <p class="text-gray-500 text-sm">
+            Set how many workouts you aim to complete each week.
+          </p>
+
+          <div class="flex items-center gap-4">
             <input
-              type="password"
-              v-model="oldPassword"
-              class="w-full border rounded-lg px-3 py-2 dark:bg-slate-700 dark:border-slate-600 focus:ring-2 focus:ring-green-500 outline-none transition"
+              type="number"
+              v-model.number="weeklyGoal"
+              min="1"
+              max="14"
+              class="w-24 border rounded-lg px-3 py-2 dark:bg-slate-700 dark:border-slate-600 focus:ring-2 focus:ring-green-500 outline-none transition"
             />
+            <button
+              @click="saveSettings"
+              class="px-4 py-2 bg-linear-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white rounded-lg font-semibold transition"
+            >
+              Save
+            </button>
           </div>
+        </div>
 
-          <div>
-            <label class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">New Password</label>
-            <input
-              type="password"
-              v-model="newPassword"
-              class="w-full border rounded-lg px-3 py-2 dark:bg-slate-700 dark:border-slate-600 focus:ring-2 focus:ring-green-500 outline-none transition"
-            />
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow p-6 space-y-4">
+          <h2 class="font-semibold text-lg text-green-600">Change Password</h2>
+          <p class="text-gray-500 text-sm">
+            Enter your current password and a new one. The new password must be different and entered twice.
+          </p>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Current Password</label>
+              <input
+                type="password"
+                v-model="oldPassword"
+                class="w-full border rounded-lg px-3 py-2 dark:bg-slate-700 dark:border-slate-600 focus:ring-2 focus:ring-green-500 outline-none transition"
+              />
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">New Password</label>
+              <input
+                type="password"
+                v-model="newPassword"
+                class="w-full border rounded-lg px-3 py-2 dark:bg-slate-700 dark:border-slate-600 focus:ring-2 focus:ring-green-500 outline-none transition"
+              />
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Confirm New Password</label>
+              <input
+                type="password"
+                v-model="confirmPassword"
+                class="w-full border rounded-lg px-3 py-2 dark:bg-slate-700 dark:border-slate-600 focus:ring-2 focus:ring-green-500 outline-none transition"
+              />
+            </div>
+
+            <p v-if="passwordError" class="text-red-500 text-sm mt-2">{{ passwordError }}</p>
+
+            <button
+              @click="changePassword"
+              class="w-full mt-3 px-4 py-2 bg-linear-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white rounded-lg font-semibold transition"
+            >
+              Update Password
+            </button>
+
+            <p v-if="passwordSuccess" class="text-green-600 font-medium text-sm mt-2">
+              ✅ Password updated successfully!
+            </p>
           </div>
+        </div>
 
-          <div>
-            <label class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Confirm New Password</label>
-            <input
-              type="password"
-              v-model="confirmPassword"
-              class="w-full border rounded-lg px-3 py-2 dark:bg-slate-700 dark:border-slate-600 focus:ring-2 focus:ring-green-500 outline-none transition"
-            />
-          </div>
-
-          <p v-if="passwordError" class="text-red-500 text-sm mt-2">{{ passwordError }}</p>
-
-          <button
-            @click="changePassword"
-            class="w-full mt-3 px-4 py-2 bg-linear-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white rounded-lg font-semibold transition"
-          >
-            Update Password
-          </button>
-
-          <p v-if="passwordSuccess" class="text-green-600 font-medium text-sm mt-2">
-            ✅ Password updated successfully!
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow p-6 space-y-3">
+          <h2 class="font-semibold text-lg text-green-600">Other Preferences</h2>
+          <p class="text-gray-500 text-sm">
+            Here you can later add options like theme, units (kg/lbs), or notifications.
           </p>
         </div>
-      </div>
-
-      <!-- 🧠 Future Settings -->
-      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow p-6 space-y-3">
-        <h2 class="font-semibold text-lg text-green-600">Other Preferences</h2>
-        <p class="text-gray-500 text-sm">
-          Here you can later add options like theme, units (kg/lbs), or notifications.
-        </p>
-      </div>
-
-      <!-- 🔙 Back to Dashboard -->
-      <div class="flex justify-end">
-        <button
-          @click="goBack"
-          class="px-5 py-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 rounded-lg font-medium text-gray-700 dark:text-gray-200 transition"
-        >
-          ← Back to Dashboard
-        </button>
       </div>
     </div>
   </div>
@@ -149,7 +144,6 @@ const changePassword = async () => {
   if (!validatePasswords()) return
 
   try {
-    // 🟩 Võta token localStoragest (ainult kliendis)
     const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null
 
     if (!token) {
@@ -161,7 +155,7 @@ const changePassword = async () => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`, // 🟩 lisa token kindlasti siia
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({
         oldPassword: oldPassword.value,
