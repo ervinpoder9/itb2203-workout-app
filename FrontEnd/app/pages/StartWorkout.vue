@@ -1,20 +1,17 @@
 <template>
   <div>
-    <!-- 🗂 Workout Plans List -->
     <section class="mb-10">
       <h1 class="text-3xl font-bold mb-6 text-green-600">Workout Plans</h1>
 
-      <!-- Search -->
       <div class="mb-4">
         <input
           v-model="searchQuery"
           type="text"
           placeholder="Search workout plans..."
           class="w-full sm:w-1/2 border rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition"
-        />
+        >
       </div>
 
-      <!-- Table -->
       <div class="overflow-x-auto bg-white dark:bg-slate-800 rounded-xl shadow-md text-sm">
         <table class="min-w-full text-left border-collapse">
           <thead>
@@ -56,7 +53,6 @@
         </table>
       </div>
 
-      <!-- Pagination -->
       <div class="flex justify-center items-center mt-4 gap-3 text-sm">
         <button
           class="px-3 py-1 bg-gray-200 dark:bg-slate-700 rounded-lg disabled:opacity-50"
@@ -78,12 +74,10 @@
       </div>
     </section>
 
-    <!-- 💪 Workout Builder (automatically shown below) -->
     <section class="mt-12">
       <h1 class="text-3xl font-bold mb-6 text-green-600">Start New Workout</h1>
       <AddExercisesButton class="mb-6" />
 
-      <!-- Filters -->
       <div class="grid md:grid-cols-2 gap-6">
         <div>
           <label class="block text-sm font-medium mb-2 text-gray-600 dark:text-gray-300">
@@ -124,7 +118,6 @@
         </div>
       </div>
 
-      <!-- Select Exercise -->
       <div class="mt-8 flex flex-col sm:flex-row gap-4 items-end">
         <div class="flex-1">
           <label class="block text-sm font-medium mb-2 text-gray-600 dark:text-gray-300">
@@ -153,7 +146,6 @@
         </button>
       </div>
 
-      <!-- 🏋️ Existing builder logic for workout sets -->
       <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6 mt-10">
         <h2 class="text-xl font-semibold mb-4 text-green-600">Workout Exercises</h2>
 
@@ -195,7 +187,7 @@
                     type="number"
                     placeholder="e.g. 50"
                     class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition"
-                  />
+                  >
                 </div>
 
                 <div>
@@ -207,7 +199,7 @@
                     type="number"
                     placeholder="e.g. 10"
                     class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition"
-                  />
+                  >
                 </div>
 
                 <button
@@ -260,7 +252,6 @@ definePageMeta({
   middleware: 'auth'
 })
 
-// 🧩 Workout plan listing
 interface WorkoutPlan {
   id: number
   name: string
@@ -286,6 +277,7 @@ const paginatedPlans = computed(() => {
 })
 
 onMounted(async () => {
+  await workoutStore.fetchExercises()
   try {
     const response = await $fetch<WorkoutPlan[]>('http://localhost:5055/api/workoutplans')
     plans.value = response
@@ -298,7 +290,6 @@ onMounted(async () => {
   }
 })
 
-
 function startWorkout(plan: WorkoutPlan) {
   alert(`Starting workout plan: ${plan.name}`)
 }
@@ -309,7 +300,6 @@ function deletePlan(id: number) {
   }
 }
 
-// 💪 Builder section
 const workoutStore = useWorkoutStore()
 const selectedExerciseId = ref<number | ''>('')
 const selectedCategory = ref<string>('')
