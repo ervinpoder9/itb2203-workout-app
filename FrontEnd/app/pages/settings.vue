@@ -175,7 +175,7 @@ const changePassword = async () => {
     newPassword.value = ''
     confirmPassword.value = ''
   } catch (err: any) {
-    console.error('❌ Password update failed:', err)
+    console.error('Password update failed:', err)
     passwordError.value = err.message || 'Failed to update password.'
   }
 }

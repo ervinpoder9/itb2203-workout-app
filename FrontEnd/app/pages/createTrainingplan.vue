@@ -1,6 +1,5 @@
 <template>
   <BasePage>
-    <!-- 🔝 Navigation -->
     <template #nav>
       <BackButton />
       <ToDashboardButton />

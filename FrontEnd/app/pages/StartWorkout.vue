@@ -228,7 +228,7 @@
             class="flex-1 px-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold shadow-md transition"
             @click="saveWorkout"
           >
-            ✅ Save Workout
+            Save Workout
           </button>
           <button
             class="flex-1 px-6 py-3 bg-gray-500 hover:bg-gray-600 text-white rounded-lg font-semibold shadow-md transition"
@@ -354,7 +354,7 @@ function removeSet(i: number, s: number) {
 }
 
 async function saveWorkout() {
-  alert('✅ Workout saved successfully!')
+  alert('Workout saved successfully!')
   workoutExercises.value = []
 }
 function discardWorkout() {

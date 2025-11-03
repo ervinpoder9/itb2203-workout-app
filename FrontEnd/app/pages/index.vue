@@ -1,4 +1,3 @@
-      <!-- index -->
 <template>
   <div class="flex justify-center items-center min-h-screen bg-gray-50">
     <div class="bg-white shadow-lg rounded-xl p-8 w-full max-w-md border border-green-200">
