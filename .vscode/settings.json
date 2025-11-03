@@ -1,0 +1,17 @@
+{
+    "cSpell.words": [
+        "Trainingplans"
+    ],
+    "sqltools.connections": [
+        {
+            "ssh": "Disabled",
+            "previewLimit": 50,
+            "server": "localhost",
+            "port": 5432,
+            "driver": "PostgreSQL",
+            "name": "Workout DB",
+            "database": "workout",
+            "username": "postgres"
+        }
+    ]
+}
