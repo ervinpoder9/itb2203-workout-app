@@ -1,6 +1,6 @@
 <template>
   <div>
-    <section class="mb-10">
+    <section class="mb-10 bg-linear-to-br from-slate-50 to-white dark:from-slate-900 dark:to-slate-950 py-8 px-4 rounded-3xl">
       <h1 class="text-3xl font-bold mb-6 text-green-600">Workout Plans</h1>
 
       <div class="mb-4">
@@ -12,8 +12,8 @@
         >
       </div>
 
-      <div class="overflow-x-auto bg-white dark:bg-slate-800 rounded-xl shadow-md text-sm">
-        <table class="min-w-full text-left border-collapse">
+      <div class="max-w-5xl mx-auto overflow-hidden rounded-2xl shadow-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
+        <table class="w-full text-left border-collapse">
           <thead>
             <tr class="bg-green-100 dark:bg-slate-700">
               <th class="px-4 py-2 font-semibold text-gray-700 dark:text-gray-200">Name</th>
