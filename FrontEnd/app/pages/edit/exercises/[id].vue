@@ -37,7 +37,7 @@
           <UInput v-model="state.description" />
         </UFormField>
 
-        <UFormField label="Difficulty" name="difficulty">
+        <UFormField label="Weight" name="weight">
           <UInput v-model="state.difficulty" />
         </UFormField>
 
@@ -67,7 +67,6 @@
     </div>
   </div>
 </template>
-
 
 <script setup lang="ts">
 import { reactive, ref, onMounted } from "vue"
@@ -105,7 +104,6 @@ const state = reactive<ExerciseFormState>({
   intensity: null,
 })
 
-// Kasutame enumist väärtusi
 const categoryOptions = Object.values(ExerciseCategory).map(label => ({ label, value: label }))
 const intensityOptions = Object.values(ExerciseIntensity).map(label => ({ label, value: label }))
 
@@ -123,7 +121,6 @@ async function loadExercise() {
     if (!res.ok) throw new Error("Exercise not found")
     const data = await res.json()
 
-    // Category ja Intensity enum väärtustena
     state.id = data.id
     state.name = data.name
     state.description = data.description
