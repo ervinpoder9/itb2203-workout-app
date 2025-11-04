@@ -1,19 +1,11 @@
 <template>
-  <BasePage>
-    <template #nav>
-      <BackButton />
-      <ToDashboardButton />
-      <LogoutButton />
-    </template>
-
+  <div class="p-4 space-y-4">
+    <LogoutButton />
     <AddExercises />
-  </BasePage>
+  </div>
 </template>
 
 <script setup lang="ts">
-import BasePage from '~/components/BasePage.vue'
-import BackButton from '~/components/BackButton.vue'
-import ToDashboardButton from '~/components/ToDashboardButton.vue'
 import LogoutButton from '~/components/LogoutButton.vue'
 import AddExercises from '~/components/AddExercises.vue'
 

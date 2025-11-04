@@ -365,8 +365,8 @@ async function saveWorkout() {
       return
     }
     for (const set of workoutEx.sets) {
-      if (!set.weight || !set.reps) {
-        alert('Please fill in all weight and rep values.')
+      if (!set.weight && !set.reps) {
+        alert('Please fill in at least one value for weight or reps.')
         return
       }
     }
@@ -378,8 +378,8 @@ async function saveWorkout() {
       exercises: workoutExercises.value.map(workoutEx => ({
         id: workoutEx.exercise.id,
         name: workoutEx.exercise.name,
-        weight: workoutEx.sets.map(s => s.weight).join(','),
-        reps: workoutEx.sets.map(s => s.reps).join(',')
+        weight: workoutEx.sets.map(s => s.weight || '').join(','),
+        reps: workoutEx.sets.map(s => s.reps || '').join(',')
       }))
     }
 

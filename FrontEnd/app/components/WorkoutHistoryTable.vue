@@ -67,7 +67,7 @@
     </div>
 
     <button class="mt-4 px-4 py-2 border rounded-md" @click="selectedSession = null">
-      ← Back
+      Close
     </button>
   </div>
 </template>

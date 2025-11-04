@@ -134,7 +134,7 @@ async function onSubmit() {
     }
 
     await response.json()
-    router.push("/exercises")
+    router.back()
   } catch (err) {
     console.error("Error submitting exercise:", err)
     alert("Network error. Could not save exercise.")
