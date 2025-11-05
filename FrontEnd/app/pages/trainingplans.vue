@@ -28,7 +28,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
+import { useTrainingplanStore } from '@/stores/trainingplans'
+import { useWorkoutStore } from '@/stores/exercises'
 import BasePage from '~/components/BasePage.vue'
 import BackButton from '~/components/BackButton.vue'
 import ToDashboardButton from '~/components/ToDashboardButton.vue'
@@ -36,5 +38,14 @@ import LogoutButton from '~/components/LogoutButton.vue'
 import TrainingplansList from '~/components/TrainingplansList.vue'
 
 const searchQuery = ref('')
+const trainingplanStore = useTrainingplanStore()
+const workoutStore = useWorkoutStore()
+
 definePageMeta({ middleware: 'auth' })
+
+onMounted(async () => {
+  // IMPORTANT: Fetch exercises FIRST, then training plans
+  await workoutStore.fetchExercises()
+  await trainingplanStore.fetchTrainingplans()
+})
 </script>

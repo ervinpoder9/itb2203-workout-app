@@ -36,9 +36,9 @@
       <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="p-6 bg-white dark:bg-slate-800 rounded-2xl shadow-lg flex flex-col justify-between">
           <div>
-            <h2 class="text-xl font-semibold mb-2">This Week’s Progress</h2>
+            <h2 class="text-xl font-semibold mb-2">This Week's Progress</h2>
             <p class="text-gray-500 dark:text-gray-400 mb-4">
-              You’ve completed {{ workoutsDone }} / {{ weeklyGoal }} workouts this week
+              You've completed {{ workoutsDone }} / {{ weeklyGoal }} workouts this week
             </p>
             <div class="w-full bg-gray-200 dark:bg-slate-700 rounded-full h-3">
               <div
@@ -54,21 +54,38 @@
         </div>
 
         <div class="p-6 bg-white dark:bg-slate-800 rounded-2xl shadow-lg">
-          <h2 class="text-xl font-semibold mb-2">Active Workout Plan</h2>
-          <p class="text-gray-500 dark:text-gray-400 mb-4">
-            {{ activePlan?.name || "No active plan selected" }}
-          </p>
-          <ul v-if="activePlan?.exercises?.length" class="space-y-2">
-            <li
-              v-for="(exercise, i) in activePlan.exercises"
-              :key="i"
-              class="flex justify-between items-center border-b border-slate-200 dark:border-slate-700 pb-2"
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-semibold">⭐ Your Favorites</h2>
+            <NuxtLink
+              to="/trainingplans"
+              class="px-4 py-2 text-sm font-semibold text-green-500 hover:text-green-600 transition-colors"
             >
-              <span>{{ exercise.name }}</span>
-              <span class="text-sm text-gray-400">{{ exercise.sets }}x{{ exercise.reps }}</span>
-            </li>
-          </ul>
-          <p v-else class="text-gray-400">No exercises found.</p>
+              View All
+            </NuxtLink>
+          </div>
+          
+          <div v-if="favoritePlans.length === 0">
+            <p class="text-gray-400 text-sm">No favorite plans yet. Mark plans as favorite to see them here!</p>
+          </div>
+          
+          <div v-else class="space-y-3">
+            <div
+              v-for="plan in favoritePlans"
+              :key="plan.id"
+              class="p-3 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 transition cursor-pointer"
+              @click="navigateTo('/trainingplans')"
+            >
+              <div class="flex justify-between items-center">
+                <div>
+                  <p class="font-medium">{{ plan.name }}</p>
+                  <p class="text-sm text-gray-500 dark:text-gray-400">
+                    {{ plan.exerciseIds?.length || 0 }} exercises
+                  </p>
+                </div>
+                <span class="text-yellow-500 text-xl">⭐</span>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -162,7 +179,7 @@ import { navigateTo } from '#app'
 const username = ref('')
 const workoutsDone = ref(0)
 const weeklyGoal = ref(5)
-const activePlan = ref<any>(null)
+const favoritePlans = ref<any[]>([])
 const recentWorkouts = ref<any[]>([])
 
 const exercises = ref<any[]>([])
@@ -208,8 +225,14 @@ onMounted(async () => {
     const storedGoal = localStorage.getItem('weeklyGoal')
     if (storedGoal) weeklyGoal.value = Number(storedGoal)
 
-    const planRes = await fetch('http://localhost:5055/api/workoutplans/active')
-    if (planRes.ok) activePlan.value = await planRes.json()
+    const planRes = await fetch('http://localhost:5055/api/workoutplans')
+    if (planRes.ok) {
+      const allPlans = await planRes.json()
+      // Filter only favorite plans
+      favoritePlans.value = allPlans
+        .filter((plan: any) => plan.isFavorite)
+        .slice(0, 5) // Show max 5 favorite plans
+    }
 
     const workoutsRes = await fetch('http://localhost:5055/api/workout')
     if (workoutsRes.ok) {

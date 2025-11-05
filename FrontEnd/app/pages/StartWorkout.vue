@@ -3,14 +3,21 @@
     <section class="mb-10 bg-linear-to-br from-slate-50 to-white dark:from-slate-900 dark:to-slate-950 py-8 px-4 rounded-3xl">
       <h1 class="text-3xl font-bold mb-6 text-green-600">Workout Plans</h1>
 
-      <div class="mb-4">
-        <input
-          v-model="searchQuery"
-          type="text"
-          placeholder="Search workout plans..."
-          class="w-full sm:w-1/2 border rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition"
-        >
-      </div>
+      <div class="mb-4 flex gap-3 items-center">
+  <input
+    v-model="searchQuery"
+    type="text"
+    placeholder="Search workout plans..."
+    class="flex-1 sm:flex-none sm:w-1/2 border rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition"
+  >
+  <NuxtLink to="/trainingplans">
+    <button
+      class="px-4 py-2 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-lg shadow-md transition text-sm whitespace-nowrap"
+    >
+      📋 View All Plans
+    </button>
+  </NuxtLink>
+</div>
 
       <div class="max-w-5xl mx-auto overflow-hidden rounded-2xl shadow-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
         <table class="w-full text-left border-collapse">
