@@ -24,12 +24,20 @@
           <td class="p-3 cursor-pointer" @click="selectSession(session)">{{ formatTime(session.date) }}</td>
           <td class="p-3 cursor-pointer" @click="selectSession(session)">{{ session.exercises.length }}</td>
           <td class="p-3">
-            <button
-              class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600 transition text-sm"
-              @click="deleteWorkout(session.id)"
-            >
-              Delete
-            </button>
+            <div class="flex gap-2">
+              <button
+                class="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 transition text-sm"
+                @click="saveAsPlan(session)"
+              >
+                💾 Save as Plan
+              </button>
+              <button
+                class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600 transition text-sm"
+                @click="deleteWorkout(session.id)"
+              >
+                Delete
+              </button>
+            </div>
           </td>
         </tr>
       </tbody>
@@ -74,6 +82,8 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { useWorkoutStore } from '@/stores/exercises'
+import { useTrainingplanStore } from '@/stores/trainingplans'
 
 interface SetEntry {
   reps: string
@@ -92,6 +102,8 @@ interface WorkoutSession {
 
 const sessions = ref<WorkoutSession[]>([])
 const selectedSession = ref<WorkoutSession | null>(null)
+const workoutStore = useWorkoutStore()
+const trainingplanStore = useTrainingplanStore()
 
 onMounted(async () => {
   await fetchWorkouts()
@@ -131,6 +143,41 @@ async function fetchWorkouts() {
 
 function selectSession(session: WorkoutSession) {
   selectedSession.value = session
+}
+
+async function saveAsPlan(session: WorkoutSession) {
+  const planName = prompt(`Enter a name for this workout plan (Workout from ${formatDate(session.date)}):`)
+  
+  if (planName === null) {
+    return
+  }
+  
+  if (planName.trim() === '') {
+    alert('❌ Please enter a name for the workout plan.')
+    return
+  }
+
+  try {
+    const exercises = session.exercises
+      .map(ex => workoutStore.exercises.find(e => e.name === ex.name))
+      .filter(ex => ex !== undefined)
+
+    if (exercises.length === 0) {
+      alert('❌ No exercises found to create a plan. Make sure the exercises still exist in your exercise library.')
+      return
+    }
+
+    await trainingplanStore.addTrainingplan({
+      name: planName.trim(),
+      description: `Created from workout on ${formatDate(session.date)}`,
+      exercises: exercises
+    })
+
+    alert('✅ Workout plan created successfully!')
+  } catch (error) {
+    console.error('Failed to save workout as plan:', error)
+    alert('❌ Failed to create workout plan. Please try again.')
+  }
 }
 
 async function deleteWorkout(id: number) {

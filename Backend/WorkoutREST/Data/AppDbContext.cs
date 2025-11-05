@@ -10,5 +10,6 @@ namespace WorkoutREST.Data
         public DbSet<Workout> Workouts { get; set; }
         public DbSet<Exercise> Exercises { get; set; }
         public DbSet<AppUser> Users { get; set; }
+        public DbSet<WorkoutPlan> WorkoutPlans { get; set; }
     }
 }

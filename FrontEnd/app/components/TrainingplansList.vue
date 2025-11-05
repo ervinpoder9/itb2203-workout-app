@@ -33,6 +33,14 @@
                   @click.stop="deletePlan(plan.id)">
                   Delete
                 </button>
+                <button
+                  class="px-3 py-1 rounded hover:bg-gray-100 transition text-lg"
+                  :class="plan.isFavorite ? 'text-yellow-500' : 'text-gray-400'"
+                  @click.stop="toggleFavorite(plan.id)"
+                  :title="plan.isFavorite ? 'Remove from favorites' : 'Add to favorites'"
+                >
+                  {{ plan.isFavorite ? '⭐' : '☆' }}
+                </button>
               </div>
             </td>
           </tr>
@@ -118,12 +126,16 @@ function deletePlan(id: number) {
   trainingplanStore.removeTrainingplan(id)
 }
 
+async function toggleFavorite(id: number) {
+  await trainingplanStore.toggleFavorite(id)
+}
+
 const currentPage = ref(1)
 const pageSize = 10
 
 const filteredPlans = computed(() =>
   trainingplans.value.filter(plan =>
-plan.name.toLowerCase().includes(props.search?.toLowerCase() || "")
+    plan.name.toLowerCase().includes(props.search?.toLowerCase() || "")
   )
 )
 
