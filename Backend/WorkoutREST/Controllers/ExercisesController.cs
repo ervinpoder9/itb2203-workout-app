@@ -16,21 +16,19 @@ namespace WorkoutREST.Api.Controllers
         {
             _context = context;
         }
+        
 
-        [HttpGet]
-public async Task<ActionResult<IEnumerable<ExerciseDto>>> GetExercises()
+ [HttpGet]
+public async Task<ActionResult<IEnumerable<Exercise>>> GetExercises()
 {
     var exercises = await _context.Exercises
         .Where(e => e.WorkoutId == null)
-        .Select(exercise => new ExerciseDto
-        {
-            Id = exercise.Id,
-            Name = exercise.Name,
-        })
         .ToListAsync();
 
     return Ok(exercises);
 }
+
+
 
         [HttpGet("{id}")]
         public async Task<ActionResult<ExerciseDto>> GetExercise(int id)
