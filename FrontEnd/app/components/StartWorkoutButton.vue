@@ -1,7 +1,4 @@
 <script setup>
-definePageMeta({
-  layout: 'default'
-})
 </script>
 
 <template>
@@ -12,6 +9,9 @@ definePageMeta({
 
 <script setup lang="ts">
 import { navigateTo } from '#app'
+definePageMeta({
+  layout: 'default'
+})
 
 async function onSubmit() {
   await navigateTo('/startWorkout')

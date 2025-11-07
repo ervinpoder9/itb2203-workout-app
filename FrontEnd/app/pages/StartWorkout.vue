@@ -252,7 +252,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import AddExercisesButton from '~/components/AddExercisesButton.vue'
-import { useWorkoutStore, type Exercise, ExerciseCategory, ExerciseIntensity } from '@/stores/exercises'
+import { useWorkoutStore, ExerciseCategory, ExerciseIntensity } from '@/stores/exercises'
+import { useActiveWorkoutStore } from '~/stores/activeWorkout'
 
 definePageMeta({
   layout: 'default',
@@ -311,17 +312,9 @@ const workoutStore = useWorkoutStore()
 const selectedExerciseId = ref<number | ''>('')
 const selectedCategory = ref<string>('')
 const selectedIntensity = ref<string>('')
+const activeWorkout = useActiveWorkoutStore()
+const workoutExercises = computed(() => activeWorkout.workoutExercises)
 
-interface WorkoutSet {
-  weight: string
-  reps: string
-}
-interface WorkoutExercise {
-  exercise: Exercise
-  sets: WorkoutSet[]
-}
-
-const workoutExercises = ref<WorkoutExercise[]>([])
 const categoryOptions = Object.values(ExerciseCategory).map(label => ({ label, value: label }))
 const intensityOptions = Object.values(ExerciseIntensity).map(label => ({ label, value: label }))
 const sortOrder = ref<'asc' | 'desc'>('asc')
@@ -339,25 +332,24 @@ const availableExercises = computed(() => {
 
 function addExerciseToWorkout() {
   if (!selectedExerciseId.value) return
-  const exercise = workoutStore.exercises.find(ex => ex.id === selectedExerciseId.value)
-  if (!exercise) return
-  workoutExercises.value.push({ exercise, sets: [{ weight: '', reps: '' }] })
+  const exercise = workoutStore.getExerciseById(Number(selectedExerciseId.value))
+  if (exercise) activeWorkout.addExercise(exercise)
 }
 
 function removeExercise(index: number) {
-  workoutExercises.value.splice(index, 1)
+  activeWorkout.removeExercise(index)
 }
 
 function addSet(i: number) {
-  const exercise = workoutExercises.value[i]
-  if (!exercise) return
-  exercise.sets.push({ weight: '', reps: '' })
+  activeWorkout.addSet(i)
 }
 
 function removeSet(i: number, s: number) {
-  const exercise = workoutExercises.value[i]
-  if (!exercise) return
-  exercise.sets.splice(s, 1)
+  activeWorkout.removeSet(i, s)
+}
+
+function discardWorkout() {
+  if (confirm('Discard current workout?')) activeWorkout.discardWorkout()
 }
 
 async function saveWorkout() {
@@ -389,21 +381,16 @@ async function saveWorkout() {
         reps: workoutEx.sets.map(s => s.reps || '').join(',')
       }))
     }
-
-    await $fetch('http://localhost:5055/api/workout', {
-      method: 'POST',
-      body: workoutData
-    })
-
+  await $fetch('http://localhost:5055/api/workout', {
+    method: 'POST',
+    body: workoutData
+  })
     alert('✅ Workout saved successfully!')
-    workoutExercises.value = []
+      activeWorkout.discardWorkout()
   } catch (error) {
     console.error('❌ Failed to save workout:', error)
     alert('Failed to save workout. Please try again.')
   }
 }
 
-function discardWorkout() {
-  if (confirm('Discard current workout?')) workoutExercises.value = []
-}
 </script>
