@@ -1,18 +1,16 @@
 <template>
   <div class="max-w-6xl mx-auto px-4 text-gray-800 dark:text-gray-100">
-    <!-- Search -->
     <div class="mb-4 mt-4">
       <input
         v-model="searchQuery"
         type="text"
         placeholder="Search by exercise name"
         class="w-full border rounded-lg px-3 py-2 text-sm
-               dark:bg-slate-800 dark:border-slate-700
-               focus:ring-2 focus:ring-green-500 outline-none transition"
+          dark:bg-slate-800 dark:border-slate-700
+          focus:ring-2 focus:ring-green-500 outline-none transition"
       >
     </div>
 
-    <!-- Category Filter -->
     <div class="mb-4 mt-4">
       <label class="block text-sm font-medium mb-2 text-gray-600 dark:text-gray-300">
         Filter by Category
@@ -20,7 +18,7 @@
       <select
         v-model="selectedCategory"
         class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700
-               focus:ring-2 focus:ring-green-500 outline-none transition"
+          focus:ring-2 focus:ring-green-500 outline-none transition"
       >
         <option value="">All categories</option>
         <option
@@ -33,7 +31,6 @@
       </select>
     </div>
 
-    <!-- Intensity Filter -->
     <div class="mb-4 mt-4">
       <label class="block text-sm font-medium mb-2 text-gray-600 dark:text-gray-300">
         Filter by Intensity
@@ -41,7 +38,7 @@
       <select
         v-model="selectedIntensity"
         class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700
-               focus:ring-2 focus:ring-green-500 outline-none transition"
+          focus:ring-2 focus:ring-green-500 outline-none transition"
       >
         <option value="">All intensities</option>
         <option
@@ -54,12 +51,10 @@
       </select>
     </div>
 
-    <!-- No Results -->
     <div v-if="filteredExercises.length === 0" class="text-gray-500 dark:text-gray-400">
       No exercises available.
     </div>
 
-    <!-- Table -->
     <div v-else class="overflow-x-auto rounded-2xl shadow-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 mt-6">
       <table class="min-w-full text-sm border-collapse">
         <thead class="bg-green-100 dark:bg-slate-700">
@@ -112,7 +107,6 @@
       </table>
     </div>
 
-    <!-- Pagination -->
     <div class="flex justify-center items-center mt-6 gap-3 text-sm">
       <button
         class="px-3 py-1 bg-gray-200 dark:bg-slate-700 rounded-lg disabled:opacity-50"
@@ -133,7 +127,6 @@
       </button>
     </div>
 
-    <!-- Exercise Details -->
     <div v-if="selectedExercise" class="mt-8 bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-2xl p-6">
       <ExerciseTrainingplansView :exercise="selectedExercise" />
       <button
@@ -181,10 +174,6 @@ const paginatedExercises = computed(() => {
   const start = (currentPage.value - 1) * pageSize
   return filteredExercises.value.slice(start, start + pageSize)
 })
-
-function selectExercise(exercise: Exercise) {
-  selectedExercise.value = exercise
-}
 
 function editExercise(id: number) {
   router.push(`/edit/exercises/${id}`)
