@@ -1,14 +1,13 @@
 <template>
-  <div
-    class="flex justify-center items-center min-h-screen
-      bg-linear-to-br from-slate-50 via-white to-slate-100
-      dark:from-slate-900 dark:via-slate-950 dark:to-slate-900
-      text-gray-800 dark:text-gray-100"
->
+  <las
+    class="
+      flex justify-center items-center min-h-screen
+      bg-slate-900 text-gray-100"
+    >
     <div
       class="bg-white dark:bg-slate-800
         shadow-lg rounded-2xl p-8 w-full max-w-lg
-        border border-green-200 dark:border-slate-700"
+        border border-green-200 dark:border-green-900"
     >
       <h2 class="text-2xl font-semibold text-center mb-6 text-green-600">
         Add New Exercise
@@ -120,7 +119,7 @@
         </div>
       </UForm>
     </div>
-  </div>
+  </las>
 </template>
 
 <script setup lang="ts">

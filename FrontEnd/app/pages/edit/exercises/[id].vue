@@ -1,14 +1,17 @@
 <template>
   <div
-    class="flex justify-center items-center min-h-screen 
-      bg-linear-to-br from-slate-50 via-white to-slate-100 
-      dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 
+    class="relative flex justify-center items-center min-h-screen p-4
+      bg-slate-50 dark:bg-slate-900
       text-gray-800 dark:text-gray-100"
   >
+    <div class="absolute top-4 right-4">
+      <LogoutButton />
+    </div>
+
     <div
-      class="bg-white dark:bg-slate-800 
-        shadow-lg rounded-2xl p-8 w-full max-w-lg 
-        border border-green-200 dark:border-slate-700"
+      class="bg-white dark:bg-slate-800
+        shadow-lg rounded-2xl p-8 w-full max-w-lg
+        border border-gray-200 dark:border-slate-700"
     >
       <h2 class="text-2xl font-semibold text-center mb-6 text-green-600">
         Edit Exercise
@@ -36,7 +39,11 @@
               focus:ring-2 focus:ring-green-500 outline-none transition"
           >
             <option :value="null" disabled>Select category</option>
-            <option v-for="cat in categoryOptions" :key="cat.value" :value="cat.value">
+            <option
+              v-for="cat in categoryOptions"
+              :key="cat.value"
+              :value="cat.value"
+            >
               {{ cat.label }}
             </option>
           </select>
@@ -50,7 +57,11 @@
               focus:ring-2 focus:ring-green-500 outline-none transition"
           >
             <option :value="null" disabled>Select intensity</option>
-            <option v-for="level in intensityOptions" :key="level.value" :value="level.value">
+            <option
+              v-for="level in intensityOptions"
+              :key="level.value"
+              :value="level.value"
+            >
               {{ level.label }}
             </option>
           </select>
@@ -125,6 +136,7 @@
 <script setup lang="ts">
 import { reactive, ref, onMounted } from "vue"
 import { useRoute, useRouter } from "vue-router"
+import LogoutButton from "~/components/LogoutButton.vue"
 import { ExerciseCategory, ExerciseIntensity } from "@/stores/exercises"
 
 type ExerciseFormState = {
@@ -205,13 +217,13 @@ async function onSubmit() {
       Category: state.category,
       Intensity: state.intensity,
       Description: state.description,
-      Comments: state.comments
+      Comments: state.comments,
     }
 
     const response = await fetch(`http://localhost:5055/api/exercises/${state.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(dto)
+      body: JSON.stringify(dto),
     })
 
     if (!response.ok) {
