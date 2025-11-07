@@ -1,13 +1,7 @@
 <template>
-  <las
-    class="
-      flex justify-center items-center min-h-screen
-      bg-slate-900 text-gray-100"
-    >
+  <div class="flex justify-center items-center min-h-screen bg-gray-50 dark:bg-slate-900">
     <div
-      class="bg-white dark:bg-slate-800
-        shadow-lg rounded-2xl p-8 w-full max-w-lg
-        border border-green-200 dark:border-green-900"
+      class="bg-white dark:bg-slate-800 shadow-lg rounded-xl p-8 w-full max-w-lg border border-green-200 dark:border-green-900"
     >
       <h2 class="text-2xl font-semibold text-center mb-6 text-green-600">
         Add New Exercise
@@ -21,25 +15,16 @@
         @error="onError"
       >
         <UFormField label="Name" name="name">
-          <UInput
-            v-model="state.name"
-            class="dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100"
-          />
+          <UInput v-model="state.name" />
         </UFormField>
 
         <UFormField label="Category" name="category">
           <select
             v-model="state.category"
-            class="border rounded-lg p-2 w-full
-              dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100
-              focus:ring-2 focus:ring-green-500 outline-none transition"
+            class="border rounded p-2 w-full dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100 focus:ring-2 focus:ring-green-500 outline-none transition"
           >
             <option :value="null" disabled>Select category</option>
-            <option
-              v-for="cat in categoryOptions"
-              :key="cat.value"
-              :value="cat.value"
-            >
+            <option v-for="cat in categoryOptions" :key="cat.value" :value="cat.value">
               {{ cat.label }}
             </option>
           </select>
@@ -48,9 +33,7 @@
         <UFormField label="Intensity" name="intensity">
           <select
             v-model="state.intensity"
-            class="border rounded-lg p-2 w-full
-              dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100
-              focus:ring-2 focus:ring-green-500 outline-none transition"
+            class="border rounded p-2 w-full dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100 focus:ring-2 focus:ring-green-500 outline-none transition"
           >
             <option :value="null" disabled>Select intensity</option>
             <option v-for="level in intensityOptions" :key="level" :value="level">
@@ -60,58 +43,40 @@
         </UFormField>
 
         <UFormField label="Description" name="description">
-          <UInput
-            v-model="state.description"
-            class="dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100"
-          />
+          <UInput v-model="state.description" />
         </UFormField>
 
         <UFormField label="Weight" name="weight">
-          <UInput
-            v-model="state.weight"
-            class="dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100"
-          />
+          <UInput v-model="state.weight" />
         </UFormField>
 
         <UFormField label="Repetitions" name="reps">
-          <UInput
-            v-model="state.reps"
-            class="dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100"
-          />
+          <UInput v-model="state.reps" />
         </UFormField>
 
         <UFormField label="Sets" name="sets">
-          <UInput
-            v-model="state.sets"
-            class="dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100"
-          />
+          <UInput v-model="state.sets" />
         </UFormField>
 
         <UFormField label="Time" name="time">
-          <UInput
-            v-model="state.time"
-            class="dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100"
-          />
+          <UInput v-model="state.time" />
         </UFormField>
 
         <UFormField label="Comments" name="comments">
-          <UInput
-            v-model="state.comments"
-            class="dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100"
-          />
+          <UInput v-model="state.comments" />
         </UFormField>
 
         <div class="flex justify-between mt-6">
           <UButton
             type="submit"
-            class="px-6 py-2 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-lg transition"
+            class="px-6 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-lg transition"
           >
             Add
           </UButton>
 
           <UButton
             variant="soft"
-            class="px-6 py-2 bg-gray-500 hover:bg-gray-600 text-white font-semibold rounded-lg transition"
+            class="px-6 bg-gray-500 hover:bg-gray-600 text-white font-semibold rounded-lg transition"
             @click="router.back()"
           >
             Cancel
@@ -119,7 +84,7 @@
         </div>
       </UForm>
     </div>
-  </las>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -145,7 +110,7 @@ const state = reactive<ExerciseFormState>({
   time: "",
   comments: "",
   category: null,
-  intensity: null
+  intensity: null,
 })
 
 const categoryOptions = Object.values(ExerciseCategory).map((label) => ({
