@@ -44,7 +44,6 @@ const workoutStore = useWorkoutStore()
 definePageMeta({ middleware: 'auth' })
 
 onMounted(async () => {
-  // IMPORTANT: Fetch exercises FIRST, then training plans
   await workoutStore.fetchExercises()
   await trainingplanStore.fetchTrainingplans()
 })

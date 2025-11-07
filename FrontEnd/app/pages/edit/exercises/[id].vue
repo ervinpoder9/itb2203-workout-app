@@ -1,7 +1,21 @@
 <template>
-  <div class="flex justify-center items-center min-h-screen bg-gray-50">
-    <div class="bg-white shadow-lg rounded-xl p-8 w-full max-w-lg border border-green-200">
-      <h2 class="text-2xl font-semibold text-center mb-6 text-green-600">Edit Exercise</h2>
+  <div
+    class="relative flex justify-center items-center min-h-screen p-4
+      bg-slate-50 dark:bg-slate-900
+      text-gray-800 dark:text-gray-100"
+  >
+    <div class="absolute top-4 right-4">
+      <LogoutButton />
+    </div>
+
+    <div
+      class="bg-white dark:bg-slate-800
+        shadow-lg rounded-2xl p-8 w-full max-w-lg
+        border border-gray-200 dark:border-slate-700"
+    >
+      <h2 class="text-2xl font-semibold text-center mb-6 text-green-600">
+        Edit Exercise
+      </h2>
 
       <UForm
         v-if="loaded"
@@ -11,59 +25,110 @@
         @submit="onSubmit"
       >
         <UFormField label="Name" name="name">
-          <UInput v-model="state.name" />
+          <UInput
+            v-model="state.name"
+            class="dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100"
+          />
         </UFormField>
 
         <UFormField label="Category" name="category">
-          <select v-model="state.category" class="border rounded p-2 w-full">
+          <select
+            v-model="state.category"
+            class="border rounded-lg p-2 w-full
+              dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100
+              focus:ring-2 focus:ring-green-500 outline-none transition"
+          >
             <option :value="null" disabled>Select category</option>
-            <option v-for="cat in categoryOptions" :key="cat.value" :value="cat.value">
+            <option
+              v-for="cat in categoryOptions"
+              :key="cat.value"
+              :value="cat.value"
+            >
               {{ cat.label }}
             </option>
           </select>
         </UFormField>
 
         <UFormField label="Intensity" name="intensity">
-  <select v-model="state.intensity" class="border rounded p-2 w-full">
-    <option :value="null" disabled>Select intensity</option>
-    <option v-for="level in intensityOptions" :key="level.value.toString()" :value="level.value">
-  {{ level.label }}
-</option>
-  </select>
-</UFormField>
-
+          <select
+            v-model="state.intensity"
+            class="border rounded-lg p-2 w-full
+              dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100
+              focus:ring-2 focus:ring-green-500 outline-none transition"
+          >
+            <option :value="null" disabled>Select intensity</option>
+            <option
+              v-for="level in intensityOptions"
+              :key="level.value"
+              :value="level.value"
+            >
+              {{ level.label }}
+            </option>
+          </select>
+        </UFormField>
 
         <UFormField label="Description" name="description">
-          <UInput v-model="state.description" />
+          <UInput
+            v-model="state.description"
+            class="dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100"
+          />
         </UFormField>
 
         <UFormField label="Weight" name="weight">
-          <UInput v-model="state.difficulty" />
+          <UInput
+            v-model="state.difficulty"
+            class="dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100"
+          />
         </UFormField>
 
         <UFormField label="Repetitions" name="repetitions">
-          <UInput v-model="state.repetitions" />
+          <UInput
+            v-model="state.repetitions"
+            class="dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100"
+          />
         </UFormField>
 
         <UFormField label="Sets" name="sets">
-          <UInput v-model="state.sets" />
+          <UInput
+            v-model="state.sets"
+            class="dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100"
+          />
         </UFormField>
 
         <UFormField label="Time" name="time">
-          <UInput v-model="state.time" />
+          <UInput
+            v-model="state.time"
+            class="dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100"
+          />
         </UFormField>
 
         <UFormField label="Comments" name="comments">
-          <UInput v-model="state.comments" />
+          <UInput
+            v-model="state.comments"
+            class="dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100"
+          />
         </UFormField>
 
         <div class="flex justify-between mt-6">
-          <UButton type="submit" class="px-6">Save</UButton>
-          <UButton variant="soft" class="px-6" @click="router.back()">Cancel</UButton>
+          <UButton
+            type="submit"
+            class="px-6 py-2 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-lg transition"
+          >
+            Save
+          </UButton>
+          <UButton
+            variant="soft"
+            class="px-6 py-2 bg-gray-500 hover:bg-gray-600 text-white font-semibold rounded-lg transition"
+            @click="router.back()"
+          >
+            Cancel
+          </UButton>
         </div>
       </UForm>
 
-      <p v-else>Loading exercise...</p>
+      <p v-else class="text-center text-gray-500 dark:text-gray-400">
+        Loading exercise...
+      </p>
     </div>
   </div>
 </template>
@@ -71,6 +136,7 @@
 <script setup lang="ts">
 import { reactive, ref, onMounted } from "vue"
 import { useRoute, useRouter } from "vue-router"
+import LogoutButton from "~/components/LogoutButton.vue"
 import { ExerciseCategory, ExerciseIntensity } from "@/stores/exercises"
 
 type ExerciseFormState = {
@@ -151,13 +217,13 @@ async function onSubmit() {
       Category: state.category,
       Intensity: state.intensity,
       Description: state.description,
-      Comments: state.comments
+      Comments: state.comments,
     }
 
     const response = await fetch(`http://localhost:5055/api/exercises/${state.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(dto)
+      body: JSON.stringify(dto),
     })
 
     if (!response.ok) {

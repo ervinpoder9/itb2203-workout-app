@@ -1,10 +1,10 @@
-import { ref, watch } from 'vue'
 import { defineStore } from 'pinia'
-import type { Exercise } from './exercises'
+import { ref, watch } from 'vue'
+import type { Exercise } from '~/stores/exercises'
 
 interface WorkoutSet {
-  weight: string
-  reps: string
+  weight: string | number | null
+  reps: string | number | null
 }
 
 interface WorkoutExercise {
@@ -15,19 +15,21 @@ interface WorkoutExercise {
 export const useActiveWorkoutStore = defineStore('activeWorkout', () => {
   const workoutExercises = ref<WorkoutExercise[]>([])
 
-  // Lae salvestatud andmed localStoragest
-  const saved = localStorage.getItem('activeWorkout')
-  if (saved) {
-    try {
-      workoutExercises.value = JSON.parse(saved)
-    } catch {
-      localStorage.removeItem('activeWorkout')
+  if (typeof window !== 'undefined') {
+    const saved = localStorage.getItem('activeWorkout')
+    if (saved) {
+      try {
+        workoutExercises.value = JSON.parse(saved)
+      } catch {
+        workoutExercises.value = []
+      }
     }
   }
 
-  // Salvesta muudatused localStorage-sse
-  watch(workoutExercises, (newVal) => {
-    localStorage.setItem('activeWorkout', JSON.stringify(newVal))
+  watch(workoutExercises, (val) => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('activeWorkout', JSON.stringify(val))
+    }
   }, { deep: true })
 
   function addExercise(exercise: Exercise) {
@@ -41,21 +43,23 @@ export const useActiveWorkoutStore = defineStore('activeWorkout', () => {
     workoutExercises.value.splice(index, 1)
   }
 
-    function addSet(exIndex: number) {
-    const exercise = workoutExercises.value[exIndex]
-    if (!exercise) return
-    exercise.sets.push({ weight: '', reps: '' })
-    }
+  function addSet(index: number) {
+  const exercise = workoutExercises.value[index]
+  if (!exercise) return
+  exercise.sets.push({ weight: '', reps: '' })
+}
 
-    function removeSet(exIndex: number, setIndex: number) {
-    const exercise = workoutExercises.value[exIndex]
-    if (!exercise) return
-    exercise.sets.splice(setIndex, 1)
-    }
+function removeSet(exIndex: number, setIndex: number) {
+  const exercise = workoutExercises.value[exIndex]
+  if (!exercise) return
+  exercise.sets.splice(setIndex, 1)
+}
 
   function discardWorkout() {
     workoutExercises.value = []
-    localStorage.removeItem('activeWorkout')
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('activeWorkout')
+    }
   }
 
   return {
