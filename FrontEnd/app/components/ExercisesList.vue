@@ -1,12 +1,18 @@
 <template>
-  <div class="max-w-6xl mx-auto px-4 text-gray-800 dark:text-gray-100">
-    <div class="mb-4 mt-4">
+  <div
+    class="max-w-6xl mx-auto px-4 py-6 text-gray-800 dark:text-gray-100
+      bg-linear-to-br from-slate-50 via-white to-slate-100
+      dark:from-slate-900 dark:via-slate-950 dark:to-slate-900
+      min-h-screen"
+  >
+
+    <div class="mb-4 mt-2">
       <input
         v-model="searchQuery"
         type="text"
-        placeholder="Search by exercise name"
-        class="w-full border rounded-lg px-3 py-2 text-sm
-          dark:bg-slate-800 dark:border-slate-700
+        placeholder="Search by exercise name..."
+        class="w-full border rounded-lg px-3 py-2 text-sm shadow-sm
+          border-gray-300 dark:border-slate-700 dark:bg-slate-800
           focus:ring-2 focus:ring-green-500 outline-none transition"
       >
     </div>
@@ -17,7 +23,8 @@
       </label>
       <select
         v-model="selectedCategory"
-        class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700
+        class="w-full border rounded-lg px-3 py-2 text-sm
+          border-gray-300 dark:border-slate-700 dark:bg-slate-800
           focus:ring-2 focus:ring-green-500 outline-none transition"
       >
         <option value="">All categories</option>
@@ -37,7 +44,8 @@
       </label>
       <select
         v-model="selectedIntensity"
-        class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700
+        class="w-full border rounded-lg px-3 py-2 text-sm
+          border-gray-300 dark:border-slate-700 dark:bg-slate-800
           focus:ring-2 focus:ring-green-500 outline-none transition"
       >
         <option value="">All intensities</option>
@@ -51,11 +59,18 @@
       </select>
     </div>
 
-    <div v-if="filteredExercises.length === 0" class="text-gray-500 dark:text-gray-400">
+    <div
+      v-if="filteredExercises.length === 0"
+      class="text-gray-500 dark:text-gray-400 mt-6 text-center"
+    >
       No exercises available.
     </div>
 
-    <div v-else class="overflow-x-auto rounded-2xl shadow-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 mt-6">
+    <div
+      v-else
+      class="overflow-x-auto rounded-2xl shadow-lg border border-gray-200 dark:border-slate-700
+        bg-white dark:bg-slate-800 mt-6"
+    >
       <table class="min-w-full text-sm border-collapse">
         <thead class="bg-green-100 dark:bg-slate-700">
           <tr>
@@ -71,11 +86,13 @@
             <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200 text-right">Actions</th>
           </tr>
         </thead>
+
         <tbody>
           <tr
             v-for="ex in paginatedExercises"
             :key="ex.id"
-            class="border-t border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition"
+            class="border-t border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition cursor-pointer"
+            @click="selectExercise(ex)"
           >
             <td class="p-3 font-medium">{{ ex.name }}</td>
             <td class="p-3">{{ ex.category }}</td>
@@ -109,7 +126,7 @@
 
     <div class="flex justify-center items-center mt-6 gap-3 text-sm">
       <button
-        class="px-3 py-1 bg-gray-200 dark:bg-slate-700 rounded-lg disabled:opacity-50"
+        class="px-3 py-1 bg-gray-200 dark:bg-slate-700 rounded-lg disabled:opacity-50 transition"
         :disabled="currentPage === 1"
         @click="currentPage--"
       >
@@ -119,7 +136,7 @@
         Page {{ currentPage }} / {{ totalPages }}
       </span>
       <button
-        class="px-3 py-1 bg-gray-200 dark:bg-slate-700 rounded-lg disabled:opacity-50"
+        class="px-3 py-1 bg-gray-200 dark:bg-slate-700 rounded-lg disabled:opacity-50 transition"
         :disabled="currentPage === totalPages"
         @click="currentPage++"
       >
@@ -127,7 +144,10 @@
       </button>
     </div>
 
-    <div v-if="selectedExercise" class="mt-8 bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-2xl p-6">
+    <div
+      v-if="selectedExercise"
+      class="mt-8 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-2xl p-6 shadow-md transition"
+    >
       <ExerciseTrainingplansView :exercise="selectedExercise" />
       <button
         class="mt-4 px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition"
@@ -174,6 +194,10 @@ const paginatedExercises = computed(() => {
   const start = (currentPage.value - 1) * pageSize
   return filteredExercises.value.slice(start, start + pageSize)
 })
+
+function selectExercise(exercise: Exercise) {
+  selectedExercise.value = exercise
+}
 
 function editExercise(id: number) {
   router.push(`/edit/exercises/${id}`)
