@@ -1,9 +1,14 @@
 <template>
   <BasePage>
     <template #nav>
-      <BackButton />
-      <ToDashboardButton />
-      <LogoutButton />
+      <div class="flex items-center justify-between w-full">
+        <div class="flex items-center gap-2 text-gray-600 dark:text-gray-300">
+          <span class="text-lg">
+            <BackButton />
+          </span>
+        </div>
+        <LogoutButton />
+      </div>
     </template>
 
     <div>
@@ -32,7 +37,6 @@ import { ref, onMounted } from 'vue'
 import { useTrainingplanStore } from '@/stores/trainingplans'
 import { useWorkoutStore } from '@/stores/exercises'
 import BasePage from '~/components/BasePage.vue'
-import BackButton from '~/components/BackButton.vue'
 import ToDashboardButton from '~/components/ToDashboardButton.vue'
 import LogoutButton from '~/components/LogoutButton.vue'
 import TrainingplansList from '~/components/TrainingplansList.vue'

@@ -1,7 +1,16 @@
 <template>
   <div class="min-h-screen bg-linear-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 text-gray-800 dark:text-gray-100">
     <div class="max-w-6xl mx-auto py-10 px-6 space-y-10">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2 text-gray-600 dark:text-gray-300">
+          <ToDashboardButton />
+        </div>
+        <LogoutButton />
+      </div>
+    </div>
 
+  <div class="min-h-screen bg-linear-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 text-gray-800 dark:text-gray-100">
+    <div class="max-w-6xl mx-auto py-10 px-6 space-y-10">
       <div>
         <section class="mb-10 bg-linear-to-br from-slate-50 to-white dark:from-slate-900 dark:to-slate-950 py-8 px-4 rounded-3xl">
           <h1 class="text-3xl font-bold mb-6 text-green-600">Trainingplans</h1>
@@ -251,9 +260,12 @@
       </div>
     </div>
   </div>
+  </div>
 </template>
 
 <script setup lang="ts">
+import ToDashboardButton from '~/components/ToDashboardButton.vue'
+import LogoutButton from '~/components/LogoutButton.vue'
 import { ref, computed, onMounted } from 'vue'
 import AddExercisesButton from '~/components/AddExercisesButton.vue'
 import { useWorkoutStore, ExerciseCategory, ExerciseIntensity } from '@/stores/exercises'

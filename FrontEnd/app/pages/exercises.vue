@@ -1,7 +1,6 @@
 <template>
   <div
-    class="min-h-screen bg-linear-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 text-gray-800 dark:text-gray-100"
-  >
+    class="min-h-screen bg-linear-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 text-gray-800 dark:text-gray-100">
     <div class="max-w-6xl mx-auto py-6 px-6">
       <div class="flex items-center justify-between mb-8">
         <div class="flex items-center gap-2 text-gray-600 dark:text-gray-300">
