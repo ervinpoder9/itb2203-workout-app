@@ -224,6 +224,7 @@
 import ToDashboardButton from '~/components/ToDashboardButton.vue'
 import LogoutButton from '~/components/LogoutButton.vue'
 import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import AddExercisesButton from '~/components/AddExercisesButton.vue'
 import { useWorkoutStore, ExerciseCategory, ExerciseIntensity } from '@/stores/exercises'
 import { useActiveWorkoutStore } from '~/stores/activeWorkout'
@@ -239,6 +240,7 @@ interface Trainingplan {
   createdAt: string
 }
 
+const router = useRouter()
 const plans = ref<Trainingplan[]>([])
 const selectedPlanId = ref<number | ''>('')
 const searchQuery = ref('')
@@ -383,6 +385,7 @@ async function saveWorkout() {
     })
     alert('✅ Workout saved successfully!')
     activeWorkout.discardWorkout()
+    router.push('/workouthistory')
   } catch (error) {
     console.error('❌ Failed to save workout:', error)
     alert('Failed to save workout. Please try again.')
