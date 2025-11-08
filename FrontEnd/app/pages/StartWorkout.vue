@@ -11,6 +11,14 @@
       <section class="mb-10 bg-linear-to-br from-slate-50 to-white dark:from-slate-900 dark:to-slate-950 py-8 px-4 rounded-3xl">
         <h1 class="text-3xl font-bold mb-6 text-green-600">Trainingplans</h1>
 
+        <NuxtLink to="/addtrainingplans">
+          
+          <button
+          class="mb-4 px-3 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-medium rounded-md shadow transition">
+          New Trainingplan
+          </button>
+        </NuxtLink>
+
         <div class="mb-4 relative w-full">
           <input
             v-model="searchQuery"
