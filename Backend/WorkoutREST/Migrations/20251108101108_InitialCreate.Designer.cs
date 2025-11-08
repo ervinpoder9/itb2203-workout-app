@@ -13,7 +13,7 @@ using WorkoutREST.Data;
 namespace WorkoutREST.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20251107101547_InitialCreate")]
+    [Migration("20251108101108_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
