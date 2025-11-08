@@ -10,39 +10,41 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-if="sessions.length === 0">
-          <td colspan="4" class="p-3 text-center text-gray-500">
-            No workout history yet. Complete a workout to see it here!
-          </td>
-        </tr>
-        <tr
-          v-for="session in sessions"
-          :key="session.id"
-          class="hover:bg-gray-50 border-t"
+  <tr v-if="sessions.length === 0">
+    <td colspan="4" class="p-3 text-center text-gray-500">
+      No workout history yet. Complete a workout to see it here!
+    </td>
+  </tr>
+  <tr
+    v-for="(session, index) in sessions"
+    :key="session.id"
+    :class="[
+      'border-t hover:bg-gray-50',
+      index % 2 === 1 ? 'bg-gray-300 dark:bg-gray-600' : '' 
+    ]">
+    <td class="p-3 cursor-pointer" @click="selectSession(session)">{{ formatDate(session.date) }}</td>
+    <td class="p-3 cursor-pointer" @click="selectSession(session)">{{ formatTime(session.date) }}</td>
+    <td class="p-3 cursor-pointer" @click="selectSession(session)">{{ session.exercises.length }}</td>
+    <td class="p-3">
+      <div class="flex gap-2">
+        <button
+          class="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 transition text-sm"
+          @click="saveAsPlan(session)"
         >
-          <td class="p-3 cursor-pointer" @click="selectSession(session)">{{ formatDate(session.date) }}</td>
-          <td class="p-3 cursor-pointer" @click="selectSession(session)">{{ formatTime(session.date) }}</td>
-          <td class="p-3 cursor-pointer" @click="selectSession(session)">{{ session.exercises.length }}</td>
-          <td class="p-3">
-            <div class="flex gap-2">
-              <button
-                class="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 transition text-sm"
-                @click="saveAsPlan(session)"
-              >
-                💾 Save as Plan
-              </button>
-              <button
-                class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600 transition text-sm"
-                @click="deleteWorkout(session.id)"
-              >
-                Delete
-              </button>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+          💾 Save as Plan
+        </button>
+        <button
+          class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600 transition text-sm"
+          @click="deleteWorkout(session.id)"
+        >
+          Delete
+        </button>
+      </div>
+    </td>
+  </tr>
+</tbody>
+</table>
+</div>
 
   <div v-if="selectedSession" class="mt-8">
     <h2 class="text-xl font-medium mb-4">{{ formatDate(selectedSession.date) }} – Exercises</h2>

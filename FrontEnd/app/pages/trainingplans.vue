@@ -4,7 +4,7 @@
       <div class="flex items-center justify-between w-full">
         <div class="flex items-center gap-2 text-gray-600 dark:text-gray-300">
           <span class="text-lg">
-            <BackButton />
+            <ToDashboardButton />
           </span>
         </div>
         <LogoutButton />

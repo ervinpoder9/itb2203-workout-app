@@ -11,6 +11,14 @@
       <section class="mb-10 bg-linear-to-br from-slate-50 to-white dark:from-slate-900 dark:to-slate-950 py-8 px-4 rounded-3xl">
         <h1 class="text-3xl font-bold mb-6 text-green-600">Trainingplans</h1>
 
+        <NuxtLink to="/addtrainingplans">
+          
+          <button
+          class="mb-4 px-3 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-medium rounded-md shadow transition">
+          New Trainingplan
+          </button>
+        </NuxtLink>
+
         <div class="mb-4 relative w-full">
           <input
             v-model="searchQuery"
@@ -224,6 +232,7 @@
 import ToDashboardButton from '~/components/ToDashboardButton.vue'
 import LogoutButton from '~/components/LogoutButton.vue'
 import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import AddExercisesButton from '~/components/AddExercisesButton.vue'
 import { useWorkoutStore, ExerciseCategory, ExerciseIntensity } from '@/stores/exercises'
 import { useActiveWorkoutStore } from '~/stores/activeWorkout'
@@ -239,6 +248,7 @@ interface Trainingplan {
   createdAt: string
 }
 
+const router = useRouter()
 const plans = ref<Trainingplan[]>([])
 const selectedPlanId = ref<number | ''>('')
 const searchQuery = ref('')
@@ -383,6 +393,7 @@ async function saveWorkout() {
     })
     alert('✅ Workout saved successfully!')
     activeWorkout.discardWorkout()
+    router.push('/workouthistory')
   } catch (error) {
     console.error('❌ Failed to save workout:', error)
     alert('Failed to save workout. Please try again.')
