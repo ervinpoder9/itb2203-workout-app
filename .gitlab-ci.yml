@@ -25,6 +25,7 @@ default:
 
 build:back-end:
   only:
+    - master
     - main
   script:
     - docker build -t ${DOCKER_REGISTRY}/back:${CI_COMMIT_SHA} ./BackEnd/
@@ -33,6 +34,7 @@ build:back-end:
 
 build:front-end:
   only:
+    - master
     - main
   script:
     - docker build -t ${DOCKER_REGISTRY}/front:${CI_COMMIT_SHA} ./FrontEnd/
