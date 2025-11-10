@@ -19,7 +19,7 @@
       <div v-else>
         <div class="overflow-x-auto rounded-xl border">
           <table class="min-w-full text-sm">
-            <thead class="bg-gray-50">
+            <thead class="border-t border-gray-200 dark:bg-slate-700">
               <tr>
                 <th class="p-3 text-left">ID</th>
                 <th class="p-3 text-left">Training Plan Name</th>
@@ -30,7 +30,7 @@
               <tr
                 v-for="plan in paginatedPlans"
                 :key="plan.id"
-                class="border-t hover:bg-gray-50 cursor-default"
+                class="border-t border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition cursor-pointer"
               >
                 <td class="p-3">{{ plan.id }}</td>
                 <td class="p-3 font-medium">{{ plan.name }}</td>

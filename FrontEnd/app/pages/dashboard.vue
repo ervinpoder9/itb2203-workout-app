@@ -91,6 +91,43 @@
 
       <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6">
         <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-semibold">Training Plans</h2>
+          <NuxtLink
+            to="/trainingplans"
+            class="px-4 py-2 text-sm font-semibold text-green-500 hover:text-green-600 transition-colors"
+          >
+            More
+          </NuxtLink>
+        </div>
+
+        <div v-if="limitedPlans.length === 0">
+          <p class="text-gray-500 text-sm">No training plans available.</p>
+        </div>
+
+        <div v-else class="overflow-x-auto rounded-xl border">
+          <table class="min-w-full text-sm">
+            <thead class="bg-gray-50 dark:bg-slate-800/30">
+              <tr>
+                <th class="p-3 text-left">Name</th>
+                <th class="p-3 text-left">Exercises</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="plan in limitedPlans"
+                :key="plan.id"
+                class="border-t hover:bg-gray-50 dark:hover:bg-slate-700 cursor-pointer transition"
+              >
+                <td class="p-3 font-medium">{{ plan.name }}</td>
+                <td class="p-3">{{ plan.exerciseIds?.length || 0 }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6">
+        <div class="flex items-center justify-between mb-4">
           <h2 class="text-xl font-semibold">Exercises</h2>
           <NuxtLink
             to="/exercises"
@@ -183,7 +220,10 @@ const favoritePlans = ref<any[]>([])
 const recentWorkouts = ref<any[]>([])
 
 const exercises = ref<any[]>([])
+const trainingPlans = ref<any[]>([])
+
 const limitedExercises = computed(() => exercises.value.slice(0, 7))
+const limitedPlans = computed(() => trainingPlans.value.slice(0, 7))
 
 const progressPercent = computed(() =>
   weeklyGoal.value > 0 ? (workoutsDone.value / weeklyGoal.value) * 100 : 0
@@ -228,10 +268,8 @@ onMounted(async () => {
     const planRes = await fetch('http://localhost:5055/api/workoutplans')
     if (planRes.ok) {
       const allPlans = await planRes.json()
-      // Filter only favorite plans
-      favoritePlans.value = allPlans
-        .filter((plan: any) => plan.isFavorite)
-        .slice(0, 5) // Show max 5 favorite plans
+      trainingPlans.value = allPlans
+      favoritePlans.value = allPlans.filter((plan: any) => plan.isFavorite).slice(0, 5)
     }
 
     const workoutsRes = await fetch('http://localhost:5055/api/workout')

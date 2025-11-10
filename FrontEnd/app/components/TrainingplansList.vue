@@ -36,8 +36,8 @@
                 <button
                   class="px-3 py-1 rounded hover:bg-gray-100 transition text-lg"
                   :class="plan.isFavorite ? 'text-yellow-500' : 'text-gray-400'"
-                  @click.stop="toggleFavorite(plan.id)"
                   :title="plan.isFavorite ? 'Remove from favorites' : 'Add to favorites'"
+                  @click.stop="toggleFavorite(plan.id)"
                 >
                   {{ plan.isFavorite ? '⭐' : '☆' }}
                 </button>
@@ -146,11 +146,4 @@ const paginatedPlans = computed(() => {
   return filteredPlans.value.slice(start, start + pageSize)
 })
 
-function handleRowClick(plan: Trainingplan) {
-  if (props.selectable) {
-    emit('select', plan)
-  } else {
-    selectedPlan.value = plan
-  }
-}
 </script>
