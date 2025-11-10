@@ -9,7 +9,7 @@ using WorkoutREST.Data;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(builder.Configuration.GetConnectionString("default")));
 
 var jwtKey = builder.Configuration["Jwt:Key"];
 
