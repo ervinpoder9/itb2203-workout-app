@@ -28,7 +28,7 @@ services:
         "db:5432",
         "--",
         "dotnet",
-        "/app/WorkoutRESTApplication.dll",
+        "/app/WorkoutREST.dll",
       ]
   newman:
     image: postman/newman:alpine
