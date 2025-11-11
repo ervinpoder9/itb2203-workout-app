@@ -86,6 +86,55 @@
     },
     "response": []
  
+		},
+		{
+			"name": "Wrong log in",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Should return 401 when username or password is invalid\", function () {\r",
+							"    pm.response.to.have.status(401);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Should include an error message about invalid credentials\", function () {\r",
+							"    const json = pm.response.json();\r",
+							"    pm.expect(json.message || json.error || json.detail).to.include(\"\r",
+							"Unauthorized\");\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"username\": \"Wrong_username\",\r\n    \"password\": \"Wrong_password\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{url}}/api/auth/login",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"api",
+						"auth",
+						"login"
+					]
+				}
+			},
+			"response": []
 		}
 	],
 	"variable": [
