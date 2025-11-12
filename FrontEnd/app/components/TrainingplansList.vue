@@ -140,7 +140,6 @@ import { storeToRefs } from "pinia"
 import { useTrainingplanStore, type Trainingplan } from "@/stores/trainingplans"
 import { useRouter } from "vue-router"
 
-// Props, et saada otsingusõna vanemkomponendist (TrainingPlans.vue)
 const props = defineProps<{
   search?: string
 }>()
@@ -152,6 +151,7 @@ const { trainingplans } = storeToRefs(trainingplanStore)
 const selectedPlan = ref<Trainingplan | null>(null)
 const currentPage = ref(1)
 const pageSize = 10
+const searchQuery = ref("")
 
 const filteredPlans = computed(() =>
   trainingplans.value.filter(plan =>
