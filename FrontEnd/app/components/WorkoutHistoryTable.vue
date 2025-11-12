@@ -18,7 +18,7 @@
 
     <div
       class="overflow-x-auto rounded-2xl shadow-lg border border-gray-200 dark:border-slate-700
-        bg-white dark:bg-slate-800 mt-6"
+        bg-white dark:bg-slate-800 transition"
     >
       <table class="min-w-full text-sm border-collapse">
         <thead class="bg-green-100 dark:bg-slate-700">
@@ -29,18 +29,20 @@
             <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200 text-right">Actions</th>
           </tr>
         </thead>
-
         <tbody>
           <tr v-if="filteredSessions.length === 0">
             <td colspan="4" class="p-3 text-center text-gray-500 dark:text-gray-400">
-              No workout history yet. Complete a workout to see it here!
+              No workout history found for your search.
             </td>
           </tr>
 
           <tr
-            v-for="session in filteredSessions"
+            v-for="(session, index) in filteredSessions"
             :key="session.id"
-            class="border-t border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition"
+            :class="[
+              'border-t border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition',
+              index % 2 === 1 ? 'bg-gray-50 dark:bg-slate-800/60' : ''
+            ]"
           >
             <td class="p-3 cursor-pointer" @click="selectSession(session)">
               {{ formatDate(session.date) }}
@@ -54,13 +56,13 @@
             <td class="p-3 text-right">
               <div class="flex gap-2 justify-end">
                 <button
-                  class="px-3 py-1 bg-green-500 hover:bg-green-600 text-white rounded-lg text-xs font-semibold transition"
+                  class="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 transition text-sm"
                   @click.stop="saveAsPlan(session)"
                 >
                   💾 Save as Plan
                 </button>
                 <button
-                  class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded-lg text-xs font-semibold transition"
+                  class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded text-sm transition"
                   @click.stop="deleteWorkout(session.id)"
                 >
                   🗑 Delete
@@ -92,22 +94,27 @@
             </tr>
           </thead>
           <tbody>
-          <template v-for="exercise in selectedSession.exercises" :key="exercise.id">
-            <template v-for="(set, index) in exercise.sets" :key="index">
-              <tr class="border-t border-gray-200 dark:border-slate-700">
-                <td v-if="index === 0" class="p-3 font-medium" :rowspan="exercise.sets.length">
-                  {{ exercise.name }}
-                </td>
-                <td class="p-3">{{ index + 1 }}</td>
-                <td class="p-3">{{ set.reps }}</td>
-                <td class="p-3">{{ set.weight }}</td>
-              </tr>
+            <template v-for="exercise in selectedSession.exercises" :key="exercise.id">
+              <template v-for="(set, index) in exercise.sets" :key="index">
+                <tr class="border-t border-gray-200 dark:border-slate-700">
+                  <td
+                    v-if="index === 0"
+                    class="p-3 font-medium"
+                    :rowspan="exercise.sets.length"
+                  >
+                    {{ exercise.name }}
+                  </td>
+                  <td class="p-3">{{ index + 1 }}</td>
+                  <td class="p-3">{{ set.reps }}</td>
+                  <td class="p-3">{{ set.weight }}</td>
+                </tr>
+              </template>
             </template>
-          </template>
-        </tbody>
-      </table>
-    </div>
-    <button
+          </tbody>
+        </table>
+      </div>
+
+      <button
         class="mt-4 px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition"
         @click="selectedSession = null"
       >
@@ -215,7 +222,7 @@ async function saveAsPlan(session: WorkoutSession) {
     await trainingplanStore.addTrainingplan({
       name: planName.trim(),
       description: `Created from workout on ${formatDate(session.date)}`,
-      exercises: exercises
+      exercises
     })
 
     alert('✅ Workout plan created successfully!')
