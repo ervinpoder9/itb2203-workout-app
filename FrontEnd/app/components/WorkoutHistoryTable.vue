@@ -1,84 +1,119 @@
 <template>
-  <div class="overflow-x-auto rounded-xl border">
-    <table class="min-w-full text-sm">
-      <thead class="bg-gray-50">
-        <tr>
-          <th class="p-3 text-left">Date</th>
-          <th class="p-3 text-left">Time</th>
-          <th class="p-3 text-left">Number of Exercises</th>
-          <th class="p-3 text-left">Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-  <tr v-if="sessions.length === 0">
-    <td colspan="4" class="p-3 text-center text-gray-500">
-      No workout history yet. Complete a workout to see it here!
-    </td>
-  </tr>
-  <tr
-    v-for="(session, index) in sessions"
-    :key="session.id"
-    :class="[
-      'border-t hover:bg-gray-50',
-      index % 2 === 1 ? 'bg-gray-300 dark:bg-gray-600' : '' 
-    ]">
-    <td class="p-3 cursor-pointer" @click="selectSession(session)">{{ formatDate(session.date) }}</td>
-    <td class="p-3 cursor-pointer" @click="selectSession(session)">{{ formatTime(session.date) }}</td>
-    <td class="p-3 cursor-pointer" @click="selectSession(session)">{{ session.exercises.length }}</td>
-    <td class="p-3">
-      <div class="flex gap-2">
-        <button
-          class="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 transition text-sm"
-          @click="saveAsPlan(session)"
-        >
-          💾 Save as Plan
-        </button>
-        <button
-          class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600 transition text-sm"
-          @click="deleteWorkout(session.id)"
-        >
-          Delete
-        </button>
-      </div>
-    </td>
-  </tr>
-</tbody>
-</table>
-</div>
+  <div
+    class="max-w-6xl mx-auto px-4 py-6 text-gray-800 dark:text-gray-100
+      bg-linear-to-br from-slate-50 via-white to-slate-100
+      dark:from-slate-900 dark:via-slate-950 dark:to-slate-900
+      min-h-screen"
+  >
+    <div class="mb-4 mt-2">
+      <input
+        v-model="searchQuery"
+        type="text"
+        placeholder="Search by date or exercise name..."
+        class="w-full border rounded-lg px-3 py-2 text-sm shadow-sm
+          border-gray-300 dark:border-slate-700 dark:bg-slate-800
+          focus:ring-2 focus:ring-green-500 outline-none transition"
+      >
+    </div>
 
-  <div v-if="selectedSession" class="mt-8">
-    <h2 class="text-xl font-medium mb-4">{{ formatDate(selectedSession.date) }} – Exercises</h2>
-
-    <div class="overflow-x-auto rounded-xl border">
-      <table class="min-w-full text-sm">
-        <thead class="bg-gray-50">
+    <div
+      class="overflow-x-auto rounded-2xl shadow-lg border border-gray-200 dark:border-slate-700
+        bg-white dark:bg-slate-800 mt-6"
+    >
+      <table class="min-w-full text-sm border-collapse">
+        <thead class="bg-green-100 dark:bg-slate-700">
           <tr>
-            <th class="p-3 text-left">Exercise</th>
-            <th class="p-3 text-left">Sets</th>
-            <th class="p-3 text-left">Repetitions</th>
-            <th class="p-3 text-left">Weight (kg)</th>
+            <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Date</th>
+            <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Time</th>
+            <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Number of Exercises</th>
+            <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200 text-right">Actions</th>
           </tr>
         </thead>
+
         <tbody>
-          <tr v-for="exercise in selectedSession.exercises" :key="exercise.id" class="border-t">
-            <td class="p-3 font-medium">{{ exercise.name }}</td>
-            <td class="p-3" colspan="3">
-              <table class="w-full text-xs">
-                <tr v-for="(set, index) in exercise.sets" :key="index" class="border-b last:border-none">
-                  <td class="p-2">{{ index + 1 }}</td>
-                  <td class="p-2">{{ set.reps }}</td>
-                  <td class="p-2">{{ set.weight }}</td>
-                </tr>
-              </table>
+          <tr v-if="filteredSessions.length === 0">
+            <td colspan="4" class="p-3 text-center text-gray-500 dark:text-gray-400">
+              No workout history yet. Complete a workout to see it here!
+            </td>
+          </tr>
+
+          <tr
+            v-for="session in filteredSessions"
+            :key="session.id"
+            class="border-t border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition"
+          >
+            <td class="p-3 cursor-pointer" @click="selectSession(session)">
+              {{ formatDate(session.date) }}
+            </td>
+            <td class="p-3 cursor-pointer" @click="selectSession(session)">
+              {{ formatTime(session.date) }}
+            </td>
+            <td class="p-3 cursor-pointer" @click="selectSession(session)">
+              {{ session.exercises.length }}
+            </td>
+            <td class="p-3 text-right">
+              <div class="flex gap-2 justify-end">
+                <button
+                  class="px-3 py-1 bg-green-500 hover:bg-green-600 text-white rounded-lg text-xs font-semibold transition"
+                  @click.stop="saveAsPlan(session)"
+                >
+                  💾 Save as Plan
+                </button>
+                <button
+                  class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded-lg text-xs font-semibold transition"
+                  @click.stop="deleteWorkout(session.id)"
+                >
+                  🗑 Delete
+                </button>
+              </div>
             </td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <button class="mt-4 px-4 py-2 border rounded-md" @click="selectedSession = null">
-      Close
-    </button>
+    <div
+      v-if="selectedSession"
+      class="mt-8 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700
+        rounded-2xl p-6 shadow-md transition"
+    >
+      <h2 class="text-xl font-semibold mb-4 text-green-600">
+        {{ formatDate(selectedSession.date) }} workout
+      </h2>
+
+      <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-slate-700">
+        <table class="min-w-full text-sm border-collapse">
+          <thead class="bg-green-100 dark:bg-slate-700">
+            <tr>
+              <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Exercise</th>
+              <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Set</th>
+              <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Reps</th>
+              <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Weight (kg)</th>
+            </tr>
+          </thead>
+          <tbody>
+          <template v-for="exercise in selectedSession.exercises" :key="exercise.id">
+            <template v-for="(set, index) in exercise.sets" :key="index">
+              <tr class="border-t border-gray-200 dark:border-slate-700">
+                <td v-if="index === 0" class="p-3 font-medium" :rowspan="exercise.sets.length">
+                  {{ exercise.name }}
+                </td>
+                <td class="p-3">{{ index + 1 }}</td>
+                <td class="p-3">{{ set.reps }}</td>
+                <td class="p-3">{{ set.weight }}</td>
+              </tr>
+            </template>
+          </template>
+        </tbody>
+      </table>
+    </div>
+    <button
+        class="mt-4 px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition"
+        @click="selectedSession = null"
+      >
+        Close
+      </button>
+    </div>
   </div>
 </template>
 
@@ -104,6 +139,7 @@ interface WorkoutSession {
 
 const sessions = ref<WorkoutSession[]>([])
 const selectedSession = ref<WorkoutSession | null>(null)
+const searchQuery = ref("")
 const workoutStore = useWorkoutStore()
 const trainingplanStore = useTrainingplanStore()
 
@@ -142,6 +178,13 @@ async function fetchWorkouts() {
     console.error('Error fetching workouts:', error)
   }
 }
+
+const filteredSessions = computed(() =>
+  sessions.value.filter(s =>
+    formatDate(s.date).toLowerCase().includes(searchQuery.value.toLowerCase()) ||
+    s.exercises.some(e => e.name.toLowerCase().includes(searchQuery.value.toLowerCase()))
+  )
+)
 
 function selectSession(session: WorkoutSession) {
   selectedSession.value = session
@@ -206,6 +249,7 @@ async function deleteWorkout(id: number) {
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('et-EE')
 }
+
 function formatTime(iso: string) {
   return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 }
