@@ -1,52 +1,138 @@
 <template>
-  <div class="flex justify-center items-center min-h-screen bg-gray-50">
-    <div class="bg-white shadow-lg rounded-xl p-8 w-full max-w-lg border border-green-200">
-      <h2 class="text-2xl font-semibold text-center mb-6 text-green-600">Create trainingplan</h2>
+  <div
+    class="flex justify-center items-center min-h-screen
+      bg-linear-to-br from-slate-50 via-white to-slate-100
+      dark:from-slate-900 dark:via-slate-950 dark:to-slate-900
+      text-gray-800 dark:text-gray-100"
+  >
+    <div
+      class="bg-white dark:bg-slate-800
+        shadow-lg rounded-2xl p-8 w-full max-w-lg
+        border border-green-200 dark:border-green-900"
+    >
+      <h2 class="text-2xl font-semibold text-center mb-6 text-green-600">
+        Create Training Plan
+      </h2>
 
-      <UForm 
-      :validate="validate" 
-      :state="state" 
-      class="space-y-4" 
-      @submit="onSubmit"
+      <UForm
+        :validate="validate"
+        :state="state"
+        class="space-y-4"
+        @submit="onSubmit"
       >
-      <UFormField label="Name of trainingplan" name="name">
-        <UInput v-model="state.name" />
-      </UFormField>
+        <UFormField label="Name of training plan" name="name">
+          <UInput
+            v-model="state.name"
+            class="dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100"
+          />
+        </UFormField>
 
-      <h3 class="font-medium mb-2">Select category</h3>
-        <select id="category" v-model="selectedCategory" class="border rounded p-2 w-full">
-          <option value="" disabled>Select a category to choose exercises</option>
-          <option v-for="cat in categoryOptions" :key="cat.value" :value="cat.value">
-            {{ cat.label }}
-          </option>
-        </select>
+<h3 class="font-medium mb-2 text-gray-700 dark:text-gray-200">
+  Select Category
+</h3>
 
-      <div class="mt-4">
-        <h3 class="font-medium mb-2">Exercises</h3>
-        <div v-if="paginatedExercises.length" class="border rounded p-3 max-h-64 overflow-y-auto">
-          <div v-for="exercise in paginatedExercises" :key="exercise.id" class="flex items-center mb-2">
-            <input v-model="state.exercises" type="checkbox" :value="exercise" class="mr-2">
-            <span>{{ exercise.name }}</span>
+<select
+  id="category"
+  v-model="selectedCategory"
+  class="border rounded-lg p-2 w-full text-sm
+    border-gray-300 dark:border-slate-700
+    dark:bg-slate-800 dark:text-gray-100
+    focus:ring-2 focus:ring-green-500 outline-none transition"
+>
+  <option value="">All categories</option>
+
+  <option
+    v-for="cat in categoryOptions"
+    :key="cat.value"
+    :value="cat.value"
+  >
+    {{ cat.label }}
+  </option>
+</select>
+
+        <div class="mt-4">
+          <h3 class="font-medium mb-2 text-gray-700 dark:text-gray-200">
+            Exercises
+          </h3>
+          <div
+            v-if="paginatedExercises.length"
+            class="border rounded-xl p-3 max-h-64 overflow-y-auto
+              border-gray-300 dark:border-slate-700
+              bg-white dark:bg-slate-800"
+          >
+            <div
+              v-for="exercise in paginatedExercises"
+              :key="exercise.id"
+              class="flex items-center mb-2"
+            >
+              <input
+                v-model="state.exercises"
+                type="checkbox"
+                :value="exercise"
+                class="mr-2 accent-green-600 dark:accent-green-500"
+              >
+              <span>{{ exercise.name }}</span>
+            </div>
           </div>
+          <p v-else class="text-gray-500 dark:text-gray-400 text-sm">
+            No exercises in the selected category.
+          </p>
         </div>
-        <p v-else class="text-gray-500 text-sm">No exercises in the selected category.</p>
-      </div>
 
-      <div class="flex justify-between mt-2">
-        <button :disabled="page === 1" class="px-3 py-1 border rounded disabled:opacity-50" @click="prevPage">Previous</button>
-        <button :disabled="page === totalPages" class="px-3 py-1 border rounded disabled:opacity-50" @click="nextPage">Next</button>
-      </div>
+        <div class="flex justify-between mt-2">
+          <button
+            :disabled="page === 1"
+            class="px-3 py-1 border rounded-lg disabled:opacity-50
+              border-gray-300 dark:border-slate-700
+              dark:bg-slate-800 dark:text-gray-100
+              hover:bg-gray-100 dark:hover:bg-slate-700 transition"
+            @click="prevPage"
+          >
+            ← Previous
+          </button>
+          <button
+            :disabled="page === totalPages"
+            class="px-3 py-1 border rounded-lg disabled:opacity-50
+              border-gray-300 dark:border-slate-700
+              dark:bg-slate-800 dark:text-gray-100
+              hover:bg-gray-100 dark:hover:bg-slate-700 transition"
+            @click="nextPage"
+          >
+            Next →
+          </button>
+        </div>
 
-      <div class="mt-4">
-        <h3>Selected exercises:</h3>
-          <ul>
-            <li v-for="ex in state.exercises" :key="ex.id">{{ ex.name }}</li>
+        <div class="mt-4">
+          <h3 class="font-medium text-gray-700 dark:text-gray-200">
+            Selected exercises:
+          </h3>
+          <ul class="list-disc list-inside text-sm mt-1">
+            <li
+              v-for="ex in state.exercises"
+              :key="ex.id"
+              class="text-gray-700 dark:text-gray-300"
+            >
+              {{ ex.name }}
+            </li>
           </ul>
         </div>
 
-        <div class="flex justify-between mt-4">
-          <UButton type="submit" class="px-6">Create</UButton>
-          <UButton as="NuxtLink" to="/trainingplans" variant="soft" class="px-6">Cancel</UButton>
+        <div class="flex justify-between mt-6">
+          <UButton
+            type="submit"
+            class="px-6 bg-green-600 hover:bg-green-700 text-white rounded-lg"
+          >
+            Create
+          </UButton>
+          <UButton
+            as="NuxtLink"
+            to="/trainingplans"
+            variant="soft"
+            class="px-6 bg-gray-200 dark:bg-slate-700 dark:text-gray-100
+              hover:bg-gray-300 dark:hover:bg-slate-600 rounded-lg"
+          >
+            Cancel
+          </UButton>
         </div>
       </UForm>
     </div>
@@ -65,7 +151,6 @@ const { addTrainingplan } = useTrainingplanStore()
 const exercises = workoutStore.exercises
 
 const selectedCategory = ref<ExerciseCategory | "">("")
-
 
 const categoryOptions = Object.values(ExerciseCategory).map(label => ({
   label,

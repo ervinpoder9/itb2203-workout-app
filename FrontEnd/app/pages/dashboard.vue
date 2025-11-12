@@ -178,7 +178,7 @@
 
         <div class="overflow-x-auto rounded-xl border">
           <table class="min-w-full text-sm">
-            <thead class="bg-gray-50">
+            <thead class="bg-gray-50 dark:bg-slate-800/30">
               <tr>
                 <th class="p-3 text-left">Date</th>
                 <th class="p-3 text-left">Time</th>
