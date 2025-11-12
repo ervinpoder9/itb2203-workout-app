@@ -1,6 +1,18 @@
 <template>
-  <div class="flex justify-center items-center min-h-screen bg-gray-50">
-    <div class="bg-white shadow-lg rounded-xl p-8 w-full max-w-md border border-green-200">
+  <div
+    class="
+      flex justify-center items-center min-h-screen
+      bg-slate-50 dark:bg-slate-900
+      text-gray-800 dark:text-gray-100
+    "
+  >
+    <div
+      class="
+        bg-white dark:bg-slate-800
+        shadow-lg rounded-2xl p-8 w-full max-w-md
+        border border-green-200 dark:border-green-900
+      "
+    >
       <h2 class="text-2xl font-semibold text-center mb-6 text-green-600">
         {{ isRegistering ? 'Create Account' : 'Login' }}
       </h2>
@@ -16,7 +28,11 @@
             v-model="state.username"
             placeholder="Enter username"
             icon="i-heroicons-user"
-            class="w-full max-w-sm"
+            class="
+              w-full max-w-sm
+              dark:bg-slate-700 dark:border-slate-600 dark:placeholder-gray-400
+              dark:text-gray-100
+            "
           />
         </UFormField>
 
@@ -26,7 +42,11 @@
             placeholder="Enter password"
             type="password"
             icon="i-heroicons-lock-closed"
-            class="w-full max-w-sm"
+            class="
+              w-full max-w-sm
+              dark:bg-slate-700 dark:border-slate-600 dark:placeholder-gray-400
+              dark:text-gray-100
+            "
           />
         </UFormField>
 
@@ -34,7 +54,12 @@
           <UButton
             type="submit"
             block
-            class="py-2 hover:bg-green-600 transition"
+            class="
+              py-2 font-medium
+              bg-green-500 hover:bg-green-600
+              dark:bg-green-600 dark:hover:bg-green-700
+              transition
+            "
           >
             {{ isRegistering ? 'Register' : 'Login' }}
           </UButton>
@@ -42,7 +67,12 @@
           <UButton
             variant="soft"
             block
-            class="py-2 font-medium"
+            class="
+              py-2 font-medium
+              bg-green-50 hover:bg-green-100 text-green-700
+              dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-green-300
+              transition
+            "
             @click="toggleMode"
           >
             {{ isRegistering ? 'Back to Login' : 'Create an Account' }}
@@ -92,19 +122,20 @@ const toggleMode = () => {
 
 const login = async (): Promise<void> => {
   try {
-  const res: { token: string } = await $fetch('http://localhost:5055/api/auth/login', {
+    const res: { token: string } = await $fetch('http://localhost:5055/api/auth/login', {
       method: 'POST',
       body: { username: state.username, password: state.password },
     })
 
-if (typeof window !== 'undefined' && res.token) {
-        localStorage.setItem('token', res.token)
+    if (typeof window !== 'undefined' && res.token) {
+      localStorage.setItem('token', res.token)
     }
 
     await router.push('/dashboard')
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error(err)
-    errorMessage.value = err?.data || 'Login failed. Please check your credentials.'
+    const fetchErr = err as { data?: string }
+    errorMessage.value = fetchErr?.data || 'Login failed. Please check your credentials.'
   }
 }
 
