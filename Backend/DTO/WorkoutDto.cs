@@ -1,9 +1,8 @@
-using System.Collections.Generic;
-
 namespace WorkoutREST.DTOs
 {
     public class WorkoutDto
     {
-        public List<ExerciseDto> Exercises { get; set; }
+        public DateTime? Date { get; set; }
+        public List<ExerciseDto> Exercises { get; set; } = new();
     }
 }
