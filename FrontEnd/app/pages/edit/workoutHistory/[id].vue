@@ -75,8 +75,8 @@
             </div>
           </div>
           <div v-if="workout.exercises.length > 0" class="flex flex-col sm:flex-row gap-4 mt-8 pt-6 border-t dark:border-slate-700">
-            <button class="flex-1 px-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold shadow-md transition" @click="saveWorkout">Save Workout</button>
-            <button class="flex-1 px-6 py-3 bg-gray-500 hover:bg-gray-600 text-white rounded-lg font-semibold shadow-md transition" @click="navigateTo('/workoutHistory')">Discard Workout</button>
+            <button class="flex-1 px-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold shadow-md transition" @click="saveWorkout">Save</button>
+            <button class="flex-1 px-6 py-3 bg-gray-500 hover:bg-gray-600 text-white rounded-lg font-semibold shadow-md transition" @click="navigateTo('/workoutHistory')">Discard</button>
           </div>
         </div>
       </section>
