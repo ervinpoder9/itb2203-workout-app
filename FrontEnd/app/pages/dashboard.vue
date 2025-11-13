@@ -225,9 +225,11 @@ const trainingPlans = ref<any[]>([])
 const limitedExercises = computed(() => exercises.value.slice(0, 7))
 const limitedPlans = computed(() => trainingPlans.value.slice(0, 7))
 
-const progressPercent = computed(() =>
-  weeklyGoal.value > 0 ? (workoutsDone.value / weeklyGoal.value) * 100 : 0
-)
+const progressPercent = computed(() => {
+  if (weeklyGoal.value <= 0) return 0
+  const percent = (workoutsDone.value / weeklyGoal.value) * 100
+  return Math.min(percent, 100)
+})
 
 const progressColor = computed(() => {
   if (progressPercent.value < 50) return 'bg-green-400'
@@ -238,6 +240,20 @@ const progressColor = computed(() => {
 const formatDate = (d: string) => new Date(d).toLocaleDateString('et-EE')
 const formatTime = (d: string) =>
   new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+
+const getStartOfWeek = (date: Date) => {
+  const d = new Date(date)
+  const day = d.getDay() // 0 = P, 1 = E, ...
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1) // Kui pühapäev, mine eelmise nädala E
+  return new Date(d.setDate(diff))
+}
+
+const getEndOfWeek = (startOfWeek: Date) => {
+  const end = new Date(startOfWeek)
+  end.setDate(end.getDate() + 6)
+  end.setHours(23, 59, 59, 999)
+  return end
+}
 
 onMounted(async () => {
   try {
@@ -276,6 +292,40 @@ onMounted(async () => {
     if (workoutsRes.ok) {
       const allWorkouts = await workoutsRes.json()
       recentWorkouts.value = allWorkouts.slice(0, 7)
+      const now = new Date()
+      const startOfWeek = getStartOfWeek(now)
+      const endOfWeek = getEndOfWeek(startOfWeek)
+
+      const workoutsThisWeek = allWorkouts.filter((w: any) => {
+        const wDate = new Date(w.date)
+        return wDate >= startOfWeek && wDate <= endOfWeek
+      })
+
+      workoutsDone.value = workoutsThisWeek.length
+    }
+
+    const exRes = await fetch('http://localhost:5055/api/exercises')
+    if (exRes.ok) exercises.value = await exRes.json()
+
+  } catch (err) {
+    console.error('Failed to fetch dashboard data', err)
+  }
+})
+
+    const storedGoal = localStorage.getItem('weeklyGoal')
+    if (storedGoal) weeklyGoal.value = Number(storedGoal)
+
+    const planRes = await fetch('http://localhost:5055/api/workoutplans')
+    if (planRes.ok) {
+      const allPlans = await planRes.json()
+      trainingPlans.value = allPlans
+      favoritePlans.value = allPlans.filter((plan: any) => plan.isFavorite).slice(0, 5)
+    }
+
+    const workoutsRes = await fetch('http://localhost:5055/api/workout')
+    if (workoutsRes.ok) {
+      const allWorkouts = await workoutsRes.json()
+      recentWorkouts.value = allWorkouts.slice(0, 7)
     }
 
     const statsRes = await fetch('http://localhost:5055/api/stats/weekly')
@@ -287,11 +337,6 @@ onMounted(async () => {
 
     const exRes = await fetch('http://localhost:5055/api/exercises')
     if (exRes.ok) exercises.value = await exRes.json()
-
-  } catch (err) {
-    console.error('Failed to fetch dashboard data', err)
-  }
-})
 
 const startWorkout = () => navigateTo('/StartWorkout')
 const viewHistory = () => navigateTo('/workoutHistory')
