@@ -128,14 +128,16 @@ onMounted(async () => {
         const weights = ex.weight?.split(',') ?? []
         const reps = ex.reps?.split(',') ?? []
         const sets: SetEntry[] = []
-        for (let i = 0; i < Math.max(weights.length, reps.length); i++) sets.push({ weight: weights[i] || '', reps: reps[i] || '' })
+        for (let i = 0; i < Math.max(weights.length, reps.length); i++) {
+          sets.push({ weight: weights[i] || '', reps: reps[i] || '' })
+        }
         return { id: ex.id, name: ex.name, sets }
       })
     }
   }
-  const [d, t] = (data.date || '').split('T')
-  date.value = d || ''
-  time.value = t ? t.slice(0, 5) : ''
+  const localDate = new Date(data.date)
+  date.value = localDate.toISOString().slice(0, 10)
+  time.value = localDate.toTimeString().slice(0, 5)
 })
 
 function selectExercise(exercise: { id: number; name: string }) {
