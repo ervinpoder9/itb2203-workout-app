@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+
 namespace WorkoutREST.DTOs
 {
     public class WorkoutDto
