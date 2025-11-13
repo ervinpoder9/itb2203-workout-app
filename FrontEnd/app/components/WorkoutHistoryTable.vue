@@ -37,7 +37,7 @@
           </tr>
 
           <tr
-            v-for="(session, index) in filteredSessions"
+            v-for="(session, index) in paginatedSessions"
             :key="session.id"
             :class="[
               'border-t border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition',
@@ -72,6 +72,26 @@
           </tr>
         </tbody>
       </table>
+    </div>
+
+    <div class="flex justify-center items-center mt-6 gap-3 text-sm">
+      <button
+        class="px-3 py-1 bg-gray-200 dark:bg-slate-700 rounded-lg disabled:opacity-50 transition"
+        :disabled="currentPage === 1"
+        @click="currentPage--"
+      >
+        ← Prev
+      </button>
+      <span class="text-gray-600 dark:text-gray-300">
+        Page {{ currentPage }} / {{ totalPages }}
+      </span>
+      <button
+        class="px-3 py-1 bg-gray-200 dark:bg-slate-700 rounded-lg disabled:opacity-50 transition"
+        :disabled="currentPage === totalPages"
+        @click="currentPage++"
+      >
+        Next →
+      </button>
     </div>
 
     <div
@@ -125,7 +145,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 import { useWorkoutStore } from '@/stores/exercises'
 import { useTrainingplanStore } from '@/stores/trainingplans'
 
@@ -193,21 +213,23 @@ const filteredSessions = computed(() =>
   )
 )
 
+const currentPage = ref(1)
+const pageSize = 10
+
+const totalPages = computed(() => Math.ceil(filteredSessions.value.length / pageSize))
+const paginatedSessions = computed(() => {
+  const start = (currentPage.value - 1) * pageSize
+  return filteredSessions.value.slice(start, start + pageSize)
+})
+watch(searchQuery, () => { currentPage.value = 1 })
+
 function selectSession(session: WorkoutSession) {
   selectedSession.value = session
 }
 
 async function saveAsPlan(session: WorkoutSession) {
   const planName = prompt(`Enter a name for this workout plan (Workout from ${formatDate(session.date)}):`)
-  
-  if (planName === null) {
-    return
-  }
-  
-  if (planName.trim() === '') {
-    alert('❌ Please enter a name for the workout plan.')
-    return
-  }
+  if (!planName) return alert('❌ Please enter a name for the workout plan.')
 
   try {
     const exercises = session.exercises
@@ -224,7 +246,6 @@ async function saveAsPlan(session: WorkoutSession) {
       description: `Created from workout on ${formatDate(session.date)}`,
       exercises
     })
-
     alert('✅ Workout plan created successfully!')
   } catch (error) {
     console.error('Failed to save workout as plan:', error)
@@ -256,7 +277,6 @@ async function deleteWorkout(id: number) {
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('et-EE')
 }
-
 function formatTime(iso: string) {
   return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 }
