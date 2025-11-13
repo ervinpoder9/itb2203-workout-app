@@ -84,11 +84,11 @@ namespace WorkoutREST.Api.Controllers
                 Date = System.DateTime.UtcNow,
                 Exercises = dto.Exercises.Select(e => new Exercise
                 {
-                    Name = e.Name,
-                    Weight = e.Weight,
-                    Reps = e.Reps,
-                    Sets = e.Sets,
-                    Time = e.Time
+                    Name = e.Name ?? "",
+                    Weight = e.Weight ?? "",
+                    Reps = e.Reps ?? "",
+                    Sets = e.Sets ?? "",
+                    Time = e.Time ?? ""
                 }).ToList()
             };
 
@@ -105,15 +105,18 @@ namespace WorkoutREST.Api.Controllers
             if (workout == null)
                 return NotFound("Workout not found");
 
-            workout.Date = dto.Date ?? workout.Date;
-            workout.Exercises.Clear();
+            if (dto.Date.HasValue)
+                workout.Date = dto.Date.Value;
+
+            _context.Exercises.RemoveRange(workout.Exercises);
+
             workout.Exercises = dto.Exercises.Select(e => new Exercise
             {
-                Name = e.Name,
-                Weight = e.Weight,
-                Reps = e.Reps,
-                Sets = e.Sets,
-                Time = e.Time
+                Name = e.Name ?? "",
+                Weight = e.Weight ?? "",
+                Reps = e.Reps ?? "",
+                Sets = e.Sets ?? "",
+                Time = e.Time ?? ""
             }).ToList();
 
             await _context.SaveChangesAsync();

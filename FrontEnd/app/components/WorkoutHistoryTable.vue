@@ -37,10 +37,14 @@
           </tr>
 
           <tr
-            v-for="session in paginatedSessions"
-            :key="session.id"
-            class="border-t border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition"
-          >
+  v-for="(session, index) in paginatedSessions"
+  :key="session.id"
+  :class="[
+    'border-t border-gray-200 dark:border-slate-700 transition cursor-pointer',
+    index % 2 === 1 ? 'bg-gray-200 dark:bg-slate-700' : ''
+  ]"
+  @click="selectedSession = session">
+
             <td class="p-3">{{ formatDate(session.date) }}</td>
             <td class="p-3">{{ formatTime(session.date) }}</td>
             <td class="p-3">{{ session.exercises.length }}</td>
@@ -90,6 +94,32 @@
         Next →
       </button>
     </div>
+
+    <div v-if="selectedSession" class="mt-6 p-4 rounded-xl shadow-lg bg-white dark:bg-slate-800">
+      <h2 class="text-lg font-semibold mb-4">
+        Workout Details ({{ formatDate(selectedSession.date) }} at {{ formatTime(selectedSession.date) }})
+      </h2>
+      <table class="min-w-full text-sm border-collapse">
+        <thead class="bg-green-50 dark:bg-slate-700">
+          <tr>
+            <th class="p-3 text-left">Exercise</th>
+            <th class="p-3 text-left">Set #</th>
+            <th class="p-3 text-left">Reps</th>
+            <th class="p-3 text-left">Weight (kg)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <template v-for="exercise in selectedSession.exercises" :key="exercise.id">
+            <tr v-for="(set, index) in exercise.sets" :key="index" :class="index % 2 === 1 ? 'bg-gray-200 dark:bg-slate-700' : ''">
+              <td class="p-3">{{ exercise.name }}</td>
+              <td class="p-3">{{ index + 1 }}</td>
+              <td class="p-3">{{ set.reps }}</td>
+              <td class="p-3">{{ set.weight }}</td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
   </div>
 </template>
 
@@ -107,6 +137,7 @@ const sessions = ref<WorkoutSession[]>([])
 const searchQuery = ref("")
 const workoutStore = useWorkoutStore()
 const trainingplanStore = useTrainingplanStore()
+const selectedSession = ref<WorkoutSession | null>(null)
 
 onMounted(fetchWorkouts)
 
