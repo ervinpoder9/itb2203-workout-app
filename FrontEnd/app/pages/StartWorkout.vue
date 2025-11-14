@@ -333,14 +333,22 @@ function hideExerciseDropdown() {
   setTimeout(() => exerciseDropdownOpen.value = false, 200)
 }
 
-function startWorkout(plan: Trainingplan) {
-  alert(`Starting workout plan: ${plan.name}`)
-}
+async function startSelectedPlan() {
+  if (!selectedPlanId.value) return;
 
-function startSelectedPlan() {
-  const plan = plans.value.find(p => p.id === selectedPlanId.value)
-  if (plan) {
-    startWorkout(plan)
+  try {
+    const response = await $fetch<{ id: number; name: string; exercises: any[] }>(
+      `http://localhost:5055/api/workoutplans/${selectedPlanId.value}/details`
+    );
+
+    response.exercises.forEach(exercise => {
+      activeWorkout.addExercise(exercise);
+    });
+
+    alert(`✅ Loaded ${response.exercises.length} exercises from plan: ${response.name}`);
+  } catch (error) {
+    console.error('❌ Failed to load plan details:', error);
+    alert('Failed to load plan exercises.');
   }
 }
 

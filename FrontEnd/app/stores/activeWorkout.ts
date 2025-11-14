@@ -5,7 +5,7 @@ import type { Exercise } from '~/stores/exercises'
 interface WorkoutSet {
   weight: string | number | null
   reps: string | number | null
-  time: TimeRanges | number | null
+  time: string | number | null
 }
 
 interface WorkoutExercise {
@@ -33,10 +33,15 @@ export const useActiveWorkoutStore = defineStore('activeWorkout', () => {
     }
   }, { deep: true })
 
-  function addExercise(exercise: Exercise) {
+  function addExercise(exercise: Partial<Exercise>) {
     workoutExercises.value.push({
-      exercise,
-      sets: [{ weight: '', reps: '', time: null }]
+      exercise: {
+        id: exercise.id!,
+        name: exercise.name!,
+        category: exercise.category || '',
+        intensity: exercise.intensity || ''
+      } as Exercise,
+      sets: [{ weight: '', reps: '', time: '' }]
     })
   }
 
@@ -45,16 +50,16 @@ export const useActiveWorkoutStore = defineStore('activeWorkout', () => {
   }
 
   function addSet(index: number) {
-  const exercise = workoutExercises.value[index]
-  if (!exercise) return
-  exercise.sets.push({ weight: '', reps: '', time: null })
-}
+    const exercise = workoutExercises.value[index]
+    if (!exercise) return
+    exercise.sets.push({ weight: '', reps: '', time: '' })
+  }
 
-function removeSet(exIndex: number, setIndex: number) {
-  const exercise = workoutExercises.value[exIndex]
-  if (!exercise) return
-  exercise.sets.splice(setIndex, 1)
-}
+  function removeSet(exIndex: number, setIndex: number) {
+    const exercise = workoutExercises.value[exIndex]
+    if (!exercise) return
+    exercise.sets.splice(setIndex, 1)
+  }
 
   function discardWorkout() {
     workoutExercises.value = []
