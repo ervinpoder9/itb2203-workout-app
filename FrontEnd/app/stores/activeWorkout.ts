@@ -5,6 +5,7 @@ import type { Exercise } from '~/stores/exercises'
 interface WorkoutSet {
   weight: string | number | null
   reps: string | number | null
+  time: TimeRanges | number | null
 }
 
 interface WorkoutExercise {
@@ -35,7 +36,7 @@ export const useActiveWorkoutStore = defineStore('activeWorkout', () => {
   function addExercise(exercise: Exercise) {
     workoutExercises.value.push({
       exercise,
-      sets: [{ weight: '', reps: '' }]
+      sets: [{ weight: '', reps: '', time: null }]
     })
   }
 
@@ -46,7 +47,7 @@ export const useActiveWorkoutStore = defineStore('activeWorkout', () => {
   function addSet(index: number) {
   const exercise = workoutExercises.value[index]
   if (!exercise) return
-  exercise.sets.push({ weight: '', reps: '' })
+  exercise.sets.push({ weight: '', reps: '', time: null })
 }
 
 function removeSet(exIndex: number, setIndex: number) {
