@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-linear-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 text-gray-800 dark:text-gray-100">
+  <div class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 text-gray-800 dark:text-gray-100">
     <div class="max-w-6xl mx-auto py-10 px-6 space-y-10">
       <div class="flex items-center justify-between mb-2">
         <div class="flex items-center gap-2 text-gray-600 dark:text-gray-300">
@@ -8,14 +8,12 @@
         <LogoutButton />
       </div>
 
-      <section class="mb-10 bg-linear-to-br from-slate-50 to-white dark:from-slate-900 dark:to-slate-950 py-8 px-4 rounded-3xl">
+      <section class="mb-10 bg-gradient-to-br from-slate-50 to-white dark:from-slate-900 dark:to-slate-950 py-8 px-4 rounded-3xl">
         <h1 class="text-3xl font-bold mb-6 text-green-600">Trainingplans</h1>
 
         <NuxtLink to="/addtrainingplans">
-          
-          <button
-          class="mb-4 px-3 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-medium rounded-md shadow transition">
-          New Trainingplan
+          <button class="mb-4 px-3 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-medium rounded-md shadow transition">
+            New Trainingplan
           </button>
         </NuxtLink>
 
@@ -164,7 +162,7 @@
                 <div
                   v-for="(set, sIndex) in item.sets"
                   :key="sIndex"
-                  class="grid sm:grid-cols-3 gap-4 items-end"
+                  class="grid sm:grid-cols-4 gap-4 items-end"
                 >
                   <div>
                     <label class="block text-sm font-medium mb-1 text-gray-600 dark:text-gray-300">
@@ -177,7 +175,6 @@
                       class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition"
                     >
                   </div>
-
                   <div>
                     <label class="block text-sm font-medium mb-1 text-gray-600 dark:text-gray-300">
                       Reps
@@ -186,6 +183,17 @@
                       v-model="set.reps"
                       type="number"
                       placeholder="e.g. 10"
+                      class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition"
+                    >
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium mb-1 text-gray-600 dark:text-gray-300">
+                      Time (sec)
+                    </label>
+                    <input
+                      v-model="set.time"
+                      type="number"
+                      placeholder="e.g. 60"
                       class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition"
                     >
                   </div>
@@ -370,8 +378,8 @@ async function saveWorkout() {
       return
     }
     for (const set of workoutEx.sets) {
-      if (!set.weight && !set.reps) {
-        alert('Please fill in at least one value for weight or reps.')
+      if (!set.weight && !set.reps && !set.time) {
+        alert('Please fill in at least one value for weight, reps, or time.')
         return
       }
     }
@@ -384,7 +392,8 @@ async function saveWorkout() {
         id: workoutEx.exercise.id,
         name: workoutEx.exercise.name,
         weight: workoutEx.sets.map(s => s.weight || '').join(','),
-        reps: workoutEx.sets.map(s => s.reps || '').join(',')
+        reps: workoutEx.sets.map(s => s.reps || '').join(','),
+        time: workoutEx.sets.map(s => s.time || '').join(',')
       }))
     }
     await $fetch('http://localhost:5055/api/workout', {

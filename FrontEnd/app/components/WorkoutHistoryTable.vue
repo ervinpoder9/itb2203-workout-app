@@ -1,7 +1,7 @@
 <template>
   <div
     class="max-w-6xl mx-auto px-4 py-6 text-gray-800 dark:text-gray-100
-      bg-linear-to-br from-slate-50 via-white to-slate-100
+      bg-gradient-to-br from-slate-50 via-white to-slate-100
       dark:from-slate-900 dark:via-slate-950 dark:to-slate-900
       min-h-screen"
   >
@@ -37,14 +37,14 @@
           </tr>
 
           <tr
-  v-for="(session, index) in paginatedSessions"
-  :key="session.id"
-  :class="[
-    'border-t border-gray-200 dark:border-slate-700 transition cursor-pointer',
-    index % 2 === 1 ? 'bg-gray-200 dark:bg-slate-700' : ''
-  ]"
-  @click="selectedSession = session">
-
+            v-for="(session, index) in paginatedSessions"
+            :key="session.id"
+            :class="[
+              'border-t border-gray-200 dark:border-slate-700 transition cursor-pointer',
+              index % 2 === 1 ? 'bg-gray-200 dark:bg-slate-700' : ''
+            ]"
+            @click="selectedSession = session"
+          >
             <td class="p-3">{{ formatDate(session.date) }}</td>
             <td class="p-3">{{ formatTime(session.date) }}</td>
             <td class="p-3">{{ session.exercises.length }}</td>
@@ -106,6 +106,7 @@
             <th class="p-3 text-left">Set #</th>
             <th class="p-3 text-left">Reps</th>
             <th class="p-3 text-left">Weight (kg)</th>
+            <th class="p-3 text-left">Time (sec)</th>
           </tr>
         </thead>
         <tbody>
@@ -115,6 +116,7 @@
               <td class="p-3">{{ index + 1 }}</td>
               <td class="p-3">{{ set.reps }}</td>
               <td class="p-3">{{ set.weight }}</td>
+              <td class="p-3">{{ set.time }}</td>
             </tr>
           </template>
         </tbody>
@@ -129,7 +131,7 @@ import { useWorkoutStore } from '@/stores/exercises'
 import { useTrainingplanStore } from '@/stores/trainingplans'
 import { navigateTo } from '#app'
 
-interface SetEntry { reps: string; weight: string }
+interface SetEntry { reps: string; weight: string; time: string }
 interface ExerciseEntry { id: number; name: string; sets: SetEntry[] }
 interface WorkoutSession { id: number; date: string; exercises: ExerciseEntry[] }
 
@@ -149,9 +151,14 @@ async function fetchWorkouts() {
     exercises: workout.exercises.map((ex: any) => {
       const weights = ex.weight.split(',')
       const reps = ex.reps.split(',')
+      const times = ex.time ? ex.time.split(',') : []
       const sets: SetEntry[] = []
-      for (let i = 0; i < Math.max(weights.length, reps.length); i++) {
-        sets.push({ weight: weights[i] || '', reps: reps[i] || '' })
+      for (let i = 0; i < Math.max(weights.length, reps.length, times.length); i++) {
+        sets.push({
+          weight: weights[i] || '',
+          reps: reps[i] || '',
+          time: times[i] || ''
+        })
       }
       return { id: ex.id, name: ex.name, sets }
     })

@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-linear-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 text-gray-800 dark:text-gray-100">
+  <div class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 text-gray-800 dark:text-gray-100">
     <div class="max-w-6xl mx-auto py-10 px-6 space-y-10">
       <h1 class="text-3xl font-bold mb-6 text-green-600">Edit Workout</h1>
 
@@ -59,7 +59,7 @@
                 <button class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm transition" @click="removeExercise(exIndex)">Remove</button>
               </div>
               <div class="space-y-4">
-                <div v-for="(set, setIndex) in exercise.sets" :key="setIndex" class="grid sm:grid-cols-3 gap-4 items-end">
+                <div v-for="(set, setIndex) in exercise.sets" :key="setIndex" class="grid sm:grid-cols-4 gap-4 items-end">
                   <div>
                     <label class="block text-sm font-medium mb-1 text-gray-600 dark:text-gray-300">Set {{ setIndex + 1 }} – Weight (kg)</label>
                     <input v-model="set.weight" type="number" placeholder="e.g. 50" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
@@ -67,6 +67,10 @@
                   <div>
                     <label class="block text-sm font-medium mb-1 text-gray-600 dark:text-gray-300">Reps</label>
                     <input v-model="set.reps" type="number" placeholder="e.g. 10" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium mb-1 text-gray-600 dark:text-gray-300">Time (sec)</label>
+                    <input v-model="set.time" type="number" placeholder="e.g. 60" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
                   </div>
                   <button class="px-3 py-2 bg-red-400 hover:bg-red-500 text-white rounded-lg text-sm transition" @click="removeSet(exIndex, setIndex)">Remove Set</button>
                 </div>
@@ -89,10 +93,10 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute, navigateTo } from '#app'
 import { useWorkoutStore, ExerciseCategory, ExerciseIntensity } from '@/stores/exercises'
 
-interface SetEntry { reps: string; weight: string }
+interface SetEntry { reps: string; weight: string; time: string }
 interface ExerciseEntry { id: number; name: string; sets: SetEntry[] }
 interface WorkoutSession { id: number; date: string; exercises: ExerciseEntry[] }
-interface ApiExercise { id: number; name: string; reps: string; weight: string }
+interface ApiExercise { id: number; name: string; reps: string; weight: string; time?: string }
 interface ApiWorkout { id: number; date: string; exercises?: ApiExercise[] }
 
 const route = useRoute()
@@ -127,9 +131,10 @@ onMounted(async () => {
       exercises: data.exercises.map(ex => {
         const weights = ex.weight?.split(',') ?? []
         const reps = ex.reps?.split(',') ?? []
+        const times = ex.time?.split(',') ?? []
         const sets: SetEntry[] = []
-        for (let i = 0; i < Math.max(weights.length, reps.length); i++) {
-          sets.push({ weight: weights[i] || '', reps: reps[i] || '' })
+        for (let i = 0; i < Math.max(weights.length, reps.length, times.length); i++) {
+          sets.push({ weight: weights[i] || '', reps: reps[i] || '', time: times[i] || '' })
         }
         return { id: ex.id, name: ex.name, sets }
       })
@@ -159,7 +164,7 @@ function removeExercise(index: number) {
 }
 
 function addSet(i: number) {
-  if (workout.value.exercises[i]) workout.value.exercises[i].sets.push({ weight: '', reps: '' })
+  if (workout.value.exercises[i]) workout.value.exercises[i].sets.push({ weight: '', reps: '', time: '' })
 }
 
 function removeSet(i: number, s: number) {
@@ -178,7 +183,6 @@ async function saveWorkout() {
   if (workout.value.exercises.length === 0) { alert('Please add at least one exercise.'); return }
 
   const updatedDateTime = formatLocalISO(date.value, time.value)
-  console.log('Saving workout with date:', updatedDateTime)
 
   try {
     await $fetch(`http://localhost:5055/api/workout/${workout.value.id}`, {
@@ -189,7 +193,8 @@ async function saveWorkout() {
           id: ex.id,
           name: ex.name,
           reps: ex.sets.map(s => s.reps).join(','),
-          weight: ex.sets.map(s => s.weight).join(',')
+          weight: ex.sets.map(s => s.weight).join(','),
+          time: ex.sets.map(s => s.time).join(',')
         }))
       }
     })
