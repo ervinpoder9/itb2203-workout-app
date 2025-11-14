@@ -1,7 +1,6 @@
 <template>
   <div class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 text-gray-800 dark:text-gray-100">
     <div class="max-w-6xl mx-auto py-10 px-6 space-y-10">
-      <!-- Header -->
       <div class="flex items-center justify-between mb-2">
         <div class="flex items-center gap-2 text-gray-600 dark:text-gray-300">
           <ToDashboardButton />
@@ -9,9 +8,8 @@
         <LogoutButton />
       </div>
 
-      <!-- Training Plans Section -->
       <section class="mb-10 bg-gradient-to-br from-slate-50 to-white dark:from-slate-900 dark:to-slate-950 py-8 px-4 rounded-3xl">
-        <h1 class="text-3xl font-bold mb-6 text-green-600">Training Plans</h1>
+        <h2 class="text-3xl font-bold mb-6 text-green-600">Training Plans</h2>
 
         <NuxtLink to="/addtrainingplans">
           <button class="mb-4 px-3 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-medium rounded-md shadow transition">
@@ -19,7 +17,6 @@
           </button>
         </NuxtLink>
 
-        <!-- Search Plans -->
         <div class="mb-4 relative w-full">
           <input
             v-model="searchQuery"
@@ -30,7 +27,6 @@
             class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition"
           />
 
-          <!-- Dropdown -->
           <ul
             v-show="dropdownOpen && filteredPlans.length > 0"
             class="absolute z-10 w-full mt-1 border rounded-lg bg-white dark:bg-slate-800 max-h-48 overflow-y-auto"
@@ -48,7 +44,6 @@
             </li>
           </ul>
 
-          <!-- Start Selected Plan -->
           <button
             :disabled="!selectedPlanId"
             class="mt-4 px-4 py-2 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-lg shadow-md transition disabled:bg-gray-400 disabled:cursor-not-allowed"
@@ -59,8 +54,25 @@
         </div>
       </section>
 
-      <!-- Workout Builder Component -->
-      <WorkoutBuilder />
+      <section class="mt-12">
+        <h2 class="text-3xl font-bold mb-6 text-green-600">Start New Workout</h2>
+        <WorkoutBuilder />
+      </section>
+
+      <div v-if="activeWorkout.workoutExercises.length > 0" class="flex flex-col sm:flex-row gap-4 mt-8 pt-6 border-t dark:border-slate-700">
+        <button
+          class="flex-1 px-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold shadow-md transition"
+          @click="saveWorkout"
+        >
+          ✅ Save Workout
+        </button>
+        <button
+          class="flex-1 px-6 py-3 bg-gray-500 hover:bg-gray-600 text-white rounded-lg font-semibold shadow-md transition"
+          @click="discardWorkout"
+        >
+          🗑 Discard
+        </button>
+      </div>
     </div>
   </div>
 </template>
@@ -71,6 +83,7 @@ import LogoutButton from '~/components/LogoutButton.vue'
 import WorkoutBuilder from '~/components/WorkoutBuilder.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useActiveWorkoutStore } from '~/stores/activeWorkout'
+import { useRouter } from 'vue-router'
 
 interface TrainingPlan {
   id: number
@@ -83,6 +96,7 @@ const selectedPlanId = ref<number | ''>('')
 const searchQuery = ref('')
 const dropdownOpen = ref(false)
 const activeWorkout = useActiveWorkoutStore()
+const router = useRouter()
 
 const filteredPlans = computed(() =>
   plans.value.filter(p =>
@@ -110,7 +124,7 @@ function selectPlan(plan: TrainingPlan) {
 }
 
 function hideDropdown() {
-  setTimeout(() => dropdownOpen.value = false, 200)
+  setTimeout(() => (dropdownOpen.value = false), 200)
 }
 
 async function startSelectedPlan() {
@@ -129,6 +143,53 @@ async function startSelectedPlan() {
   } catch (error) {
     console.error('❌ Failed to load plan details:', error)
     alert('Failed to load plan exercises.')
+  }
+}
+
+function discardWorkout() {
+  if (confirm('Discard current workout?')) activeWorkout.discardWorkout()
+}
+
+async function saveWorkout() {
+  if (activeWorkout.workoutExercises.length === 0) {
+    alert('Please add at least one exercise to the workout.')
+    return
+  }
+
+  for (const workoutEx of activeWorkout.workoutExercises) {
+    if (workoutEx.sets.length === 0) {
+      alert('Each exercise must have at least one set.')
+      return
+    }
+    for (const set of workoutEx.sets) {
+      if (!set.weight && !set.reps && !set.time) {
+        alert('Please fill in at least one value for weight, reps, or time.')
+        return
+      }
+    }
+  }
+
+  try {
+    const workoutData = {
+      date: new Date().toISOString(),
+      exercises: activeWorkout.workoutExercises.map(workoutEx => ({
+        id: workoutEx.exercise.id,
+        name: workoutEx.exercise.name,
+        weight: workoutEx.sets.map(s => s.weight || '').join(','),
+        reps: workoutEx.sets.map(s => s.reps || '').join(','),
+        time: workoutEx.sets.map(s => s.time || '').join(',')
+      }))
+    }
+    await $fetch('http://localhost:5055/api/workout', {
+      method: 'POST',
+      body: workoutData
+    })
+    alert('✅ Workout saved successfully!')
+    activeWorkout.discardWorkout()
+    router.push('/workouthistory')
+  } catch (error) {
+    console.error('❌ Failed to save workout:', error)
+    alert('Failed to save workout. Please try again.')
   }
 }
 </script>

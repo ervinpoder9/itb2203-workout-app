@@ -1,8 +1,6 @@
 <template>
-  <section class="mt-12">
-    <h1 class="text-3xl font-bold mb-6 text-green-600">Workout</h1>
-    <AddExercisesButton class="mb-6" />
 
+    <AddExercisesButton class="mb-6" />
     <div class="grid md:grid-cols-2 gap-6 mb-6">
       <div>
         <label class="block text-sm font-medium mb-2 text-gray-600 dark:text-gray-300">
@@ -108,6 +106,7 @@
                 <input
                   v-model="set.weight"
                   type="number"
+                  min="0"
                   placeholder="e.g. 50"
                   class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition"
                 />
@@ -119,6 +118,7 @@
                 <input
                   v-model="set.reps"
                   type="number"
+                  min="0"
                   placeholder="e.g. 10"
                   class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition"
                 />
@@ -130,6 +130,7 @@
                 <input
                   v-model="set.time"
                   type="number"
+                  min="0"
                   placeholder="e.g. 60"
                   class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition"
                 />
@@ -152,23 +153,7 @@
           </div>
         </div>
       </div>
-
-      <div v-if="workoutExercises.length > 0" class="flex flex-col sm:flex-row gap-4 mt-8 pt-6 border-t dark:border-slate-700">
-        <button
-          class="flex-1 px-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold shadow-md transition"
-          @click="saveWorkout"
-        >
-          Save
-        </button>
-        <button
-          class="flex-1 px-6 py-3 bg-gray-500 hover:bg-gray-600 text-white rounded-lg font-semibold shadow-md transition"
-          @click="discardWorkout"
-        >
-          🗑 Discard
-        </button>
-      </div>
     </div>
-  </section>
 </template>
 
 <script setup lang="ts">
@@ -176,9 +161,7 @@ import AddExercisesButton from '~/components/AddExercisesButton.vue'
 import { ref, computed } from 'vue'
 import { useWorkoutStore, ExerciseCategory, ExerciseIntensity } from '@/stores/exercises'
 import { useActiveWorkoutStore } from '~/stores/activeWorkout'
-import { useRouter } from 'vue-router'
 
-const router = useRouter()
 const workoutStore = useWorkoutStore()
 const activeWorkout = useActiveWorkoutStore()
 
@@ -217,7 +200,7 @@ function selectExercise(exercise: { id: number; name: string }) {
 }
 
 function hideExerciseDropdown() {
-  setTimeout(() => exerciseDropdownOpen.value = false, 200)
+  setTimeout(() => (exerciseDropdownOpen.value = false), 200)
 }
 
 function addExerciseToWorkout() {
@@ -236,52 +219,5 @@ function addSet(i: number) {
 
 function removeSet(i: number, s: number) {
   activeWorkout.removeSet(i, s)
-}
-
-function discardWorkout() {
-  if (confirm('Discard current workout?')) activeWorkout.discardWorkout()
-}
-
-async function saveWorkout() {
-  if (workoutExercises.value.length === 0) {
-    alert('Please add at least one exercise to the workout.')
-    return
-  }
-
-  for (const workoutEx of workoutExercises.value) {
-    if (workoutEx.sets.length === 0) {
-      alert('Each exercise must have at least one set.')
-      return
-    }
-    for (const set of workoutEx.sets) {
-      if (!set.weight && !set.reps && !set.time) {
-        alert('Please fill in at least one value for weight, reps, or time.')
-        return
-      }
-    }
-  }
-
-  try {
-    const workoutData = {
-      date: new Date().toISOString(),
-      exercises: workoutExercises.value.map(workoutEx => ({
-        id: workoutEx.exercise.id,
-        name: workoutEx.exercise.name,
-        weight: workoutEx.sets.map(s => s.weight || '').join(','),
-        reps: workoutEx.sets.map(s => s.reps || '').join(','),
-        time: workoutEx.sets.map(s => s.time || '').join(',')
-      }))
-    }
-    await $fetch('http://localhost:5055/api/workout', {
-      method: 'POST',
-      body: workoutData
-    })
-    alert('✅ Workout saved successfully!')
-    activeWorkout.discardWorkout()
-    router.push('/workouthistory')
-  } catch (error) {
-    console.error('❌ Failed to save workout:', error)
-    alert('Failed to save workout. Please try again.')
-  }
 }
 </script>
