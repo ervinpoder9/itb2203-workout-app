@@ -54,6 +54,33 @@ namespace WorkoutREST.Api.Controllers
 
             return Ok(dto);
         }
+        [HttpGet("{id}/details")]
+
+public async Task<ActionResult> GetWorkoutPlanDetails(int id)
+        {
+            var plan = await _context.WorkoutPlans.FindAsync(id);
+            if (plan == null) return NotFound("Workout plan not found");
+
+            var exercises = await _context.Exercises
+                .Where(e => plan.ExerciseIds.Contains(e.Id))
+                .Select(e => new ExerciseDto
+                {
+                    Id = e.Id,
+                    Name = e.Name,
+                    Category = e.Category,
+                    Intensity = e.Intensity
+                })
+                .ToListAsync();
+
+            var result = new
+            {
+                Id = plan.Id,
+                Name = plan.Name,
+                Exercises = exercises
+            };
+
+            return Ok(result);
+        }
 
         [HttpPost]
         public async Task<ActionResult> CreateWorkoutPlan([FromBody] WorkoutPlanDto dto)
