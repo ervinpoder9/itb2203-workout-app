@@ -40,7 +40,7 @@ namespace WorkoutREST.Api.Controllers
         public async Task<ActionResult<WorkoutPlanDto>> GetWorkoutPlan(int id)
         {
             var plan = await _context.WorkoutPlans.FindAsync(id);
-            if (plan == null) return NotFound("Workout plan not found");
+            if (plan == null) return NotFound(new { error = "Workout plan not found" });
 
             var dto = new WorkoutPlanDto
             {
@@ -54,23 +54,39 @@ namespace WorkoutREST.Api.Controllers
 
             return Ok(dto);
         }
-        [HttpGet("{id}/details")]
 
-public async Task<ActionResult> GetWorkoutPlanDetails(int id)
+        [HttpGet("{id}/details")]
+        public async Task<ActionResult> GetWorkoutPlanDetails(int id)
         {
             var plan = await _context.WorkoutPlans.FindAsync(id);
-            if (plan == null) return NotFound("Workout plan not found");
+            if (plan == null) return NotFound(new { error = "Workout plan not found" });
 
-            var exercises = await _context.Exercises
-                .Where(e => plan.ExerciseIds.Contains(e.Id))
-                .Select(e => new ExerciseDto
+            var exercises = new List<ExerciseDto>();
+
+            foreach (var exerciseId in plan.ExerciseIds)
+            {
+                var exercise = await _context.Exercises
+                    .Where(e => e.Id == exerciseId)
+                    .Select(e => new ExerciseDto
+                    {
+                        Id = e.Id,
+                        Name = e.Name,
+                        Category = e.Category,
+                        Intensity = e.Intensity,
+                        Weight = e.Weight,
+                        Reps = e.Reps,
+                        Sets = e.Sets,
+                        Time = e.Time,
+                        Description = e.Description,
+                        Comments = e.Comments
+                    })
+                    .FirstOrDefaultAsync();
+
+                if (exercise != null)
                 {
-                    Id = e.Id,
-                    Name = e.Name,
-                    Category = e.Category,
-                    Intensity = e.Intensity
-                })
-                .ToListAsync();
+                    exercises.Add(exercise);
+                }
+            }
 
             var result = new
             {
@@ -98,14 +114,14 @@ public async Task<ActionResult> GetWorkoutPlanDetails(int id)
             _context.WorkoutPlans.Add(plan);
             await _context.SaveChangesAsync();
 
-            return Ok(new { message = "Workout plan created successfully", id = plan.Id });
+            return CreatedAtAction(nameof(GetWorkoutPlan), new { id = plan.Id }, dto);
         }
 
         [HttpPut("{id}")]
         public async Task<ActionResult> UpdateWorkoutPlan(int id, [FromBody] WorkoutPlanDto dto)
         {
             var plan = await _context.WorkoutPlans.FindAsync(id);
-            if (plan == null) return NotFound("Workout plan not found");
+            if (plan == null) return NotFound(new { error = "Workout plan not found" });
 
             plan.Name = dto.Name;
             plan.Description = dto.Description;
@@ -121,7 +137,7 @@ public async Task<ActionResult> GetWorkoutPlanDetails(int id)
         public async Task<ActionResult> DeleteWorkoutPlan(int id)
         {
             var plan = await _context.WorkoutPlans.FindAsync(id);
-            if (plan == null) return NotFound("Workout plan not found");
+            if (plan == null) return NotFound(new { error = "Workout plan not found" });
 
             _context.WorkoutPlans.Remove(plan);
             await _context.SaveChangesAsync();
@@ -132,15 +148,15 @@ public async Task<ActionResult> GetWorkoutPlanDetails(int id)
         [HttpPatch("{id}/favorite")]
         public async Task<ActionResult> ToggleFavorite(int id)
         {
-        var plan = await _context.WorkoutPlans.FindAsync(id);
-        if (plan == null) return NotFound("Workout plan not found");
+            var plan = await _context.WorkoutPlans.FindAsync(id);
+            if (plan == null) return NotFound(new { error = "Workout plan not found" });
 
-        plan.IsFavorite = !plan.IsFavorite;
+            plan.IsFavorite = !plan.IsFavorite;
 
-        _context.WorkoutPlans.Update(plan);
-        await _context.SaveChangesAsync();
+            _context.WorkoutPlans.Update(plan);
+            await _context.SaveChangesAsync();
 
-        return Ok(new { message = "Favorite status updated", isFavorite = plan.IsFavorite });
+            return Ok(new { message = "Favorite status updated", isFavorite = plan.IsFavorite });
         }
     }
 }
