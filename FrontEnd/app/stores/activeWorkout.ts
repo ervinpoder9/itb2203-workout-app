@@ -9,6 +9,7 @@ interface WorkoutSet {
 }
 
 interface WorkoutExercise {
+  instanceId: number
   exercise: Exercise
   sets: WorkoutSet[]
 }
@@ -34,16 +35,17 @@ export const useActiveWorkoutStore = defineStore('activeWorkout', () => {
   }, { deep: true })
 
   function addExercise(exercise: Partial<Exercise>) {
-    workoutExercises.value.push({
-      exercise: {
-        id: exercise.id!,
-        name: exercise.name!,
-        category: exercise.category || '',
-        intensity: exercise.intensity || ''
-      } as Exercise,
-      sets: [{ weight: '', reps: '', time: '' }]
-    })
-  }
+  workoutExercises.value.push({
+    exercise: {
+      id: exercise.id!,
+      name: exercise.name!,
+      category: exercise.category || '',
+      intensity: exercise.intensity || ''
+    } as Exercise,
+    sets: [{ weight: '', reps: '', time: '' }],
+    instanceId: Date.now() + Math.random()
+  })
+}
 
   function removeExercise(index: number) {
     workoutExercises.value.splice(index, 1)
