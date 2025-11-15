@@ -21,7 +21,6 @@
           <table class="min-w-full text-sm">
             <thead class="border-t border-gray-200 dark:bg-slate-700">
               <tr>
-                <th class="p-3 text-left">ID</th>
                 <th class="p-3 text-left">Training Plan Name</th>
                 <th class="p-3 text-left">Exercises</th>
               </tr>
