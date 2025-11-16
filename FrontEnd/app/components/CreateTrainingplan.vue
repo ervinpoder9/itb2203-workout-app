@@ -2,7 +2,6 @@
   <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-8 space-y-6">
     <h1 class="text-2xl font-bold text-green-600 mb-4">Create Training Plan 🏋️‍♂️</h1>
 
-    <!-- Plan Name -->
     <div>
       <label class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">
         Training Plan Name
@@ -16,7 +15,6 @@
       />
     </div>
 
-    <!-- Plan Description -->
     <div>
       <label class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">
         Description (optional)
@@ -30,7 +28,6 @@
       />
     </div>
 
-    <!-- Select Exercises -->
     <div>
       <label class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">
         Add Exercises
@@ -55,11 +52,10 @@
         :disabled="!selectedExerciseId"
         @click="addExercise"
       >
-        + Add Exercise
+        Add Exercise
       </button>
     </div>
 
-    <!-- Added Exercises -->
     <div v-if="planExercises.length > 0" class="pt-4 border-t dark:border-slate-700">
       <h2 class="font-semibold text-lg text-green-600 mb-3">Added Exercises</h2>
 
@@ -80,14 +76,13 @@
       </ul>
     </div>
 
-    <!-- Save -->
     <div class="flex justify-end pt-6 border-t dark:border-slate-700">
       <button
         class="px-6 py-3 bg-linear-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 
                text-white font-semibold rounded-xl shadow-md transition"
         @click="savePlan"
       >
-        💾 Save Training Plan
+        Save Training Plan
       </button>
     </div>
   </div>
@@ -139,7 +134,7 @@ async function savePlan() {
     planDescription.value = ''
     planExercises.value = []
   } catch (error) {
-    console.error('❌ Failed to save plan:', error)
+    console.error('Failed to save plan:', error)
     alert('Failed to save training plan. Please try again.')
   }
 }

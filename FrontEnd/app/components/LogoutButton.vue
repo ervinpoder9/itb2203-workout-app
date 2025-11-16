@@ -28,7 +28,7 @@ const logout = () => {
   font-size: 14px;
   font-weight: 600;
   border-radius: 8px;
-  background: linear-gradient(to right, #22c55e, #16a34a); /* green gradient */
+  background: linear-gradient(to right, #22c55e, #16a34a);
   color: #fff;
   border: none;
   cursor: pointer;

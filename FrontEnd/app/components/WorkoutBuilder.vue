@@ -65,7 +65,7 @@
       class="px-6 py-3 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-xl shadow-md transition disabled:bg-gray-400 disabled:cursor-not-allowed"
       @click="addExerciseToWorkout"
     >
-      + Add to Workout
+      Add to Workout
     </button>
   </div>
 
@@ -147,7 +147,7 @@
             class="mt-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm transition"
             @click="addSet(index)"
           >
-            + Add Set
+            Add Set
           </button>
         </div>
       </div>

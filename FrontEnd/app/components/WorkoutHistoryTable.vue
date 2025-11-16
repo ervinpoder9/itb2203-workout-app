@@ -54,19 +54,19 @@
                   class="px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white rounded text-sm transition"
                   @click.stop="navigateTo(`/edit/workoutHistory/${session.id}`)"
                 >
-                  ✏ Edit
+                  Edit
                 </button>
                 <button
                   class="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 transition text-sm"
                   @click.stop="saveAsPlan(session)"
                 >
-                  💾 Save as Plan
+                  Save as Plan
                 </button>
                 <button
                   class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded text-sm transition"
                   @click.stop="deleteWorkout(session.id)"
                 >
-                  🗑 Delete
+                  Delete
                 </button>
               </div>
             </td>

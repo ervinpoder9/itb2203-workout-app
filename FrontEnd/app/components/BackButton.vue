@@ -5,7 +5,7 @@
         style="font-size: 20px; font-weight: 400; line-height: 30px"
         @click="goBack"
     >
-        ← Back
+        Back
     </UButton>
 
 
