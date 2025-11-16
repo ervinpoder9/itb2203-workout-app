@@ -123,7 +123,9 @@
                   : 'bg-gray-100 dark:bg-slate-700'
               ]"
             >
-              <td class="p-3 font-medium">{{ exercise.name }}</td>
+              <td class="p-3 font-medium">
+                <span v-if="setIndex === 0">{{ exercise.name }}</span>
+              </td>
               <td class="p-3">{{ setIndex + 1 }}</td>
               <td class="p-3">{{ set.reps }}</td>
               <td class="p-3">{{ set.weight }}</td>
