@@ -156,7 +156,18 @@ function hideExerciseDropdown() { setTimeout(() => exerciseDropdownOpen.value = 
 function addExerciseToWorkout() {
   if (!selectedExerciseId.value) return
   const exercise = workoutStore.getExerciseById(Number(selectedExerciseId.value))
-  if (exercise) workout.value.exercises.push({ id: exercise.id, name: exercise.name, sets: [] })
+  if (exercise) {
+    workout.value.exercises.push({
+      id: exercise.id,
+      name: exercise.name,
+      sets: [
+        { weight: '', reps: '', time: '' } 
+      ]
+    })
+  }
+  
+  exerciseSearchQuery.value = ''
+  selectedExerciseId.value = ''
 }
 
 function removeExercise(index: number) {
