@@ -114,9 +114,7 @@
             >
               <td class="p-3">{{ ex.name }}</td>
             </tr>
-            <td class="p-3 text-gray-600 dark:text-gray-300">
-              {{ formatDate(selectedPlan.createdAt) }}
-            </td>
+
           </tbody>
         </table>
       </div>
