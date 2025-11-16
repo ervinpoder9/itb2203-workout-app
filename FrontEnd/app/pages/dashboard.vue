@@ -243,8 +243,8 @@ const formatTime = (d: string) =>
 
 const getStartOfWeek = (date: Date) => {
   const d = new Date(date)
-  const day = d.getDay() // 0 = P, 1 = E, ...
-  const diff = d.getDate() - day + (day === 0 ? -6 : 1) // Kui pühapäev, mine eelmise nädala E
+  const day = d.getDay()
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1)
   return new Date(d.setDate(diff))
 }
 
@@ -257,25 +257,24 @@ const getEndOfWeek = (startOfWeek: Date) => {
 
 onMounted(async () => {
   try {
-    const storedUser = localStorage.getItem('username')
-    if (storedUser && storedUser !== 'null' && storedUser !== 'undefined') {
-      username.value = storedUser
+    const token = localStorage.getItem('token')
+
+    if (!token) {
+      username.value = 'User'
+      return
+    }
+
+    const userRes = await fetch('http://localhost:5055/api/auth/me', {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+
+    if (userRes.ok) {
+      const user = await userRes.json()
+      username.value = user.username || "User"
+
+      localStorage.setItem('username', username.value)
     } else {
-      const token = localStorage.getItem('token')
-      if (token) {
-        const userRes = await fetch('http://localhost:5055/api/auth/me', {
-          headers: { Authorization: `Bearer ${token}` }
-        })
-        if (userRes.ok) {
-          const user = await userRes.json()
-          username.value = user.username || 'User'
-          localStorage.setItem('username', username.value)
-        } else {
-          username.value = 'User'
-        }
-      } else {
-        username.value = 'User'
-      }
+      username.value = 'User'
     }
 
     const storedGoal = localStorage.getItem('weeklyGoal')
@@ -292,6 +291,7 @@ onMounted(async () => {
     if (workoutsRes.ok) {
       const allWorkouts = await workoutsRes.json()
       recentWorkouts.value = allWorkouts.slice(0, 7)
+
       const now = new Date()
       const startOfWeek = getStartOfWeek(now)
       const endOfWeek = getEndOfWeek(startOfWeek)
@@ -308,10 +308,9 @@ onMounted(async () => {
     if (exRes.ok) exercises.value = await exRes.json()
 
   } catch (err) {
-    console.error('Failed to fetch dashboard data', err)
+    console.error("Failed to load dashboard", err)
   }
 })
-
     const storedGoal = localStorage.getItem('weeklyGoal')
     if (storedGoal) weeklyGoal.value = Number(storedGoal)
 
