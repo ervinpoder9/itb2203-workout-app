@@ -5,16 +5,6 @@
       dark:from-slate-900 dark:via-slate-950 dark:to-slate-900
       min-h-screen"
   >
-    <div class="mb-4 mt-2">
-      <input
-        v-model="searchQuery"
-        type="text"
-        placeholder="Search by training plan name..."
-        class="w-full border rounded-lg px-3 py-2 text-sm shadow-sm
-          border-gray-300 dark:border-slate-700 dark:bg-slate-800
-          focus:ring-2 focus:ring-green-500 outline-none transition"
-      >
-    </div>
 
     <div
       v-if="filteredPlans.length === 0"
