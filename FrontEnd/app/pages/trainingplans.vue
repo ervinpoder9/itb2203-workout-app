@@ -11,6 +11,60 @@
       </div>
     </template>
 
+    <div
+      v-if="showPlanModal"
+      class="fixed inset-0 
+      bg-white bg-opacity-40
+      dark:bg-black dark:bg-opacity-60
+      flex items-center justify-center z-50"
+    >
+      <div
+        class="rounded-lg p-6 w-full max-w-md shadow-lg
+        bg-white text-gray-800
+          dark:bg-slate-800 dark:text-gray-100 dark:border dark:border-slate-700"
+      >
+        <h2 class="text-xl font-semibold mb-4 text-gray-800 dark:text-gray-100">
+          Select Training Plans
+        </h2>
+
+        <div class="max-h-64 overflow-y-auto space-y-2">
+          <label
+            v-for="plan in trainingPlanStore.trainingplans"
+            :key="plan.id"
+            class="flex items-center gap-2 text-gray-700 dark:text-gray-300"
+          >
+            <input
+              v-model="selectedPlans"
+              type="checkbox"
+              :value="plan.id"
+              class="form-checkbox h-4 w-4 text-green-500
+              dark:bg-slate-700 dark:border-slate-500"
+            >
+            {{ plan.name }}
+          </label>
+        </div>
+
+        <div class="flex justify-end gap-3 mt-6">
+          <button
+            class="px-4 py-2 rounded-lg
+              bg-gray-300 text-gray-800
+              dark:bg-slate-700 dark:text-gray-200"
+            @click="showPlanModal = false"
+          >
+            Cancel
+          </button>
+
+          <button
+            class="px-4 py-2 rounded-lg
+              bg-green-500 text-white hover:bg-green-600"
+            @click="downloadCsvPlans"
+          >
+            Download CSV
+          </button>
+        </div>
+      </div>
+    </div>
+
     <div>
       <h1 class="text-3xl font-bold mb-4 text-green-600">Training Plans</h1>
 
@@ -26,70 +80,34 @@
         <div class="flex items-center gap-3">
 
           <button
-            @click="showPlanModal = true"
             class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg shadow-md transition"
+            @click="showPlanModal = true"
           >
             Export CSV
           </button>
 
           <button
-            @click="openCsvDialog"
             class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg shadow-md transition"
+            @click="openCsvDialog"
           >
             Import CSV
           </button>
 
           <input
-            type="file"
             ref="csvInput"
+            type="file"
             accept=".csv"
             class="hidden"
             @change="uploadCsv"
-          />
+          >
 
           <input
             v-model="searchQuery"
             type="text"
             placeholder="Search by name..."
             class="border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700
-                   focus:ring-2 focus:ring-green-500 outline-none"
-          />
-        </div>
-      </div>
-
-      <div
-        v-if="showPlanModal"
-        class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50"
-      >
-        <div class="bg-white rounded-lg p-6 w-full max-w-md shadow-lg">
-          <h2 class="text-xl font-semibold mb-4">Select Training Plans</h2>
-
-          <div class="max-h-64 overflow-y-auto space-y-2">
-            <label
-              v-for="plan in trainingPlanStore.trainingplans"
-              :key="plan.id"
-              class="flex items-center gap-2"
-            >
-              <input type="checkbox" v-model="selectedPlans" :value="plan.id" />
-              {{ plan.name }}
-            </label>
-          </div>
-
-          <div class="flex justify-end gap-3 mt-6">
-            <button
-              @click="showPlanModal = false"
-              class="px-4 py-2 bg-gray-300 rounded-lg"
-            >
-              Cancel
-            </button>
-
-            <button
-              @click="downloadCsvPlans"
-              class="px-4 py-2 bg-green-500 text-white rounded-lg"
-            >
-              Download CSV
-            </button>
-          </div>
+              focus:ring-2 focus:ring-green-500 outline-none"
+          >
         </div>
       </div>
 
