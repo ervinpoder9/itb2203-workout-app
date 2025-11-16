@@ -34,6 +34,7 @@
             <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Name</th>
             <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Number of Exercises</th>
             <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200 text-center">Favorite</th>
+            <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Created</th>
             <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200 text-right">Actions</th>
           </tr>
         </thead>
@@ -57,20 +58,22 @@
                 {{ plan.isFavorite ? '★' : '☆' }}
               </button>
             </td>
-
+            <td class="p-3 text-gray-600 dark:text-gray-300">
+              {{ formatDate(plan.createdAt) }}
+            </td>
             <td class="p-3 text-right">
               <div class="flex gap-2 justify-end">
                 <button
                   class="px-3 py-1 bg-green-500 hover:bg-green-600 text-white rounded-lg text-xs font-semibold transition"
                   @click.stop="editPlan(plan.id)"
                 >
-                  ✏ Edit
+                  Edit
                 </button>
                 <button
                   class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded-lg text-xs font-semibold transition"
                   @click.stop="deletePlan(plan.id)"
                 >
-                  🗑 Delete
+                  Delete
                 </button>
               </div>
             </td>
@@ -121,6 +124,9 @@
             >
               <td class="p-3">{{ ex.name }}</td>
             </tr>
+            <td class="p-3 text-gray-600 dark:text-gray-300">
+              {{ formatDate(selectedPlan.createdAt) }}
+            </td>
           </tbody>
         </table>
       </div>
@@ -181,4 +187,14 @@ function deletePlan(id: number) {
 async function toggleFavorite(id: number) {
   await trainingplanStore.toggleFavorite(id)
 }
+
+function formatDate(date: string | Date | undefined) {
+  if (!date) return "-"
+  return new Date(date).toLocaleDateString("et-EE", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  })
+}
+
 </script>
