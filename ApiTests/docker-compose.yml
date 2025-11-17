@@ -46,3 +46,4 @@ services:
 networks:
   pg_net:
   api_net:
+
