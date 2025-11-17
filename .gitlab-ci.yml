@@ -54,6 +54,7 @@ api_test:
     - main
   script:
     - cd ApiTests
+    - ls -la
     - docker compose up --abort-on-container-exit --exit-code-from newman
     - docker compose down -v
   stage: api_test
