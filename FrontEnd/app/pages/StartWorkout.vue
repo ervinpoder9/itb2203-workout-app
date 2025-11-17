@@ -161,12 +161,6 @@ async function saveWorkout() {
       alert('Each exercise must have at least one set.')
       return
     }
-    for (const set of workoutEx.sets) {
-      if (!set.weight && !set.reps && !set.time) {
-        alert('Please fill in at least one value for weight, reps, or time.')
-        return
-      }
-    }
   }
 
   try {
