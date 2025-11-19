@@ -108,7 +108,7 @@
                 min="0"
                 placeholder="e.g. 50"
                 class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition"
-              />
+              >
             </div>
             <div>
               <label class="block text-sm font-medium mb-1 text-gray-600 dark:text-gray-300">
@@ -120,7 +120,7 @@
                 min="0"
                 placeholder="e.g. 10"
                 class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition"
-              />
+              >
             </div>
             <div>
               <label class="block text-sm font-medium mb-1 text-gray-600 dark:text-gray-300">
@@ -132,7 +132,7 @@
                 min="0"
                 placeholder="e.g. 60"
                 class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition"
-              />
+              >
             </div>
 
             <button
@@ -208,10 +208,13 @@ function hideExerciseDropdown() {
 
 function addExerciseToWorkout() {
   if (!selectedExerciseId.value) return
+
   const exercise = workoutStore.getExerciseById(Number(selectedExerciseId.value))
-  if (exercise && !activeWorkout.workoutExercises.some(e => e.exercise.id === exercise.id)) {
+
+  if (exercise) {
     activeWorkout.addExercise(exercise)
   }
+
   selectedExerciseId.value = ''
   exerciseSearchQuery.value = ''
 }
