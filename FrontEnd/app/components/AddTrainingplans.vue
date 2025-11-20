@@ -8,6 +8,23 @@
           <input v-model="planName" type="text" placeholder="Enter plan name" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" />
         </div>
 
+        <div class="grid md:grid-cols-2 gap-6 mb-6">
+          <div>
+            <label class="block text-sm font-medium mb-2 text-gray-600 dark:text-gray-300">Filter by Category</label>
+            <select v-model="selectedCategory" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
+              <option value="">All categories</option>
+              <option v-for="cat in categoryOptions" :key="cat.value" :value="cat.value">{{ cat.label }}</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2 text-gray-600 dark:text-gray-300">Filter by Intensity</label>
+            <select v-model="selectedIntensity" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
+              <option value="">All intensities</option>
+              <option v-for="int in intensityOptions" :key="int.value" :value="int.value">{{ int.label }}</option>
+            </select>
+          </div>
+        </div>
+
         <div class="flex flex-col sm:flex-row gap-4 items-end">
           <div class="flex-1 relative w-full">
             <input v-model="exerciseSearchQuery" type="text" placeholder="Search exercise..." @focus="exerciseDropdownOpen = true" @blur="hideExerciseDropdown" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" />
@@ -68,7 +85,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTrainingplanStore } from '@/stores/trainingplans'
 import { useActiveWorkoutStore } from '@/stores/activeWorkout'
-import { useWorkoutStore } from '@/stores/exercises'
+import { useWorkoutStore, ExerciseCategory, ExerciseIntensity } from '@/stores/exercises'
 
 const { addTrainingplan } = useTrainingplanStore()
 const activeWorkout = useActiveWorkoutStore()
@@ -80,15 +97,26 @@ const saving = ref(false)
 const selectedExerciseId = ref<number | ''>('')
 const exerciseSearchQuery = ref('')
 const exerciseDropdownOpen = ref(false)
+const selectedCategory = ref<string>('')
+const selectedIntensity = ref<string>('')
 
 const workoutExercises = computed(() => activeWorkout.workoutExercises)
+const categoryOptions = Object.values(ExerciseCategory).map(label => ({ label, value: label }))
+const intensityOptions = Object.values(ExerciseIntensity).map(label => ({ label, value: label }))
 
 onMounted(async () => {
   await workoutStore.fetchExercises()
 })
 
+const availableExercises = computed(() => {
+  let filtered = workoutStore.exercises
+  if (selectedCategory.value) filtered = filtered.filter(ex => ex.category === selectedCategory.value)
+  if (selectedIntensity.value) filtered = filtered.filter(ex => ex.intensity === selectedIntensity.value)
+  return filtered
+})
+
 const filteredExercises = computed(() =>
-  workoutStore.exercises.filter(ex =>
+  availableExercises.value.filter(ex =>
     ex.name.toLowerCase().includes(exerciseSearchQuery.value.toLowerCase())
   )
 )
@@ -154,7 +182,6 @@ async function saveTrainingPlan() {
     saving.value = false
   }
 }
-
 
 function cancelTrainingPlan() {
   if (confirm('Discard changes?')) {
