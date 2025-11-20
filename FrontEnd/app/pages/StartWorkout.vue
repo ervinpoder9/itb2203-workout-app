@@ -199,6 +199,12 @@ function hideDropdown() {
   setTimeout(() => (dropdownOpen.value = false), 200)
 }
 
+function selectPlan(plan: { id: number; name: string }) {
+  selectedPlanId.value = plan.id
+  searchQuery.value = plan.name
+  dropdownOpen.value = false
+}
+
 async function startSelectedPlan() {
   if (!selectedPlanId.value) return
   try {

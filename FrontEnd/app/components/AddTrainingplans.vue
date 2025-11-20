@@ -43,30 +43,10 @@
         <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6 mt-10">
           <h2 class="text-xl font-semibold mb-4 text-green-600">Plan Exercises</h2>
           <div v-if="workoutExercises.length === 0" class="text-gray-500 text-center py-8">No exercises added yet.</div>
-          <div v-else class="space-y-6">
-            <div v-for="(item, index) in workoutExercises" :key="index" class="border border-gray-200 dark:border-slate-700 rounded-xl p-4 shadow-sm">
-              <div class="flex justify-between items-start mb-3">
-                <h3 class="text-lg font-semibold">{{ item.exercise.name }}</h3>
-                <button class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm transition" @click="removeExercise(index)">Remove</button>
-              </div>
-              <div class="space-y-4">
-                <div v-for="(set, sIndex) in item.sets" :key="sIndex" class="grid sm:grid-cols-4 gap-4 items-end">
-                  <div>
-                    <label class="block text-sm font-medium mb-1">Weight (kg)</label>
-                    <input v-model="set.weight" type="number" min="0" placeholder="e.g. 50" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" />
-                  </div>
-                  <div>
-                    <label class="block text-sm font-medium mb-1">Reps</label>
-                    <input v-model="set.reps" type="number" min="0" placeholder="e.g. 10" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" />
-                  </div>
-                  <div>
-                    <label class="block text-sm font-medium mb-1">Time (sec)</label>
-                    <input v-model="set.time" type="number" min="0" placeholder="e.g. 60" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" />
-                  </div>
-                  <button class="px-3 py-2 bg-red-400 hover:bg-red-500 text-white rounded-lg text-sm transition" @click="removeSet(index, sIndex)">Remove Set</button>
-                </div>
-                <button class="mt-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm transition" @click="addSet(index)">Add Set</button>
-              </div>
+          <div v-else class="space-y-4">
+            <div v-for="(item, index) in workoutExercises" :key="index" class="flex justify-between items-center border border-gray-200 dark:border-slate-700 rounded-xl p-4 shadow-sm">
+              <h3 class="text-lg font-semibold">{{ item.exercise.name }}</h3>
+              <button class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm transition" @click="removeExercise(index)">Remove</button>
             </div>
           </div>
         </div>
@@ -143,14 +123,6 @@ function removeExercise(index: number) {
   activeWorkout.removeExercise(index)
 }
 
-function addSet(i: number) {
-  activeWorkout.addSet(i)
-}
-
-function removeSet(i: number, s: number) {
-  activeWorkout.removeSet(i, s)
-}
-
 async function saveTrainingPlan() {
   if (!planName.value) {
     alert('Please enter a name for the training plan.')
@@ -166,10 +138,7 @@ async function saveTrainingPlan() {
       name: planName.value,
       exercises: activeWorkout.workoutExercises.map(ex => ({
         id: ex.exercise.id,
-        name: ex.exercise.name,
-        reps: ex.sets.map(s => s.reps ?? '').join(','),
-        weight: ex.sets.map(s => s.weight ?? '').join(','),
-        time: ex.sets.map(s => s.time ?? '').join(',')
+        name: ex.exercise.name
       }))
     }
     await addTrainingplan(trainingPlanData as unknown as Omit<Trainingplan, 'id'>)
