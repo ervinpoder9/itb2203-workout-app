@@ -10,7 +10,6 @@
 
       <section class="mb-10 bg-gradient-to-br from-slate-50 to-white dark:from-slate-900 dark:to-slate-950 py-8 px-4 rounded-3xl">
         <h2 class="text-3xl font-bold mb-6 text-green-600">Training Plans</h2>
-
         <NuxtLink to="/addtrainingplans">
           <button class="mb-4 px-3 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-medium rounded-md shadow transition">
             New Training Plan
@@ -18,37 +17,14 @@
         </NuxtLink>
 
         <div class="mb-4 relative w-full">
-          <input
-            v-model="searchQuery"
-            type="text"
-            placeholder="Search training plan..."
-            @focus="dropdownOpen = true"
-            @blur="hideDropdown"
-            class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition"
-          />
-
-          <ul
-            v-show="dropdownOpen && filteredPlans.length > 0"
-            class="absolute z-10 w-full mt-1 border rounded-lg bg-white dark:bg-slate-800 max-h-48 overflow-y-auto"
-          >
-            <li
-              v-for="plan in filteredPlans"
-              :key="plan.id"
-              class="px-3 py-2 hover:bg-green-100 dark:hover:bg-slate-700 cursor-pointer"
-              @mousedown.prevent="selectPlan(plan)"
-            >
+          <input v-model="searchQuery" type="text" placeholder="Search training plan..." @focus="dropdownOpen = true" @blur="hideDropdown" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" />
+          <ul v-show="dropdownOpen && filteredPlans.length > 0" class="absolute z-10 w-full mt-1 border rounded-lg bg-white dark:bg-slate-800 max-h-48 overflow-y-auto">
+            <li v-for="plan in filteredPlans" :key="plan.id" class="px-3 py-2 hover:bg-green-100 dark:hover:bg-slate-700 cursor-pointer" @mousedown.prevent="selectPlan(plan)">
               {{ plan.name }}
             </li>
-            <li v-if="filteredPlans.length === 0" class="px-3 py-2 text-gray-500">
-              No plans found.
-            </li>
+            <li v-if="filteredPlans.length === 0" class="px-3 py-2 text-gray-500">No plans found.</li>
           </ul>
-
-          <button
-            :disabled="!selectedPlanId"
-            class="mt-4 px-4 py-2 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-lg shadow-md transition disabled:bg-gray-400 disabled:cursor-not-allowed"
-            @click="startSelectedPlan"
-          >
+          <button :disabled="!selectedPlanId" class="mt-4 px-4 py-2 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-lg shadow-md transition disabled:bg-gray-400 disabled:cursor-not-allowed" @click="startSelectedPlan">
             ▶ Start Selected Plan
           </button>
         </div>
@@ -56,22 +32,74 @@
 
       <section class="mt-12">
         <h2 class="text-3xl font-bold mb-6 text-green-600">Start New Workout</h2>
-        <WorkoutBuilder />
+
+        <div class="grid md:grid-cols-2 gap-6 mb-6">
+          <div>
+            <label class="block text-sm font-medium mb-2 text-gray-600 dark:text-gray-300">Filter by Category</label>
+            <select v-model="selectedCategory" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
+              <option value="">All categories</option>
+              <option v-for="cat in categoryOptions" :key="cat.value" :value="cat.value">{{ cat.label }}</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2 text-gray-600 dark:text-gray-300">Filter by Intensity</label>
+            <select v-model="selectedIntensity" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
+              <option value="">All intensities</option>
+              <option v-for="int in intensityOptions" :key="int.value" :value="int.value">{{ int.label }}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-4 items-end">
+          <div class="flex-1 relative w-full">
+            <input v-model="exerciseSearchQuery" type="text" placeholder="Search exercise..." @focus="exerciseDropdownOpen = true" @blur="hideExerciseDropdown" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" />
+            <ul v-show="exerciseDropdownOpen" class="absolute z-10 w-full mt-1 border rounded-lg bg-white dark:bg-slate-800 max-h-48 overflow-y-auto">
+              <li v-for="exercise in filteredExercises" :key="exercise.id" class="px-3 py-2 hover:bg-green-100 dark:hover:bg-slate-700 cursor-pointer" @mousedown.prevent="selectExercise(exercise)">
+                {{ exercise.name }}
+              </li>
+              <li v-if="filteredExercises.length === 0" class="px-3 py-2 text-gray-500">No exercises found.</li>
+            </ul>
+          </div>
+          <button :disabled="!selectedExerciseId" class="px-6 py-3 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-xl shadow-md transition disabled:bg-gray-400 disabled:cursor-not-allowed" @click="addExerciseToWorkout">
+            Add to Workout
+          </button>
+        </div>
+
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6 mt-10">
+          <h2 class="text-xl font-semibold mb-4 text-green-600">Workout Exercises</h2>
+          <div v-if="workoutExercises.length === 0" class="text-gray-500 text-center py-8">No exercises added yet. Add some exercises to start your workout!</div>
+          <div v-else class="space-y-6">
+            <div v-for="(item, index) in workoutExercises" :key="index" class="border border-gray-200 dark:border-slate-700 rounded-xl p-4 shadow-sm">
+              <div class="flex justify-between items-start mb-3">
+                <h3 class="text-lg font-semibold">{{ item.exercise.name }}</h3>
+                <button class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm transition" @click="removeExercise(index)">Remove</button>
+              </div>
+              <div class="space-y-4">
+                <div v-for="(set, sIndex) in item.sets" :key="sIndex" class="grid sm:grid-cols-4 gap-4 items-end">
+                  <div>
+                    <label class="block text-sm font-medium mb-1">Weight (kg)</label>
+                    <input v-model="set.weight" type="number" min="0" placeholder="e.g. 50" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium mb-1">Reps</label>
+                    <input v-model="set.reps" type="number" min="0" placeholder="e.g. 10" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium mb-1">Time (sec)</label>
+                    <input v-model="set.time" type="number" min="0" placeholder="e.g. 60" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" />
+                  </div>
+                  <button class="px-3 py-2 bg-red-400 hover:bg-red-500 text-white rounded-lg text-sm transition" @click="removeSet(index, sIndex)">Remove Set</button>
+                </div>
+                <button class="mt-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm transition" @click="addSet(index)">Add Set</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <div v-if="activeWorkout.workoutExercises.length > 0" class="flex flex-col sm:flex-row gap-4 mt-8 pt-6 border-t dark:border-slate-700">
-        <button
-          class="flex-1 px-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold shadow-md transition"
-          @click="saveWorkout"
-        >
-          ✅ Save Workout
-        </button>
-        <button
-          class="flex-1 px-6 py-3 bg-gray-500 hover:bg-gray-600 text-white rounded-lg font-semibold shadow-md transition"
-          @click="discardWorkout"
-        >
-          🗑 Discard
-        </button>
+        <button class="flex-1 px-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold shadow-md transition" @click="saveWorkout">✅ Save Workout</button>
+        <button class="flex-1 px-6 py-3 bg-gray-500 hover:bg-gray-600 text-white rounded-lg font-semibold shadow-md transition" @click="discardWorkout">🗑 Discard</button>
       </div>
     </div>
   </div>
@@ -80,33 +108,34 @@
 <script setup lang="ts">
 import ToDashboardButton from '~/components/ToDashboardButton.vue'
 import LogoutButton from '~/components/LogoutButton.vue'
-import WorkoutBuilder from '~/components/WorkoutBuilder.vue'
 import { ref, computed, onMounted } from 'vue'
+import { useWorkoutStore, ExerciseCategory, ExerciseIntensity } from '@/stores/exercises'
 import { useActiveWorkoutStore } from '~/stores/activeWorkout'
 import { useRouter } from 'vue-router'
 
-interface TrainingPlan {
-  id: number
-  name: string
-  createdAt: string
-}
-
-const plans = ref<TrainingPlan[]>([])
-const selectedPlanId = ref<number | ''>('')
-const searchQuery = ref('')
-const dropdownOpen = ref(false)
+const workoutStore = useWorkoutStore()
 const activeWorkout = useActiveWorkoutStore()
 const router = useRouter()
 
-const filteredPlans = computed(() =>
-  plans.value.filter(p =>
-    p.name.toLowerCase().includes(searchQuery.value.toLowerCase())
-  )
-)
+const selectedExerciseId = ref<number | ''>('')
+const exerciseSearchQuery = ref('')
+const exerciseDropdownOpen = ref(false)
+const selectedCategory = ref<string>('')
+const selectedIntensity = ref<string>('')
+const searchQuery = ref('')
+const dropdownOpen = ref(false)
+const selectedPlanId = ref<number | ''>('')
+
+const workoutExercises = computed(() => activeWorkout.workoutExercises)
+const categoryOptions = Object.values(ExerciseCategory).map(label => ({ label, value: label }))
+const intensityOptions = Object.values(ExerciseIntensity).map(label => ({ label, value: label }))
+
+const plans = ref<{ id: number; name: string; createdAt: string }[]>([])
 
 onMounted(async () => {
+  await workoutStore.fetchExercises()
   try {
-    const response = await $fetch<TrainingPlan[]>('http://localhost:5055/api/workoutplans')
+    const response = await $fetch<{ id: number; name: string; createdAt: string }[]>('http://localhost:5055/api/workoutplans')
     plans.value = response
   } catch {
     plans.value = Array.from({ length: 5 }).map((_, i) => ({
@@ -117,31 +146,77 @@ onMounted(async () => {
   }
 })
 
-function selectPlan(plan: TrainingPlan) {
-  searchQuery.value = plan.name
-  selectedPlanId.value = plan.id
-  dropdownOpen.value = false
+const availableExercises = computed(() => {
+  let filtered = workoutStore.exercises
+  if (selectedCategory.value) filtered = filtered.filter(ex => ex.category === selectedCategory.value)
+  if (selectedIntensity.value) filtered = filtered.filter(ex => ex.intensity === selectedIntensity.value)
+  return filtered
+})
+
+const filteredExercises = computed(() =>
+  availableExercises.value.filter(ex =>
+    ex.name.toLowerCase().includes(exerciseSearchQuery.value.toLowerCase())
+  )
+)
+
+const filteredPlans = computed(() =>
+  plans.value.filter(p =>
+    p.name.toLowerCase().includes(searchQuery.value.toLowerCase())
+  )
+)
+
+function selectExercise(exercise: { id: number; name: string }) {
+  exerciseSearchQuery.value = exercise.name
+  selectedExerciseId.value = exercise.id
+  exerciseDropdownOpen.value = false
+}
+
+function hideExerciseDropdown() {
+  setTimeout(() => (exerciseDropdownOpen.value = false), 200)
+}
+
+function addExerciseToWorkout() {
+  if (!selectedExerciseId.value) return
+  const exercise = workoutStore.getExerciseById(Number(selectedExerciseId.value))
+  if (exercise) activeWorkout.addExercise(exercise)
+  selectedExerciseId.value = ''
+  exerciseSearchQuery.value = ''
+}
+
+function removeExercise(index: number) {
+  activeWorkout.removeExercise(index)
+}
+
+function addSet(i: number) {
+  activeWorkout.addSet(i)
+}
+
+function removeSet(i: number, s: number) {
+  activeWorkout.removeSet(i, s)
 }
 
 function hideDropdown() {
   setTimeout(() => (dropdownOpen.value = false), 200)
 }
 
+function selectPlan(plan: { id: number; name: string }) {
+  selectedPlanId.value = plan.id
+  searchQuery.value = plan.name
+  dropdownOpen.value = false
+}
+
 async function startSelectedPlan() {
   if (!selectedPlanId.value) return
-
   try {
     const response = await $fetch<{ id: number; name: string; exercises: any[] }>(
       `http://localhost:5055/api/workoutplans/${selectedPlanId.value}/details`
     )
-
     response.exercises.forEach(exercise => {
       activeWorkout.addExercise(exercise)
     })
-
     alert(`✅ Loaded ${response.exercises.length} exercises from plan: ${response.name}`)
   } catch (error) {
-    console.error('❌ Failed to load plan details:', error)
+    console.error(error)
     alert('Failed to load plan exercises.')
   }
 }
@@ -155,14 +230,12 @@ async function saveWorkout() {
     alert('Please add at least one exercise to the workout.')
     return
   }
-
   for (const workoutEx of activeWorkout.workoutExercises) {
     if (workoutEx.sets.length === 0) {
       alert('Each exercise must have at least one set.')
       return
     }
   }
-
   try {
     const workoutData = {
       date: new Date().toISOString(),
@@ -182,7 +255,7 @@ async function saveWorkout() {
     activeWorkout.discardWorkout()
     router.push('/workouthistory')
   } catch (error) {
-    console.error('❌ Failed to save workout:', error)
+    console.error(error)
     alert('Failed to save workout. Please try again.')
   }
 }
