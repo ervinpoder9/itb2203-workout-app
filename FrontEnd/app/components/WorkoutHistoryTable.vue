@@ -104,8 +104,8 @@
           <tr>
             <th class="p-3 text-left">Exercise</th>
             <th class="p-3 text-left">Set #</th>
-            <th class="p-3 text-left">Reps</th>
             <th class="p-3 text-left">Weight (kg)</th>
+            <th class="p-3 text-left">Reps</th>
             <th class="p-3 text-left">Time (sec)</th>
           </tr>
         </thead>
