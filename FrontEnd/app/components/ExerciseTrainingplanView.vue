@@ -25,19 +25,19 @@
                 <th class="p-3 text-left">Exercises</th>
               </tr>
             </thead>
-            <tbody>
-              <tr
-                v-for="plan in paginatedPlans"
-                :key="plan.id"
-                class="border-t border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition cursor-pointer"
-              >
-                <td class="p-3">{{ plan.id }}</td>
-                <td class="p-3 font-medium">{{ plan.name }}</td>
-                <td class="p-3">
-                  {{ plan.exercises.map(ex => ex.name).join(", ") || "-" }}
-                </td>
-              </tr>
-            </tbody>
+            
+<tbody>
+  <tr
+    v-for="plan in paginatedPlans"
+    :key="plan.id"
+    class="border-t border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition cursor-pointer"
+  >
+    <td class="p-3 font-medium">{{ plan.name }}</td>
+    <td class="p-3">
+      {{ plan.exercises.map(ex => ex.name).join(", ") || "-" }}
+    </td>
+  </tr>
+</tbody>
           </table>
         </div>
 
