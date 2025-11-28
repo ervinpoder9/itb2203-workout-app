@@ -3,14 +3,11 @@ export default defineNuxtPlugin(() => {
     baseURL: "http://localhost:5055",
 
     onRequest({ options }) {
-      if (typeof window === "undefined") return
-
       const token = localStorage.getItem("token")
       if (!token) return
-      const headers = new Headers(options.headers || {})
 
+      const headers = new Headers(options.headers as HeadersInit)
       headers.set("Authorization", `Bearer ${token}`)
-
       options.headers = headers
     }
   })

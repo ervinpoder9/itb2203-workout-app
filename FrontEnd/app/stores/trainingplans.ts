@@ -11,6 +11,15 @@ export interface Trainingplan {
   isFavorite?: boolean
 }
 
+export interface TrainingplanDto {
+  id: number
+  name: string
+  description: string
+  exerciseIds: number[]
+  createdAt: string
+  isFavorite: boolean
+}
+
 export const useTrainingplanStore = defineStore("workoutPlan", () => {
   const exercisesStore = useWorkoutStore()
   const trainingplans = ref<Trainingplan[]>([])
@@ -18,21 +27,15 @@ export const useTrainingplanStore = defineStore("workoutPlan", () => {
   const fetchTrainingplans = async () => {
     const { $api } = useNuxtApp()
 
-    const response = await $api<{
-      id: number
-      name: string
-      description?: string
-      exerciseIds: number[]
-      createdAt: string
-      isFavorite: boolean
-    }[]>("/api/workoutplans")
+    if (exercisesStore.exercises.length === 0)
+      await exercisesStore.fetchExercises()
+
+    const response = await $api<TrainingplanDto[]>("/api/workoutplans")
 
     trainingplans.value = response.map(plan => {
-      const mapped = plan.exerciseIds
-        .map((id: number) =>
-          exercisesStore.exercises.find((e: Exercise) => e.id === id)
-        )
-        .filter((e): e is Exercise => !!e)
+      const mappedExercises = plan.exerciseIds
+        .map(id => exercisesStore.exercises.find(ex => ex.id === id))
+        .filter((ex): ex is Exercise => !!ex)
 
       return {
         id: plan.id,
@@ -40,7 +43,7 @@ export const useTrainingplanStore = defineStore("workoutPlan", () => {
         description: plan.description,
         createdAt: plan.createdAt,
         isFavorite: plan.isFavorite,
-        exercises: mapped
+        exercises: mappedExercises
       }
     })
   }
@@ -54,31 +57,27 @@ export const useTrainingplanStore = defineStore("workoutPlan", () => {
 
     const response = await $api<{ id: number }>("/api/workoutplans", {
       method: "POST",
-      body: {
-        name: trainingplan.name,
-        description: trainingplan.description || "",
-        exerciseIds: trainingplan.exerciseIds
-      }
+      body: trainingplan
     })
 
-    const mapped = trainingplan.exerciseIds
-      .map(id => exercisesStore.exercises.find((e: Exercise) => e.id === id))
-      .filter((e): e is Exercise => !!e)
+    const mappedExercises = trainingplan.exerciseIds
+      .map(id => exercisesStore.exercises.find(ex => ex.id === id))
+      .filter((ex): ex is Exercise => !!ex)
 
     trainingplans.value.push({
       id: response.id,
       name: trainingplan.name,
-      description: trainingplan.description || "",
+      description: trainingplan.description,
       createdAt: new Date().toISOString(),
       isFavorite: false,
-      exercises: mapped
+      exercises: mappedExercises
     })
   }
 
   const removeTrainingplan = async (id: number) => {
     const { $api } = useNuxtApp()
     await $api(`/api/workoutplans/${id}`, { method: "DELETE" })
-    trainingplans.value = trainingplans.value.filter(p => p.id !== id)
+    trainingplans.value = trainingplans.value.filter(plan => plan.id !== id)
   }
 
   const updateTrainingplan = async (updated: Trainingplan) => {
@@ -88,12 +87,12 @@ export const useTrainingplanStore = defineStore("workoutPlan", () => {
       method: "PUT",
       body: {
         name: updated.name,
-        description: updated.description || "",
+        description: updated.description,
         exerciseIds: updated.exercises.map(e => e.id)
       }
     })
 
-    const index = trainingplans.value.findIndex(p => p.id === updated.id)
+    const index = trainingplans.value.findIndex(plan => plan.id === updated.id)
     if (index !== -1) {
       trainingplans.value[index] = { ...updated }
     }
@@ -107,14 +106,14 @@ export const useTrainingplanStore = defineStore("workoutPlan", () => {
       { method: "PATCH" }
     )
 
-    const index = trainingplans.value.findIndex((p: Trainingplan) => p.id === id)
-    if (index !== -1 && trainingplans.value[index]) {
-      trainingplans.value[index].isFavorite = response.isFavorite
+    const plan = trainingplans.value.find(p => p.id === id)
+    if (plan) {
+      plan.isFavorite = response.isFavorite
     }
   }
 
-  const getTrainingplanById = (id: number): Trainingplan | undefined => {
-    return trainingplans.value.find(p => p.id === id)
+  const getTrainingplanById = (id: number) => {
+    return trainingplans.value.find(plan => plan.id === id)
   }
 
   return {

@@ -7,7 +7,14 @@
   >
 
     <div
-      v-if="filteredPlans.length === 0"
+      v-if="loading"
+      class="text-gray-500 dark:text-gray-400 mt-6 text-center"
+    >
+      Loading training plans…
+    </div>
+
+    <div
+      v-else-if="filteredPlans.length === 0"
       class="text-gray-500 dark:text-gray-400 mt-6 text-center"
     >
       No training plans available.
@@ -72,7 +79,7 @@
       </table>
     </div>
 
-    <div class="flex justify-center items-center mt-6 gap-3 text-sm">
+    <div v-if="!loading" class="flex justify-center items-center mt-6 gap-3 text-sm">
       <button
         class="px-3 py-1 bg-gray-200 dark:bg-slate-700 rounded-lg disabled:opacity-50 transition"
         :disabled="currentPage === 1"
@@ -128,60 +135,67 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from "vue"
-import { storeToRefs } from "pinia"
-import { useTrainingplanStore, type Trainingplan } from "@/stores/trainingplans"
-import { useRouter } from "vue-router"
+import { ref, computed, onMounted } from "vue";
+import { storeToRefs } from "pinia";
+import { useTrainingplanStore, type Trainingplan } from "@/stores/trainingplans";
+import { useWorkoutStore } from "@/stores/exercises";
+import { useRouter } from "vue-router";
 
-const props = defineProps<{
-  search?: string
-}>()
+const props = defineProps<{ search?: string }>();
 
-const router = useRouter()
-const trainingplanStore = useTrainingplanStore()
-const { trainingplans } = storeToRefs(trainingplanStore)
+const router = useRouter();
+const trainingplanStore = useTrainingplanStore();
+const workoutStore = useWorkoutStore();
+const { trainingplans } = storeToRefs(trainingplanStore);
 
-const selectedPlan = ref<Trainingplan | null>(null)
-const currentPage = ref(1)
-const pageSize = 10
+const loading = ref(true);
+const selectedPlan = ref<Trainingplan | null>(null);
+const currentPage = ref(1);
+const pageSize = 10;
+
+onMounted(async () => {
+  await workoutStore.fetchExercises();
+  await trainingplanStore.fetchTrainingplans();
+  loading.value = false;
+});
 
 const filteredPlans = computed(() =>
   trainingplans.value.filter((plan: Trainingplan) =>
     plan.name.toLowerCase().includes((props.search || "").toLowerCase())
   )
-)
+);
 
 const totalPages = computed(() =>
-  Math.ceil(filteredPlans.value.length / pageSize)
-)
+  Math.max(1, Math.ceil(filteredPlans.value.length / pageSize))
+);
 
 const paginatedPlans = computed(() => {
-  const start = (currentPage.value - 1) * pageSize
-  return filteredPlans.value.slice(start, start + pageSize)
-})
+  const start = (currentPage.value - 1) * pageSize;
+  return filteredPlans.value.slice(start, start + pageSize);
+});
 
 function selectPlan(plan: Trainingplan) {
-  selectedPlan.value = plan
+  selectedPlan.value = plan;
 }
 
 function editPlan(id: number) {
-  router.push(`/edit/trainingplans/${id}`)
+  router.push(`/edit/trainingplans/${id}`);
 }
 
-function deletePlan(id: number) {
-  trainingplanStore.removeTrainingplan(id)
+async function deletePlan(id: number) {
+  await trainingplanStore.removeTrainingplan(id);
 }
 
 async function toggleFavorite(id: number) {
-  await trainingplanStore.toggleFavorite(id)
+  await trainingplanStore.toggleFavorite(id);
 }
 
 function formatDate(date: string | Date | undefined) {
-  if (!date) return "-"
+  if (!date) return "-";
   return new Date(date).toLocaleDateString("et-EE", {
     year: "numeric",
     month: "short",
-    day: "numeric"
-  })
+    day: "numeric",
+  });
 }
 </script>
