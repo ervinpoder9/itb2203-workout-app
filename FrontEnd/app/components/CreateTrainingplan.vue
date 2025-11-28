@@ -32,6 +32,7 @@
       <label class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">
         Add Exercises
       </label>
+
       <select
         v-model="selectedExerciseId"
         class="w-full border rounded-lg px-3 py-2 dark:bg-slate-700 dark:border-slate-600 
@@ -62,7 +63,7 @@
       <ul class="space-y-2">
         <li
           v-for="(ex, index) in planExercises"
-          :key="index"
+          :key="ex.id"
           class="flex justify-between items-center border-b border-gray-200 dark:border-slate-700 pb-2"
         >
           <span>{{ ex.name }}</span>
@@ -92,50 +93,43 @@
 import { ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useWorkoutStore } from '@/stores/exercises'
+import { useTrainingplanStore } from '@/stores/trainingplans'
 
-const { exercises } = storeToRefs(useWorkoutStore())
+const trainingplanStore = useTrainingplanStore()
+const workoutStore = useWorkoutStore()
+const { exercises } = storeToRefs(workoutStore)
 
 const planName = ref('')
 const planDescription = ref('')
 const selectedExerciseId = ref<number | ''>('')
-const planExercises = ref<any[]>([])
+const planExercises = ref(workoutStore.exercises)
 
 function addExercise() {
   if (!selectedExerciseId.value) return
   const ex = exercises.value.find(e => e.id === selectedExerciseId.value)
-  if (ex && !planExercises.value.find(e => e.id === ex.id)) {
+  if (ex && !planExercises.value.find(p => p.id === ex.id)) {
     planExercises.value.push(ex)
   }
   selectedExerciseId.value = ''
 }
 
-function removeExercise(index: number) {
-  planExercises.value.splice(index, 1)
+function removeExercise(i: number) {
+  planExercises.value.splice(i, 1)
 }
 
 async function savePlan() {
-  if (!planName.value) {
-    alert('Please enter a training plan name.')
-    return
-  }
+  if (!planName.value) return alert('Please enter a training plan name.')
+  if (!planExercises.value.length) return alert('Please add at least one exercise.')
 
-  try {
-    await $fetch('http://localhost:5055/api/workoutplans', {
-      method: 'POST',
-      body: {
-        name: planName.value,
-        description: planDescription.value,
-        exerciseIds: planExercises.value.map(e => e.id)
-      }
-    })
+  await trainingplanStore.addTrainingplan({
+    name: planName.value,
+    description: planDescription.value,
+    exerciseIds: planExercises.value.map(e => e.id)
+  })
 
-    alert('✅ Training plan saved successfully!')
-    planName.value = ''
-    planDescription.value = ''
-    planExercises.value = []
-  } catch (error) {
-    console.error('Failed to save plan:', error)
-    alert('Failed to save training plan. Please try again.')
-  }
+  planName.value = ''
+  planDescription.value = ''
+  planExercises.value = []
+  alert('Training plan saved!')
 }
 </script>

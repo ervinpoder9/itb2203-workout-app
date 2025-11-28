@@ -114,7 +114,6 @@
             >
               <td class="p-3">{{ ex.name }}</td>
             </tr>
-
           </tbody>
         </table>
       </div>
@@ -145,15 +144,16 @@ const { trainingplans } = storeToRefs(trainingplanStore)
 const selectedPlan = ref<Trainingplan | null>(null)
 const currentPage = ref(1)
 const pageSize = 10
-const searchQuery = ref("")
 
 const filteredPlans = computed(() =>
-  trainingplans.value.filter(plan =>
+  trainingplans.value.filter((plan: Trainingplan) =>
     plan.name.toLowerCase().includes((props.search || "").toLowerCase())
   )
 )
 
-const totalPages = computed(() => Math.ceil(filteredPlans.value.length / pageSize))
+const totalPages = computed(() =>
+  Math.ceil(filteredPlans.value.length / pageSize)
+)
 
 const paginatedPlans = computed(() => {
   const start = (currentPage.value - 1) * pageSize
@@ -181,8 +181,7 @@ function formatDate(date: string | Date | undefined) {
   return new Date(date).toLocaleDateString("et-EE", {
     year: "numeric",
     month: "short",
-    day: "numeric",
+    day: "numeric"
   })
 }
-
 </script>

@@ -132,18 +132,20 @@ async function saveTrainingPlan() {
     alert('Please add at least one exercise.')
     return
   }
+
   saving.value = true
+
   try {
     const trainingPlanData = {
       name: planName.value,
-      exercises: activeWorkout.workoutExercises.map(ex => ({
-        id: ex.exercise.id,
-        name: ex.exercise.name
-      }))
+      exerciseIds: activeWorkout.workoutExercises.map(ex => ex.exercise.id)
     }
-    await addTrainingplan(trainingPlanData as unknown as Omit<Trainingplan, 'id'>)
+
+    await addTrainingplan(trainingPlanData as any)
+
     activeWorkout.discardWorkout()
     router.back()
+
   } catch (error) {
     console.error(error)
     alert('Failed to save training plan.')
@@ -151,6 +153,7 @@ async function saveTrainingPlan() {
     saving.value = false
   }
 }
+
 
 function cancelTrainingPlan() {
   if (confirm('Discard changes?')) {

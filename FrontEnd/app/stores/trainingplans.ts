@@ -16,99 +16,105 @@ export const useTrainingplanStore = defineStore("workoutPlan", () => {
   const trainingplans = ref<Trainingplan[]>([])
 
   const fetchTrainingplans = async () => {
-    try {
-      const response = await $fetch<any[]>('http://localhost:5055/api/workoutplans')
-      
-      trainingplans.value = response.map(plan => ({
+    const { $api } = useNuxtApp()
+
+    const response = await $api<{
+      id: number
+      name: string
+      description?: string
+      exerciseIds: number[]
+      createdAt: string
+      isFavorite: boolean
+    }[]>("/api/workoutplans")
+
+    trainingplans.value = response.map(plan => {
+      const mapped = plan.exerciseIds
+        .map((id: number) =>
+          exercisesStore.exercises.find((e: Exercise) => e.id === id)
+        )
+        .filter((e): e is Exercise => !!e)
+
+      return {
         id: plan.id,
         name: plan.name,
         description: plan.description,
         createdAt: plan.createdAt,
-        isFavorite: plan.isFavorite || false,
-        exercises: plan.exerciseIds
-          .map((id: number) => exercisesStore.exercises.find(ex => ex.id === id))
-          .filter((ex): ex is Exercise => ex !== undefined)
-      }))
-    } catch (error) {
-      console.error('Failed to fetch training plans:', error)
-      trainingplans.value = []
-    }
+        isFavorite: plan.isFavorite,
+        exercises: mapped
+      }
+    })
   }
 
-  const addTrainingplan = async (trainingplan: Omit<Trainingplan, "id">) => {
-    try {
-      const response = await $fetch<{id: number}>('http://localhost:5055/api/workoutplans', {
-        method: 'POST',
-        body: {
-          name: trainingplan.name,
-          description: trainingplan.description || '',
-          exerciseIds: trainingplan.exercises.map(e => e.id)
-        }
-      })
+  const addTrainingplan = async (trainingplan: {
+    name: string
+    description?: string
+    exerciseIds: number[]
+  }) => {
+    const { $api } = useNuxtApp()
 
-      trainingplans.value.push({
-        ...trainingplan,
-        id: response.id,
-        createdAt: new Date().toISOString(),
-        isFavorite: false
-      })
-    } catch (error) {
-      console.error('Failed to add training plan:', error)
-      throw error
-    }
+    const response = await $api<{ id: number }>("/api/workoutplans", {
+      method: "POST",
+      body: {
+        name: trainingplan.name,
+        description: trainingplan.description || "",
+        exerciseIds: trainingplan.exerciseIds
+      }
+    })
+
+    const mapped = trainingplan.exerciseIds
+      .map(id => exercisesStore.exercises.find((e: Exercise) => e.id === id))
+      .filter((e): e is Exercise => !!e)
+
+    trainingplans.value.push({
+      id: response.id,
+      name: trainingplan.name,
+      description: trainingplan.description || "",
+      createdAt: new Date().toISOString(),
+      isFavorite: false,
+      exercises: mapped
+    })
   }
 
   const removeTrainingplan = async (id: number) => {
-    try {
-      await $fetch(`http://localhost:5055/api/workoutplans/${id}`, {
-        method: 'DELETE'
-      })
-      trainingplans.value = trainingplans.value.filter((plan) => plan.id !== id)
-    } catch (error) {
-      console.error('Failed to delete training plan:', error)
-      throw error
-    }
+    const { $api } = useNuxtApp()
+    await $api(`/api/workoutplans/${id}`, { method: "DELETE" })
+    trainingplans.value = trainingplans.value.filter(p => p.id !== id)
   }
 
   const updateTrainingplan = async (updated: Trainingplan) => {
-    try {
-      await $fetch(`http://localhost:5055/api/workoutplans/${updated.id}`, {
-        method: 'PUT',
-        body: {
-          name: updated.name,
-          description: updated.description || '',
-          exerciseIds: updated.exercises.map(e => e.id)
-        }
-      })
+    const { $api } = useNuxtApp()
 
-      const index = trainingplans.value.findIndex((plan) => plan.id === updated.id)
-      if (index !== -1) {
-        trainingplans.value[index] = { ...updated }
+    await $api(`/api/workoutplans/${updated.id}`, {
+      method: "PUT",
+      body: {
+        name: updated.name,
+        description: updated.description || "",
+        exerciseIds: updated.exercises.map(e => e.id)
       }
-    } catch (error) {
-      console.error('Failed to update training plan:', error)
-      throw error
+    })
+
+    const index = trainingplans.value.findIndex(p => p.id === updated.id)
+    if (index !== -1) {
+      trainingplans.value[index] = { ...updated }
     }
   }
 
   const toggleFavorite = async (id: number) => {
-    try {
-      const response = await $fetch<{ isFavorite: boolean }>(`http://localhost:5055/api/workoutplans/${id}/favorite`, {
-        method: 'PATCH'
-      })
+    const { $api } = useNuxtApp()
 
-      const index = trainingplans.value.findIndex((plan) => plan.id === id)
-      if (index !== -1) {
-        trainingplans.value[index].isFavorite = response.isFavorite
-      }
-    } catch (error) {
-      console.error('Failed to toggle favorite:', error)
-      throw error
+    const response = await $api<{ isFavorite: boolean }>(
+      `/api/workoutplans/${id}/favorite`,
+      { method: "PATCH" }
+    )
+
+    const index = trainingplans.value.findIndex((p: Trainingplan) => p.id === id)
+    if (index !== -1 && trainingplans.value[index]) {
+      trainingplans.value[index].isFavorite = response.isFavorite
     }
   }
 
   const getTrainingplanById = (id: number): Trainingplan | undefined => {
-    return trainingplans.value.find((plan) => plan.id === id)
+    return trainingplans.value.find(p => p.id === id)
   }
 
   return {

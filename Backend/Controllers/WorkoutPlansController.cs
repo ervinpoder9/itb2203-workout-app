@@ -1,13 +1,16 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WorkoutREST.Data;
 using WorkoutREST.Models;
 using WorkoutREST.DTOs;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 namespace WorkoutREST.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
     public class WorkoutPlansController : ControllerBase
     {
         private readonly AppDbContext _context;
@@ -17,10 +20,23 @@ namespace WorkoutREST.Api.Controllers
             _context = context;
         }
 
+        private async Task<AppUser?> GetUser()
+        {
+            var idClaim = User.FindFirst("userId")?.Value;
+            if (idClaim == null) return null;
+
+            var userId = int.Parse(idClaim);
+            return await _context.Users.FirstOrDefaultAsync(u => u.Id == userId);
+        }
+
         [HttpGet]
         public async Task<ActionResult<IEnumerable<WorkoutPlanDto>>> GetWorkoutPlans()
         {
+            var user = await GetUser();
+            if (user == null) return Unauthorized();
+
             var plans = await _context.WorkoutPlans
+                .Where(wp => wp.UserId == user.Id)
                 .OrderByDescending(wp => wp.CreatedAt)
                 .Select(wp => new WorkoutPlanDto
                 {
@@ -39,10 +55,16 @@ namespace WorkoutREST.Api.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<WorkoutPlanDto>> GetWorkoutPlan(int id)
         {
-            var plan = await _context.WorkoutPlans.FindAsync(id);
-            if (plan == null) return NotFound(new { error = "Workout plan not found" });
+            var user = await GetUser();
+            if (user == null) return Unauthorized();
 
-            var dto = new WorkoutPlanDto
+            var plan = await _context.WorkoutPlans
+                .Where(wp => wp.Id == id && wp.UserId == user.Id)
+                .FirstOrDefaultAsync();
+
+            if (plan == null) return NotFound();
+
+            return Ok(new WorkoutPlanDto
             {
                 Id = plan.Id,
                 Name = plan.Name,
@@ -50,113 +72,83 @@ namespace WorkoutREST.Api.Controllers
                 ExerciseIds = plan.ExerciseIds,
                 CreatedAt = plan.CreatedAt,
                 IsFavorite = plan.IsFavorite
-            };
-
-            return Ok(dto);
-        }
-
-        [HttpGet("{id}/details")]
-        public async Task<ActionResult> GetWorkoutPlanDetails(int id)
-        {
-            var plan = await _context.WorkoutPlans.FindAsync(id);
-            if (plan == null) return NotFound(new { error = "Workout plan not found" });
-
-            var exercises = new List<ExerciseDto>();
-
-            foreach (var exerciseId in plan.ExerciseIds)
-            {
-                var exercise = await _context.Exercises
-                    .Where(e => e.Id == exerciseId)
-                    .Select(e => new ExerciseDto
-                    {
-                        Id = e.Id,
-                        Name = e.Name,
-                        Category = e.Category,
-                        Intensity = e.Intensity,
-                        Weight = e.Weight,
-                        Reps = e.Reps,
-                        Sets = e.Sets,
-                        Time = e.Time,
-                        Description = e.Description,
-                        Comments = e.Comments
-                    })
-                    .FirstOrDefaultAsync();
-
-                if (exercise != null)
-                {
-                    exercises.Add(exercise);
-                }
-            }
-
-            var result = new
-            {
-                Id = plan.Id,
-                Name = plan.Name,
-                Exercises = exercises
-            };
-
-            return Ok(result);
+            });
         }
 
         [HttpPost]
         public async Task<ActionResult> CreateWorkoutPlan([FromBody] WorkoutPlanDto dto)
         {
-            if (!ModelState.IsValid) return BadRequest(ModelState);
+            var user = await GetUser();
+            if (user == null) return Unauthorized();
 
             var plan = new WorkoutPlan
             {
                 Name = dto.Name,
                 Description = dto.Description,
                 ExerciseIds = dto.ExerciseIds,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateTime.UtcNow,
+                UserId = user.Id
             };
 
             _context.WorkoutPlans.Add(plan);
             await _context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetWorkoutPlan), new { id = plan.Id }, dto);
+            return Ok(new { id = plan.Id });
         }
 
         [HttpPut("{id}")]
         public async Task<ActionResult> UpdateWorkoutPlan(int id, [FromBody] WorkoutPlanDto dto)
         {
-            var plan = await _context.WorkoutPlans.FindAsync(id);
-            if (plan == null) return NotFound(new { error = "Workout plan not found" });
+            var user = await GetUser();
+            if (user == null) return Unauthorized();
+
+            var plan = await _context.WorkoutPlans
+                .Where(wp => wp.Id == id && wp.UserId == user.Id)
+                .FirstOrDefaultAsync();
+
+            if (plan == null) return NotFound();
 
             plan.Name = dto.Name;
             plan.Description = dto.Description;
             plan.ExerciseIds = dto.ExerciseIds;
 
-            _context.WorkoutPlans.Update(plan);
             await _context.SaveChangesAsync();
-
-            return Ok(new { message = "Workout plan updated successfully" });
+            return Ok();
         }
 
         [HttpDelete("{id}")]
         public async Task<ActionResult> DeleteWorkoutPlan(int id)
         {
-            var plan = await _context.WorkoutPlans.FindAsync(id);
-            if (plan == null) return NotFound(new { error = "Workout plan not found" });
+            var user = await GetUser();
+            if (user == null) return Unauthorized();
+
+            var plan = await _context.WorkoutPlans
+                .Where(wp => wp.Id == id && wp.UserId == user.Id)
+                .FirstOrDefaultAsync();
+
+            if (plan == null) return NotFound();
 
             _context.WorkoutPlans.Remove(plan);
             await _context.SaveChangesAsync();
-
-            return Ok(new { message = "Workout plan deleted successfully" });
+            return Ok();
         }
 
         [HttpPatch("{id}/favorite")]
         public async Task<ActionResult> ToggleFavorite(int id)
         {
-            var plan = await _context.WorkoutPlans.FindAsync(id);
-            if (plan == null) return NotFound(new { error = "Workout plan not found" });
+            var user = await GetUser();
+            if (user == null) return Unauthorized();
+
+            var plan = await _context.WorkoutPlans
+                .Where(wp => wp.Id == id && wp.UserId == user.Id)
+                .FirstOrDefaultAsync();
+
+            if (plan == null) return NotFound();
 
             plan.IsFavorite = !plan.IsFavorite;
-
-            _context.WorkoutPlans.Update(plan);
             await _context.SaveChangesAsync();
 
-            return Ok(new { message = "Favorite status updated", isFavorite = plan.IsFavorite });
+            return Ok(new { isFavorite = plan.IsFavorite });
         }
     }
 }

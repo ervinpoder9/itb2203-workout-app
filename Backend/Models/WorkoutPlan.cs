@@ -8,5 +8,8 @@ namespace WorkoutREST.Models
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public List<int> ExerciseIds { get; set; } = new();
         public bool IsFavorite { get; set; } = false;
+        public int UserId { get; set; }
+        public AppUser User { get; set; }
+
     }
 }

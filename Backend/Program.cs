@@ -34,7 +34,26 @@ builder.Services
             ClockSkew = TimeSpan.Zero,
             ValidIssuer = builder.Configuration["Jwt:Issuer"],
             ValidAudience = builder.Configuration["Jwt:Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+            NameClaimType = ClaimTypes.Name,
+            RoleClaimType = ClaimTypes.Role
+        };
+
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = context =>
+            {
+                var identity = context.Principal?.Identity as ClaimsIdentity;
+                var userIdClaim = identity?.FindFirst("userId");
+                if (userIdClaim != null)
+                {
+                    identity.AddClaim(
+                        new Claim(ClaimTypes.NameIdentifier, userIdClaim.Value)
+                    );
+                }
+
+                return Task.CompletedTask;
+            }
         };
     });
 
