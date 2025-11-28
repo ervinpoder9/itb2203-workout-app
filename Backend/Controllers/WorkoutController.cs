@@ -1,16 +1,18 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using WorkoutREST.Data;
 using WorkoutREST.Models;
 using WorkoutREST.DTOs;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+
 
 namespace WorkoutREST.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+
     public class WorkoutController : ControllerBase
     {
         private readonly AppDbContext _context;
@@ -20,10 +22,23 @@ namespace WorkoutREST.Api.Controllers
             _context = context;
         }
 
+        private async Task<AppUser?> GetUser()
+        {
+            var idClaim = User.FindFirst("userId")?.Value;
+            if (idClaim == null) return null;
+
+            var userId = int.Parse(idClaim);
+            return await _context.Users.FirstOrDefaultAsync(u => u.Id == userId);
+        }
+
         [HttpGet]
         public async Task<ActionResult<IEnumerable<object>>> GetWorkouts()
         {
+            var user = await GetUser();
+            if (user == null) return Unauthorized();
+
             var workouts = await _context.Workouts
+                .Where(w => w.UserId == user.Id)
                 .Include(w => w.Exercises)
                 .OrderByDescending(w => w.Date)
                 .Select(w => new
@@ -48,9 +63,12 @@ namespace WorkoutREST.Api.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<object>> GetWorkoutById(int id)
         {
+            var user = await GetUser();
+            if (user == null) return Unauthorized();
+
             var workout = await _context.Workouts
+                .Where(w => w.Id == id && w.UserId == user.Id)
                 .Include(w => w.Exercises)
-                .Where(w => w.Id == id)
                 .Select(w => new
                 {
                     w.Id,
@@ -76,19 +94,21 @@ namespace WorkoutREST.Api.Controllers
         [HttpPost]
         public async Task<ActionResult> CreateWorkout([FromBody] WorkoutDto dto)
         {
-            if (dto == null || dto.Exercises == null || !dto.Exercises.Any())
-                return BadRequest("Invalid workout data");
+            var user = await GetUser();
+            if (user == null) return Unauthorized();
 
             var workout = new Workout
             {
-                Date = System.DateTime.UtcNow,
+                Date = DateTime.UtcNow,
+                UserId = user.Id,
                 Exercises = dto.Exercises.Select(e => new Exercise
                 {
                     Name = e.Name ?? "",
                     Weight = e.Weight ?? "",
                     Reps = e.Reps ?? "",
                     Sets = e.Sets ?? "",
-                    Time = e.Time ?? ""
+                    Time = e.Time ?? "",
+                    UserId = user.Id
                 }).ToList()
             };
 
@@ -101,7 +121,14 @@ namespace WorkoutREST.Api.Controllers
         [HttpPatch("{id}")]
         public async Task<ActionResult> UpdateWorkout(int id, [FromBody] WorkoutDto dto)
         {
-            var workout = await _context.Workouts.Include(w => w.Exercises).FirstOrDefaultAsync(w => w.Id == id);
+            var user = await GetUser();
+            if (user == null) return Unauthorized();
+
+            var workout = await _context.Workouts
+                .Include(w => w.Exercises)
+                .Where(w => w.Id == id && w.UserId == user.Id)
+                .FirstOrDefaultAsync();
+
             if (workout == null)
                 return NotFound("Workout not found");
 
@@ -116,7 +143,8 @@ namespace WorkoutREST.Api.Controllers
                 Weight = e.Weight ?? "",
                 Reps = e.Reps ?? "",
                 Sets = e.Sets ?? "",
-                Time = e.Time ?? ""
+                Time = e.Time ?? "",
+                UserId = user.Id
             }).ToList();
 
             await _context.SaveChangesAsync();
@@ -126,9 +154,13 @@ namespace WorkoutREST.Api.Controllers
         [HttpDelete("{id}")]
         public async Task<ActionResult> DeleteWorkout(int id)
         {
+            var user = await GetUser();
+            if (user == null) return Unauthorized();
+
             var workout = await _context.Workouts
                 .Include(w => w.Exercises)
-                .FirstOrDefaultAsync(w => w.Id == id);
+                .Where(w => w.Id == id && w.UserId == user.Id)
+                .FirstOrDefaultAsync();
 
             if (workout == null)
                 return NotFound("Workout not found");
@@ -142,7 +174,11 @@ namespace WorkoutREST.Api.Controllers
         [HttpGet("recent")]
         public async Task<IActionResult> GetRecentWorkouts()
         {
+            var user = await GetUser();
+            if (user == null) return Unauthorized();
+
             var workouts = await _context.Workouts
+                .Where(w => w.UserId == user.Id)
                 .Include(w => w.Exercises)
                 .OrderByDescending(w => w.Date)
                 .Take(7)

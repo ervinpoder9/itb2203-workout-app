@@ -167,6 +167,8 @@ import type { Exercise } from "@/stores/exercises"
 import { ExerciseCategory, ExerciseIntensity } from "@/stores/exercises"
 
 const router = useRouter()
+const { $api } = useNuxtApp()
+
 const exercises = ref<Exercise[]>([])
 const selectedExercise = ref<Exercise | null>(null)
 const selectedCategory = ref("")
@@ -205,29 +207,23 @@ function editExercise(id: number) {
 
 async function deleteExercise(id: number) {
   try {
-    const res = await fetch(`http://localhost:5055/api/exercises/${id}`, { method: "DELETE" })
-    if (!res.ok) {
-      const errorData = await res.json()
-      console.error("Failed to delete exercise:", errorData)
-      return
-    }
+    await $api(`/api/exercises/${id}`, {
+      method: "DELETE"
+    })
+
     exercises.value = exercises.value.filter(e => e.id !== id)
   } catch (err) {
-    console.error("Network error:", err)
+    console.error("Failed to delete exercise:", err)
   }
 }
 
 async function loadExercises() {
   try {
-    const res = await fetch("http://localhost:5055/api/exercises")
-    if (!res.ok) throw new Error("Failed to fetch exercises")
-    exercises.value = await res.json()
+    exercises.value = await $api("/api/exercises")
   } catch (err) {
     console.error("Error loading exercises:", err)
   }
 }
 
-onMounted(() => {
-  loadExercises()
-})
+onMounted(loadExercises)
 </script>

@@ -28,24 +28,30 @@ export const useActiveWorkoutStore = defineStore('activeWorkout', () => {
     }
   }
 
-  watch(workoutExercises, (val) => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('activeWorkout', JSON.stringify(val))
-    }
-  }, { deep: true })
+  watch(
+    workoutExercises,
+    (val) => {
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('activeWorkout', JSON.stringify(val))
+      }
+    },
+    { deep: true }
+  )
 
   function addExercise(exercise: Partial<Exercise>) {
-  workoutExercises.value.push({
-    exercise: {
-      id: exercise.id!,
-      name: exercise.name!,
-      category: exercise.category || '',
-      intensity: exercise.intensity || ''
-    } as Exercise,
-    sets: [{ weight: '', reps: '', time: '' }],
-    instanceId: Date.now() + Math.random()
-  })
-}
+    if (!exercise.id || !exercise.name) return
+
+    workoutExercises.value.push({
+      exercise: {
+        id: exercise.id,
+        name: exercise.name,
+        category: exercise.category ?? '',
+        intensity: exercise.intensity ?? '',
+      } as Exercise,
+      sets: [{ weight: '', reps: '', time: '' }],
+      instanceId: Date.now() + Math.random(),
+    })
+  }
 
   function removeExercise(index: number) {
     workoutExercises.value.splice(index, 1)
@@ -76,6 +82,6 @@ export const useActiveWorkoutStore = defineStore('activeWorkout', () => {
     removeExercise,
     addSet,
     removeSet,
-    discardWorkout
+    discardWorkout,
   }
 })

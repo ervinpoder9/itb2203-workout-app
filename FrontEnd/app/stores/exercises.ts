@@ -33,13 +33,15 @@ export const useWorkoutStore = defineStore("workout", () => {
   const nextId = ref(5)
 
   const fetchExercises = async () => {
-    try {
-      const response = await $fetch<Exercise[]>("http://localhost:5055/api/exercises")
-      exercises.value = response
-    } catch (error) {
-      console.error("Failed to fetch exercises:", error)
-    }
+  try {
+    const { $api } = useNuxtApp()
+    const response = await $api<Exercise[]>("/api/exercises")
+    exercises.value = response
+  } catch (error) {
+    console.error("Failed to fetch exercises:", error)
   }
+}
+
 
   const addExercise = (exercise: Omit<Exercise, "id"> & { id?: number }) => {
   exercises.value.push({

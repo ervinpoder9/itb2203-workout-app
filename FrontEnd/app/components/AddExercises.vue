@@ -93,12 +93,13 @@ import { useRouter } from "vue-router"
 import { ExerciseCategory, ExerciseIntensity, type Exercise } from "@/stores/exercises"
 import type { FormError, FormErrorEvent } from "@nuxt/ui"
 
+const router = useRouter()
+const { $api } = useNuxtApp()
+
 type ExerciseFormState = Exercise & {
   intensity: string | null
   category: ExerciseCategory | null
 }
-
-const router = useRouter()
 
 const state = reactive<ExerciseFormState>({
   id: 0,
@@ -110,12 +111,12 @@ const state = reactive<ExerciseFormState>({
   time: "",
   comments: "",
   category: null,
-  intensity: null,
+  intensity: null
 })
 
 const categoryOptions = Object.values(ExerciseCategory).map((label) => ({
   label,
-  value: label,
+  value: label
 }))
 
 const intensityOptions = Object.values(ExerciseIntensity)
@@ -138,28 +139,19 @@ async function onSubmit() {
       weight: state.weight,
       description: state.description,
       comments: state.comments,
-      category: state.category || null,
-      intensity: state.intensity || null,
+      category: state.category,
+      intensity: state.intensity
     }
 
-    const response = await fetch("http://localhost:5055/api/exercises", {
+    await $api("/api/exercises", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(dto),
+      body: dto
     })
 
-    if (!response.ok) {
-      const errorData = await response.json()
-      console.error("Failed to save exercise:", errorData)
-      alert("Failed to save exercise.")
-      return
-    }
-
-    await response.json()
     router.back()
   } catch (err) {
     console.error("Error submitting exercise:", err)
-    alert("Network error. Could not save exercise.")
+    alert("Failed to save exercise.")
   }
 }
 

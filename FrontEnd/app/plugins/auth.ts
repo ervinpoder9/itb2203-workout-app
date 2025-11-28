@@ -1,18 +1,23 @@
-import type { NitroFetchOptions } from 'nitropack'
-
 export default defineNuxtPlugin(() => {
+  const api = $fetch.create({
+    baseURL: "http://localhost:5055",
+
+    onRequest({ options }) {
+      if (typeof window === "undefined") return
+
+      const token = localStorage.getItem("token")
+      if (!token) return
+      const headers = new Headers(options.headers || {})
+
+      headers.set("Authorization", `Bearer ${token}`)
+
+      options.headers = headers
+    }
+  })
+
   return {
     provide: {
-      apiFetch: (url: string, options: NitroFetchOptions<string> = {}) => {
-        const token = localStorage.getItem('token')
-        if (token) {
-          options.headers = {
-            ...(options.headers || {}),
-            Authorization: `Bearer ${token}`
-          }
-        }
-        return $fetch(url, options)
-      }
+      api
     }
   }
 })
