@@ -139,6 +139,8 @@ import { useRoute, useRouter } from "vue-router"
 import LogoutButton from "~/components/LogoutButton.vue"
 import { ExerciseCategory, ExerciseIntensity } from "@/stores/exercises"
 
+definePageMeta({ middleware: 'auth' })
+
 type ExerciseFormState = {
   id: number
   name: string

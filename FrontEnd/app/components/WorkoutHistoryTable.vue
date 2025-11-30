@@ -157,7 +157,8 @@ const selectedSession = ref<WorkoutSession | null>(null)
 onMounted(fetchWorkouts)
 
 async function fetchWorkouts() {
-  const data = await $fetch<any[]>('http://localhost:5055/api/workout')
+  const { $api } = useNuxtApp()
+  const data = await $api<any[]>('/api/workout')
   sessions.value = data.map(workout => ({
     id: workout.id,
     date: workout.date,
@@ -210,10 +211,12 @@ async function saveAsPlan(session: WorkoutSession) {
 }
 
 async function deleteWorkout(id: number) {
+  const { $api } = useNuxtApp()
   if (!confirm('Are you sure you want to delete this workout?')) return
-  await $fetch(`http://localhost:5055/api/workout/${id}`, { method: 'DELETE' })
+  await $api(`/api/workout/${id}`, { method: 'DELETE' })
   sessions.value = sessions.value.filter(s => s.id !== id)
 }
+
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('et-EE')

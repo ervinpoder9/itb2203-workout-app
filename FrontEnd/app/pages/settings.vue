@@ -106,6 +106,8 @@
 import { ref } from 'vue'
 import { navigateTo } from '#app'
 
+definePageMeta({ middleware: 'auth' })
+
 const weeklyGoal = ref(Number(localStorage.getItem('weeklyGoal')) || 5)
 const oldPassword = ref('')
 const newPassword = ref('')
@@ -145,29 +147,15 @@ const changePassword = async () => {
   if (!validatePasswords()) return
 
   try {
-    const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null
+    const { $api } = useNuxtApp()
 
-    if (!token) {
-      passwordError.value = 'You must be logged in to change password.'
-      return
-    }
-
-    const res = await fetch('http://localhost:5055/api/auth/change-password', {
+    await $api('/api/auth/change-password', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
+      body: {
         oldPassword: oldPassword.value,
-        newPassword: newPassword.value,
-      }),
+        newPassword: newPassword.value
+      }
     })
-
-    if (!res.ok) {
-      const msg = await res.text()
-      throw new Error(msg || 'Failed to update password.')
-    }
 
     passwordSuccess.value = true
     passwordError.value = ''
@@ -176,7 +164,9 @@ const changePassword = async () => {
     confirmPassword.value = ''
   } catch (err: any) {
     console.error('Password update failed:', err)
-    passwordError.value = err.message || 'Failed to update password.'
+    passwordError.value = err?.data || 'Failed to update password.'
   }
 }
+
+
 </script>

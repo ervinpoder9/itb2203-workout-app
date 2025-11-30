@@ -75,6 +75,37 @@ namespace WorkoutREST.Api.Controllers
             });
         }
 
+        [HttpGet("{id}/details")]
+        public async Task<ActionResult> GetWorkoutPlanDetails(int id)
+        {
+            var user = await GetUser();
+            if (user == null) return Unauthorized();
+
+            var plan = await _context.WorkoutPlans
+                .Where(wp => wp.Id == id && wp.UserId == user.Id)
+                .FirstOrDefaultAsync();
+
+            if (plan == null) return NotFound();
+
+            var exercises = await _context.Exercises
+                .Where(e => plan.ExerciseIds.Contains(e.Id) && e.UserId == user.Id)
+                .Select(e => new
+                {
+                    e.Id,
+                    e.Name,
+                    e.Category,
+                    e.Intensity
+                })
+                .ToListAsync();
+
+            return Ok(new
+            {
+                id = plan.Id,
+                name = plan.Name,
+                exercises
+            });
+        }
+
         [HttpPost]
         public async Task<ActionResult> CreateWorkoutPlan([FromBody] WorkoutPlanDto dto)
         {

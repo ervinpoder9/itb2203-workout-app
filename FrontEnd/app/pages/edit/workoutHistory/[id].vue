@@ -30,6 +30,8 @@
 import { useRoute, navigateTo } from '#app'
 import workoutBuilderEdit from '@/components/workoutBuilderEdit.vue'
 
+definePageMeta({ middleware: 'auth' })
+
 interface SetEntry { reps: string; weight: string; time: string }
 interface ExerciseEntry { id: number; name: string; sets: SetEntry[] }
 interface WorkoutSession { id: number; date: string; exercises: ExerciseEntry[] }

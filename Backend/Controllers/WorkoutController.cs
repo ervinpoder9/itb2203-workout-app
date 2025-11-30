@@ -92,31 +92,37 @@ namespace WorkoutREST.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> CreateWorkout([FromBody] WorkoutDto dto)
+public async Task<ActionResult> CreateWorkout([FromBody] WorkoutDto dto)
+{
+    var user = await GetUser();
+    if (user == null) return Unauthorized();
+
+    var workout = new Workout
+    {
+        Date = DateTime.UtcNow,
+        UserId = user.Id,
+        Exercises = new List<Exercise>()
+    };
+
+    foreach (var e in dto.Exercises)
+    {
+        workout.Exercises.Add(new Exercise
         {
-            var user = await GetUser();
-            if (user == null) return Unauthorized();
+            Name = e.Name ?? "",
+            Weight = e.Weight ?? "",
+            Reps = e.Reps ?? "",
+            Sets = "",
+            Time = e.Time ?? "",
+            UserId = user.Id,
+        });
+    }
 
-            var workout = new Workout
-            {
-                Date = DateTime.UtcNow,
-                UserId = user.Id,
-                Exercises = dto.Exercises.Select(e => new Exercise
-                {
-                    Name = e.Name ?? "",
-                    Weight = e.Weight ?? "",
-                    Reps = e.Reps ?? "",
-                    Sets = e.Sets ?? "",
-                    Time = e.Time ?? "",
-                    UserId = user.Id
-                }).ToList()
-            };
+    _context.Workouts.Add(workout);
+    await _context.SaveChangesAsync();
 
-            _context.Workouts.Add(workout);
-            await _context.SaveChangesAsync();
+    return Ok(new { message = "Workout saved successfully", workoutId = workout.Id });
+}
 
-            return Ok(new { message = "Workout saved successfully", workoutId = workout.Id });
-        }
 
         [HttpPatch("{id}")]
         public async Task<ActionResult> UpdateWorkout(int id, [FromBody] WorkoutDto dto)
@@ -142,9 +148,9 @@ namespace WorkoutREST.Api.Controllers
                 Name = e.Name ?? "",
                 Weight = e.Weight ?? "",
                 Reps = e.Reps ?? "",
-                Sets = e.Sets ?? "",
+                Sets =  "",
                 Time = e.Time ?? "",
-                UserId = user.Id
+                UserId = user.Id,
             }).ToList();
 
             await _context.SaveChangesAsync();

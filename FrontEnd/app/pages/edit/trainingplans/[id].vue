@@ -41,6 +41,8 @@ import { useTrainingplanStore } from "@/stores/trainingplans"
 import type { Trainingplan } from "@/stores/trainingplans"
 import type { FormError } from "@nuxt/ui"
 
+definePageMeta({ middleware: 'auth' })
+
 const route = useRoute()
 const router = useRouter()
 const { getTrainingplanById, updateTrainingplan } = useTrainingplanStore()

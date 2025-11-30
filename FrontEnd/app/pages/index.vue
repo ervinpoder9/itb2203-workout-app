@@ -122,9 +122,10 @@ const toggleMode = () => {
 
 const login = async (): Promise<void> => {
   try {
-    const res: { token: string } = await $fetch('http://localhost:5055/api/auth/login', {
+    const { $api } = useNuxtApp()
+    const res: any = await $api('/api/auth/login', {
       method: 'POST',
-      body: { username: state.username, password: state.password },
+      body: { username: state.username, password: state.password }
     })
 
     if (typeof window !== 'undefined' && res.token) {
@@ -134,14 +135,15 @@ const login = async (): Promise<void> => {
     await router.push('/dashboard')
   } catch (err: unknown) {
     console.error(err)
-    const fetchErr = err as { data?: string }
+    const fetchErr = err as any
     errorMessage.value = fetchErr?.data || 'Login failed. Please check your credentials.'
   }
 }
 
 const register = async (): Promise<void> => {
   try {
-    await $fetch('http://localhost:5055/api/auth/register', {
+    const { $api } = useNuxtApp()
+    await $api('/api/auth/register', {
       method: 'POST',
       body: { username: state.username, password: state.password }
     })
@@ -152,4 +154,5 @@ const register = async (): Promise<void> => {
     errorMessage.value = 'Registration failed. Try again.'
   }
 }
+
 </script>

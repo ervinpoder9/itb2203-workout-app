@@ -113,6 +113,8 @@ import { useWorkoutStore, ExerciseCategory, ExerciseIntensity } from '@/stores/e
 import { useActiveWorkoutStore } from '~/stores/activeWorkout'
 import { useRouter } from 'vue-router'
 
+definePageMeta({ middleware: 'auth' })
+
 const workoutStore = useWorkoutStore()
 const activeWorkout = useActiveWorkoutStore()
 const router = useRouter()
@@ -133,18 +135,12 @@ const intensityOptions = Object.values(ExerciseIntensity).map(label => ({ label,
 const plans = ref<{ id: number; name: string; createdAt: string }[]>([])
 
 onMounted(async () => {
+  const { $api } = useNuxtApp()
   await workoutStore.fetchExercises()
-  try {
-    const response = await $fetch<{ id: number; name: string; createdAt: string }[]>('http://localhost:5055/api/workoutplans')
-    plans.value = response
-  } catch {
-    plans.value = Array.from({ length: 5 }).map((_, i) => ({
-      id: i + 1,
-      name: `Workout Plan ${i + 1}`,
-      createdAt: new Date().toISOString()
-    }))
-  }
+  const response: any = await $api('/api/workoutplans')
+  plans.value = response
 })
+
 
 const availableExercises = computed(() => {
   let filtered = workoutStore.exercises
@@ -207,56 +203,40 @@ function selectPlan(plan: { id: number; name: string }) {
 
 async function startSelectedPlan() {
   if (!selectedPlanId.value) return
-  try {
-    const response = await $fetch<{ id: number; name: string; exercises: any[] }>(
-      `http://localhost:5055/api/workoutplans/${selectedPlanId.value}/details`
-    )
-    response.exercises.forEach(exercise => {
-      activeWorkout.addExercise(exercise)
-    })
-    alert(`✅ Loaded ${response.exercises.length} exercises from plan: ${response.name}`)
-  } catch (error) {
-    console.error(error)
-    alert('Failed to load plan exercises.')
-  }
+  const { $api } = useNuxtApp()
+  const response: any = await $api(`/api/workoutplans/${selectedPlanId.value}/details`)
+  response.exercises.forEach((ex: any) => activeWorkout.addExercise(ex))
 }
+
 
 function discardWorkout() {
   if (confirm('Discard current workout?')) activeWorkout.discardWorkout()
 }
 
 async function saveWorkout() {
-  if (activeWorkout.workoutExercises.length === 0) {
-    alert('Please add at least one exercise to the workout.')
-    return
+  if (activeWorkout.workoutExercises.length === 0) return
+  for (const workoutEx of activeWorkout.workoutExercises)
+    if (workoutEx.sets.length === 0) return
+
+  const workoutData = {
+    date: new Date().toISOString(),
+    exercises: activeWorkout.workoutExercises.map(workoutEx => ({
+      id: workoutEx.exercise.id,
+      name: workoutEx.exercise.name,
+      weight: workoutEx.sets.map(s => s.weight || '').join(','),
+      reps: workoutEx.sets.map(s => s.reps || '').join(','),
+      time: workoutEx.sets.map(s => s.time || '').join(',')
+    }))
   }
-  for (const workoutEx of activeWorkout.workoutExercises) {
-    if (workoutEx.sets.length === 0) {
-      alert('Each exercise must have at least one set.')
-      return
-    }
-  }
-  try {
-    const workoutData = {
-      date: new Date().toISOString(),
-      exercises: activeWorkout.workoutExercises.map(workoutEx => ({
-        id: workoutEx.exercise.id,
-        name: workoutEx.exercise.name,
-        weight: workoutEx.sets.map(s => s.weight || '').join(','),
-        reps: workoutEx.sets.map(s => s.reps || '').join(','),
-        time: workoutEx.sets.map(s => s.time || '').join(',')
-      }))
-    }
-    await $fetch('http://localhost:5055/api/workout', {
-      method: 'POST',
-      body: workoutData
-    })
-    alert('✅ Workout saved successfully!')
-    activeWorkout.discardWorkout()
-    router.push('/workouthistory')
-  } catch (error) {
-    console.error(error)
-    alert('Failed to save workout. Please try again.')
-  }
+
+  const { $api } = useNuxtApp()
+  await $api('/api/workout', {
+    method: 'POST',
+    body: workoutData
+  })
+
+  activeWorkout.discardWorkout()
+  router.push('/workouthistory')
 }
+
 </script>

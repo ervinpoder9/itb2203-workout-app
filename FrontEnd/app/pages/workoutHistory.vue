@@ -26,4 +26,5 @@ import LogoutButton from '~/components/LogoutButton.vue'
 import WorkoutHistoryTable from '~/components/WorkoutHistoryTable.vue'
 
 definePageMeta({ middleware: 'auth' })
+
 </script>

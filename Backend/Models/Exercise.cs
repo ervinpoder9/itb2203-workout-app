@@ -15,6 +15,6 @@ namespace WorkoutREST.Models
         public int? WorkoutId { get; set; }
         public Workout? Workout { get; set; }
         public int UserId { get; set; }
-        public AppUser User { get; set; }
+        public AppUser? User { get; set; }
     }
 }

@@ -218,7 +218,6 @@ const workoutsDone = ref(0)
 const weeklyGoal = ref(5)
 const favoritePlans = ref<any[]>([])
 const recentWorkouts = ref<any[]>([])
-
 const exercises = ref<any[]>([])
 const trainingPlans = ref<any[]>([])
 
@@ -237,9 +236,10 @@ const progressColor = computed(() => {
   return 'bg-gradient-to-r from-green-500 to-green-600'
 })
 
+definePageMeta({ middleware: 'auth' })
+
 const formatDate = (d: string) => new Date(d).toLocaleDateString('et-EE')
-const formatTime = (d: string) =>
-  new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+const formatTime = (d: string) => new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
 const getStartOfWeek = (date: Date) => {
   const d = new Date(date)
@@ -257,6 +257,7 @@ const getEndOfWeek = (startOfWeek: Date) => {
 
 onMounted(async () => {
   try {
+    const { $api } = useNuxtApp()
     const token = localStorage.getItem('token')
 
     if (!token) {
@@ -264,14 +265,9 @@ onMounted(async () => {
       return
     }
 
-    const userRes = await fetch('http://localhost:5055/api/auth/me', {
-      headers: { Authorization: `Bearer ${token}` }
-    })
-
-    if (userRes.ok) {
-      const user = await userRes.json()
-      username.value = user.username || "User"
-
+    const userRes: any = await $api('/api/auth/me')
+    if (userRes) {
+      username.value = userRes.username || "User"
       localStorage.setItem('username', username.value)
     } else {
       username.value = 'User'
@@ -280,16 +276,15 @@ onMounted(async () => {
     const storedGoal = localStorage.getItem('weeklyGoal')
     if (storedGoal) weeklyGoal.value = Number(storedGoal)
 
-    const planRes = await fetch('http://localhost:5055/api/workoutplans')
-    if (planRes.ok) {
-      const allPlans = await planRes.json()
-      trainingPlans.value = allPlans
-      favoritePlans.value = allPlans.filter((plan: any) => plan.isFavorite).slice(0, 5)
+    const planRes: any = await $api('/api/workoutplans')
+    if (planRes) {
+      trainingPlans.value = planRes
+      favoritePlans.value = planRes.filter((plan: any) => plan.isFavorite).slice(0, 5)
     }
 
-    const workoutsRes = await fetch('http://localhost:5055/api/workout')
-    if (workoutsRes.ok) {
-      const allWorkouts = await workoutsRes.json()
+    const workoutsRes: any = await $api('/api/workout')
+    if (workoutsRes) {
+      const allWorkouts = workoutsRes
       recentWorkouts.value = allWorkouts.slice(0, 7)
 
       const now = new Date()
@@ -304,38 +299,13 @@ onMounted(async () => {
       workoutsDone.value = workoutsThisWeek.length
     }
 
-    const exRes = await fetch('http://localhost:5055/api/exercises')
-    if (exRes.ok) exercises.value = await exRes.json()
+    const exRes: any = await $api('/api/exercises')
+    if (exRes) exercises.value = exRes
 
   } catch (err) {
     console.error("Failed to load dashboard", err)
   }
 })
-    const storedGoal = localStorage.getItem('weeklyGoal')
-    if (storedGoal) weeklyGoal.value = Number(storedGoal)
-
-    const planRes = await fetch('http://localhost:5055/api/workoutplans')
-    if (planRes.ok) {
-      const allPlans = await planRes.json()
-      trainingPlans.value = allPlans
-      favoritePlans.value = allPlans.filter((plan: any) => plan.isFavorite).slice(0, 5)
-    }
-
-    const workoutsRes = await fetch('http://localhost:5055/api/workout')
-    if (workoutsRes.ok) {
-      const allWorkouts = await workoutsRes.json()
-      recentWorkouts.value = allWorkouts.slice(0, 7)
-    }
-
-    const statsRes = await fetch('http://localhost:5055/api/stats/weekly')
-    if (statsRes.ok) {
-      const stats = await statsRes.json()
-      workoutsDone.value = stats.completed
-      if (!storedGoal) weeklyGoal.value = stats.goal
-    }
-
-    const exRes = await fetch('http://localhost:5055/api/exercises')
-    if (exRes.ok) exercises.value = await exRes.json()
 
 const startWorkout = () => navigateTo('/StartWorkout')
 const viewHistory = () => navigateTo('/workoutHistory')

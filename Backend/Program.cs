@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using System.Security.Claims;
+using System.IdentityModel.Tokens.Jwt;
 using WorkoutREST.Data;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -44,12 +45,11 @@ builder.Services
             OnTokenValidated = context =>
             {
                 var identity = context.Principal?.Identity as ClaimsIdentity;
-                var userIdClaim = identity?.FindFirst("userId");
-                if (userIdClaim != null)
+                var sub = identity?.FindFirst(JwtRegisteredClaimNames.Sub);
+
+                if (sub != null)
                 {
-                    identity.AddClaim(
-                        new Claim(ClaimTypes.NameIdentifier, userIdClaim.Value)
-                    );
+                    identity.AddClaim(new Claim(ClaimTypes.NameIdentifier, sub.Value));
                 }
 
                 return Task.CompletedTask;
@@ -67,4 +67,5 @@ app.UseCors("MyPolicy");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+
 app.Run();

@@ -13,8 +13,8 @@ using WorkoutREST.Data;
 namespace WorkoutREST.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20251128093146_UserOwnedWorkoutsExercises")]
-    partial class UserOwnedWorkoutsExercises
+    [Migration("20251130151909_Init")]
+    partial class Init
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -147,7 +147,12 @@ namespace WorkoutREST.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("WorkoutPlans");
                 });
@@ -170,6 +175,17 @@ namespace WorkoutREST.Migrations
                 });
 
             modelBuilder.Entity("WorkoutREST.Models.Workout", b =>
+                {
+                    b.HasOne("AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("WorkoutREST.Models.WorkoutPlan", b =>
                 {
                     b.HasOne("AppUser", "User")
                         .WithMany()

@@ -121,6 +121,9 @@ import { ref, onMounted } from "vue"
 import { useTrainingplanStore } from "@/stores/trainingplans"
 import { useWorkoutStore } from "@/stores/exercises"
 
+definePageMeta({ middleware: 'auth' })
+
+
 const searchQuery = ref('')
 const trainingPlanStore = useTrainingplanStore()
 const workoutStore = useWorkoutStore()

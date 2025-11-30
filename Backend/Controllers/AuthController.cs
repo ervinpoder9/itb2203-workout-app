@@ -77,12 +77,13 @@ public class AuthController : ControllerBase
 }
 
 
+
     [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
     [HttpGet("me")]
     public IActionResult Me()
     {
         var username = User.Identity?.Name;
-        var userId = User.FindFirst("userId")?.Value;
+        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
         return Ok(new { username, userId });
     }

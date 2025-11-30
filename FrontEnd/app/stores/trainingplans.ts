@@ -11,13 +11,13 @@ export interface Trainingplan {
   isFavorite?: boolean
 }
 
-export interface TrainingplanDto {
+interface WorkoutPlanApiDto {
   id: number
   name: string
-  description: string
+  description?: string
   exerciseIds: number[]
-  createdAt: string
-  isFavorite: boolean
+  createdAt?: string
+  isFavorite?: boolean
 }
 
 export const useTrainingplanStore = defineStore("workoutPlan", () => {
@@ -26,26 +26,26 @@ export const useTrainingplanStore = defineStore("workoutPlan", () => {
 
   const fetchTrainingplans = async () => {
     const { $api } = useNuxtApp()
+    try {
+      const response = await $api<WorkoutPlanApiDto[]>("/api/workoutplans")
 
-    if (exercisesStore.exercises.length === 0)
-      await exercisesStore.fetchExercises()
+      trainingplans.value = response.map(plan => {
+        const mapped = plan.exerciseIds
+          .map(id => exercisesStore.exercises.find(ex => ex.id === id))
+          .filter((ex): ex is Exercise => !!ex)
 
-    const response = await $api<TrainingplanDto[]>("/api/workoutplans")
-
-    trainingplans.value = response.map(plan => {
-      const mappedExercises = plan.exerciseIds
-        .map(id => exercisesStore.exercises.find(ex => ex.id === id))
-        .filter((ex): ex is Exercise => !!ex)
-
-      return {
-        id: plan.id,
-        name: plan.name,
-        description: plan.description,
-        createdAt: plan.createdAt,
-        isFavorite: plan.isFavorite,
-        exercises: mappedExercises
-      }
-    })
+        return {
+          id: plan.id,
+          name: plan.name,
+          description: plan.description,
+          createdAt: plan.createdAt,
+          isFavorite: plan.isFavorite || false,
+          exercises: mapped
+        }
+      })
+    } catch {
+      trainingplans.value = []
+    }
   }
 
   const addTrainingplan = async (trainingplan: {
@@ -57,20 +57,24 @@ export const useTrainingplanStore = defineStore("workoutPlan", () => {
 
     const response = await $api<{ id: number }>("/api/workoutplans", {
       method: "POST",
-      body: trainingplan
+      body: {
+        name: trainingplan.name,
+        description: trainingplan.description || "",
+        exerciseIds: trainingplan.exerciseIds
+      }
     })
 
-    const mappedExercises = trainingplan.exerciseIds
+    const mapped = trainingplan.exerciseIds
       .map(id => exercisesStore.exercises.find(ex => ex.id === id))
       .filter((ex): ex is Exercise => !!ex)
 
     trainingplans.value.push({
       id: response.id,
       name: trainingplan.name,
-      description: trainingplan.description,
+      description: trainingplan.description || "",
       createdAt: new Date().toISOString(),
       isFavorite: false,
-      exercises: mappedExercises
+      exercises: mapped
     })
   }
 
@@ -87,7 +91,7 @@ export const useTrainingplanStore = defineStore("workoutPlan", () => {
       method: "PUT",
       body: {
         name: updated.name,
-        description: updated.description,
+        description: updated.description || "",
         exerciseIds: updated.exercises.map(e => e.id)
       }
     })
@@ -106,13 +110,14 @@ export const useTrainingplanStore = defineStore("workoutPlan", () => {
       { method: "PATCH" }
     )
 
-    const plan = trainingplans.value.find(p => p.id === id)
-    if (plan) {
-      plan.isFavorite = response.isFavorite
+    const index = trainingplans.value.findIndex(p => p.id === id)
+    if (index !== -1) {
+      const plan = trainingplans.value[index]
+      if (plan) plan.isFavorite = response.isFavorite
     }
   }
 
-  const getTrainingplanById = (id: number) => {
+  const getTrainingplanById = (id: number): Trainingplan | undefined => {
     return trainingplans.value.find(plan => plan.id === id)
   }
 
