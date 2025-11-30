@@ -198,17 +198,23 @@ watch(searchQuery, () => { currentPage.value = 1 })
 async function saveAsPlan(session: WorkoutSession) {
   const planName = prompt(`Enter a name for this workout plan (Workout from ${formatDate(session.date)}):`)
   if (!planName) return
+
   const exercises = session.exercises
     .map(ex => workoutStore.exercises.find(e => e.name === ex.name))
     .filter(ex => ex !== undefined)
-  if (exercises.length === 0) return alert('❌ No exercises found.')
+
+  if (exercises.length === 0) return alert('No exercises found.')
+
   await trainingplanStore.addTrainingplan({
     name: planName.trim(),
     description: `Created from workout on ${formatDate(session.date)}`,
-    exercises
+    exerciseIds: exercises.map(e => e.id)
   })
-  alert('✅ Workout plan created successfully!')
+
+  alert('Workout plan created successfully!')
 }
+
+
 
 async function deleteWorkout(id: number) {
   const { $api } = useNuxtApp()

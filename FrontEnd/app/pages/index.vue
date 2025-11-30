@@ -91,10 +91,15 @@
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import type { FormError } from '@nuxt/ui'
+import { useWorkoutStore } from "@/stores/exercises"
+import { useTrainingplanStore } from "@/stores/trainingplans"
 
 const router = useRouter()
 const errorMessage = ref('')
 const isRegistering = ref(false)
+
+const workoutStore = useWorkoutStore()
+const trainingplanStore = useTrainingplanStore()
 
 interface AuthFormState {
   username: string
@@ -128,15 +133,16 @@ const login = async (): Promise<void> => {
       body: { username: state.username, password: state.password }
     })
 
-    if (typeof window !== 'undefined' && res.token) {
+    if (res.token) {
       localStorage.setItem('token', res.token)
     }
+    await workoutStore.fetchExercises()
+    await trainingplanStore.fetchTrainingplans()
 
     await router.push('/dashboard')
-  } catch (err: unknown) {
+  } catch (err: any) {
     console.error(err)
-    const fetchErr = err as any
-    errorMessage.value = fetchErr?.data || 'Login failed. Please check your credentials.'
+    errorMessage.value = err?.data || 'Login failed. Please check your credentials.'
   }
 }
 
@@ -154,5 +160,4 @@ const register = async (): Promise<void> => {
     errorMessage.value = 'Registration failed. Try again.'
   }
 }
-
 </script>

@@ -51,20 +51,25 @@ export const useTrainingplanStore = defineStore("workoutPlan", () => {
   const addTrainingplan = async (trainingplan: {
     name: string
     description?: string
-    exerciseIds: number[]
+    exerciseIds?: number[]
+    exercises?: Exercise[]
   }) => {
     const { $api } = useNuxtApp()
+
+    const ids =
+      trainingplan.exerciseIds ??
+      (trainingplan.exercises ? trainingplan.exercises.map(e => e.id) : [])
 
     const response = await $api<{ id: number }>("/api/workoutplans", {
       method: "POST",
       body: {
         name: trainingplan.name,
         description: trainingplan.description || "",
-        exerciseIds: trainingplan.exerciseIds
+        exerciseIds: ids
       }
     })
 
-    const mapped = trainingplan.exerciseIds
+    const mapped = ids
       .map(id => exercisesStore.exercises.find(ex => ex.id === id))
       .filter((ex): ex is Exercise => !!ex)
 
