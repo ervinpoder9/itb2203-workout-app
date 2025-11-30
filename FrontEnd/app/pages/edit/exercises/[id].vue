@@ -139,7 +139,22 @@ import { useRoute, useRouter } from "vue-router"
 import LogoutButton from "~/components/LogoutButton.vue"
 import { ExerciseCategory, ExerciseIntensity } from "@/stores/exercises"
 
-definePageMeta({ middleware: 'auth' })
+definePageMeta({ middleware: "auth" })
+
+const { $api } = useNuxtApp()
+
+interface ExerciseDto {
+  id: number
+  name: string
+  description: string | null
+  weight: string | null
+  reps: string | null
+  sets: string | null
+  time: string | null
+  comments: string | null
+  category: ExerciseCategory | null
+  intensity: ExerciseIntensity | null
+}
 
 type ExerciseFormState = {
   id: number
@@ -169,7 +184,7 @@ const state = reactive<ExerciseFormState>({
   time: "",
   comments: "",
   category: null,
-  intensity: null,
+  intensity: null
 })
 
 const categoryOptions = Object.values(ExerciseCategory).map(label => ({ label, value: label }))
@@ -185,20 +200,18 @@ const validate = (formState: ExerciseFormState) => {
 
 async function loadExercise() {
   try {
-    const res = await fetch(`http://localhost:5055/api/exercises/${exerciseId}`)
-    if (!res.ok) throw new Error("Exercise not found")
-    const data = await res.json()
+    const data = (await $api(`/api/exercises/${exerciseId}`)) as ExerciseDto
 
     state.id = data.id
     state.name = data.name
-    state.description = data.description
-    state.difficulty = data.weight ?? data.difficulty
-    state.repetitions = data.reps
-    state.sets = data.sets
-    state.time = data.time
-    state.comments = data.comments
-    state.category = data.category as ExerciseCategory | null
-    state.intensity = data.intensity as ExerciseIntensity | null
+    state.description = data.description ?? ""
+    state.difficulty = data.weight ?? ""
+    state.repetitions = data.reps ?? ""
+    state.sets = data.sets ?? ""
+    state.time = data.time ?? ""
+    state.comments = data.comments ?? ""
+    state.category = data.category
+    state.intensity = data.intensity
 
     loaded.value = true
   } catch (err) {
@@ -219,21 +232,13 @@ async function onSubmit() {
       Category: state.category,
       Intensity: state.intensity,
       Description: state.description,
-      Comments: state.comments,
+      Comments: state.comments
     }
 
-    const response = await fetch(`http://localhost:5055/api/exercises/${state.id}`, {
+    await $api(`/api/exercises/${state.id}`, {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(dto),
+      body: dto
     })
-
-    if (!response.ok) {
-      const errorData = await response.json()
-      console.error("Failed to update exercise:", errorData)
-      alert("Failed to update exercise.")
-      return
-    }
 
     router.push("/exercises")
   } catch (err) {
@@ -243,5 +248,4 @@ async function onSubmit() {
 }
 
 onMounted(loadExercise)
-
 </script>

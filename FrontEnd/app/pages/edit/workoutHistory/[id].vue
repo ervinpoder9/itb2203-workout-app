@@ -38,15 +38,18 @@ interface WorkoutSession { id: number; date: string; exercises: ExerciseEntry[] 
 interface ApiExercise { id: number; name: string; reps: string; weight: string; time?: string }
 interface ApiWorkout { id: number; date: string; exercises?: ApiExercise[] }
 
+const { $api } = useNuxtApp()
+
 const route = useRoute()
 const workout = ref<WorkoutSession>({ id: 0, date: '', exercises: [] })
-const date = ref<string>(''); const time = ref<string>('')
+const date = ref<string>(''); 
+const time = ref<string>('')
 
 const workoutStore = useWorkoutStore()
 
 onMounted(async () => {
   await workoutStore.fetchExercises()
-  const data = await $fetch<ApiWorkout>(`http://localhost:5055/api/workout/${route.params.id}`)
+  const data = await $api<ApiWorkout>(`/api/workout/${route.params.id}`)
   if (data && Array.isArray(data.exercises)) {
     workout.value = {
       id: data.id,
@@ -82,7 +85,7 @@ async function saveWorkout() {
   const updatedDateTime = formatLocalISO(date.value, time.value)
 
   try {
-    await $fetch(`http://localhost:5055/api/workout/${workout.value.id}`, {
+    await $api(`/api/workout/${workout.value.id}`, {
       method: 'PATCH',
       body: {
         date: updatedDateTime,
