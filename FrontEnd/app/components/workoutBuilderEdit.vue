@@ -50,9 +50,13 @@
     </div>
 
     <div v-else class="space-y-6">
-      <div v-for="(exercise, exIndex) in exercises" :key="exercise.id" class="border border-gray-200 dark:border-slate-700 rounded-xl p-4 shadow-sm">
-        <div class="flex justify-between items-start mb-3">
-          <h3 class="text-lg font-semibold">{{ exercise.name }}</h3>
+      <div
+        v-for="(exercise, exIndex) in exercises"
+        :key="exercise.id"
+        class="border border-gray-200 dark:border-slate-700 rounded-xl p-4 shadow-sm"
+      >
+        <div class="flex justify-between items-center">
+          <h3 class="text-lg font-semibold flex items-center">{{ exercise.name }}</h3>
           <button
             class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm transition"
             @click="removeExercise(exIndex)">Remove</button>
