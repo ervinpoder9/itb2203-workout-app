@@ -6,17 +6,19 @@
       <div class="grid md:grid-cols-2 gap-6 mb-6">
         <div>
           <label class="block text-sm font-medium mb-2 text-gray-600 dark:text-gray-300">Date</label>
-          <input v-model="date" type="text" placeholder="YYYY-MM-DD"
-                 class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" />
+          <input
+            v-model="date" type="text" placeholder="YYYY-MM-DD"
+            class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" >
         </div>
         <div>
           <label class="block text-sm font-medium mb-2 text-gray-600 dark:text-gray-300">Time</label>
-          <input v-model="time" type="text" placeholder="HH:MM"
-                 class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" />
+          <input
+            v-model="time" type="text" placeholder="HH:MM"
+            class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" >
         </div>
       </div>
 
-      <workoutBuilderEdit
+      <WorkoutHistoryBuilderEdit
         :exercises="workout.exercises"
         @update:exercises="workout.exercises = $event"
         @save="saveWorkout"
@@ -28,7 +30,7 @@
 
 <script setup lang="ts">
 import { useRoute, navigateTo } from '#app'
-import workoutBuilderEdit from '@/components/workoutBuilderEdit.vue'
+import WorkoutHistoryBuilderEdit from "@/components/WorkoutHistoryBuilderEdit.vue"
 
 definePageMeta({ middleware: 'auth' })
 
