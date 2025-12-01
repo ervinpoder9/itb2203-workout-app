@@ -17,7 +17,7 @@
         </NuxtLink>
 
         <div class="mb-4 relative w-full">
-          <input v-model="searchQuery" type="text" placeholder="Search training plan..." @focus="dropdownOpen = true" @blur="hideDropdown" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" />
+          <input v-model="searchQuery" type="text" placeholder="Search training plan..." class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" @focus="dropdownOpen = true" @blur="hideDropdown" >
           <ul v-show="dropdownOpen && filteredPlans.length > 0" class="absolute z-10 w-full mt-1 border rounded-lg bg-white dark:bg-slate-800 max-h-48 overflow-y-auto">
             <li v-for="plan in filteredPlans" :key="plan.id" class="px-3 py-2 hover:bg-green-100 dark:hover:bg-slate-700 cursor-pointer" @mousedown.prevent="selectPlan(plan)">
               {{ plan.name }}
@@ -25,7 +25,7 @@
             <li v-if="filteredPlans.length === 0" class="px-3 py-2 text-gray-500">No plans found.</li>
           </ul>
           <button :disabled="!selectedPlanId" class="mt-4 px-4 py-2 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-lg shadow-md transition disabled:bg-gray-400 disabled:cursor-not-allowed" @click="startSelectedPlan">
-            ▶ Start Selected Plan
+            Start Selected Plan
           </button>
         </div>
       </section>
@@ -52,7 +52,7 @@
 
         <div class="flex flex-col sm:flex-row gap-4 items-end">
           <div class="flex-1 relative w-full">
-            <input v-model="exerciseSearchQuery" type="text" placeholder="Search exercise..." @focus="exerciseDropdownOpen = true" @blur="hideExerciseDropdown" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" />
+            <input v-model="exerciseSearchQuery" type="text" placeholder="Search exercise..." class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" @focus="exerciseDropdownOpen = true" @blur="hideExerciseDropdown" >
             <ul v-show="exerciseDropdownOpen" class="absolute z-10 w-full mt-1 border rounded-lg bg-white dark:bg-slate-800 max-h-48 overflow-y-auto">
               <li v-for="exercise in filteredExercises" :key="exercise.id" class="px-3 py-2 hover:bg-green-100 dark:hover:bg-slate-700 cursor-pointer" @mousedown.prevent="selectExercise(exercise)">
                 {{ exercise.name }}
@@ -77,20 +77,20 @@
               <div class="space-y-4">
                 <div v-for="(set, sIndex) in item.sets" :key="sIndex" class="grid sm:grid-cols-4 gap-4 items-end">
                   <div>
-                    <label class="block text-sm font-medium mb-1">Weight (kg)</label>
-                    <input v-model="set.weight" type="number" min="0" placeholder="e.g. 50" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" />
+                    <label class="block text-sm font-medium mb-1">Weight</label>
+                    <input v-model="set.weight" type="number" min="0" placeholder="e.g. 50" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" >
                   </div>
                   <div>
                     <label class="block text-sm font-medium mb-1">Reps</label>
-                    <input v-model="set.reps" type="number" min="0" placeholder="e.g. 10" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" />
+                    <input v-model="set.reps" type="number" min="0" placeholder="e.g. 10" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" >
                   </div>
                   <div>
-                    <label class="block text-sm font-medium mb-1">Time (sec)</label>
-                    <input v-model="set.time" type="number" min="0" placeholder="e.g. 60" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" />
+                    <label class="block text-sm font-medium mb-1">Time</label>
+                    <input v-model="set.time" type="number" min="0" placeholder="e.g. 60" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" >
                   </div>
-                  <button class="px-3 py-2 bg-red-400 hover:bg-red-500 text-white rounded-lg text-sm transition" @click="removeSet(index, sIndex)">Remove Set</button>
+                  <button class="px-3 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm transition" @click="removeSet(index, sIndex)">Remove Set</button>
                 </div>
-                <button class="mt-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm transition" @click="addSet(index)">Add Set</button>
+                <button class="mt-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg text-sm transition" @click="addSet(index)">+ Add Set</button>
               </div>
             </div>
           </div>
@@ -98,8 +98,8 @@
       </section>
 
       <div v-if="activeWorkout.workoutExercises.length > 0" class="flex flex-col sm:flex-row gap-4 mt-8 pt-6 border-t dark:border-slate-700">
-        <button class="flex-1 px-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold shadow-md transition" @click="saveWorkout">✅ Save Workout</button>
-        <button class="flex-1 px-6 py-3 bg-gray-500 hover:bg-gray-600 text-white rounded-lg font-semibold shadow-md transition" @click="discardWorkout">🗑 Discard</button>
+        <button class="flex-1 px-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold shadow-md transition" @click="saveWorkout">Save Workout</button>
+        <button class="flex-1 px-6 py-3 bg-gray-500 hover:bg-gray-600 text-white rounded-lg font-semibold shadow-md transition" @click="discardWorkout">Discard</button>
       </div>
     </div>
   </div>

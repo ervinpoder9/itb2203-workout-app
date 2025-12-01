@@ -21,22 +21,26 @@
 
     <div class="flex flex-col sm:flex-row gap-4 items-end mb-6">
       <div class="flex-1 relative w-full">
-        <input v-model="exerciseSearchQuery" type="text" placeholder="Search exercise..."
-               @focus="exerciseDropdownOpen = true" @blur="hideExerciseDropdown"
-               class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" />
-        <ul v-show="exerciseDropdownOpen && filteredExercises.length > 0"
-            class="absolute z-10 w-full mt-1 border rounded-lg bg-white dark:bg-slate-800 max-h-48 overflow-y-auto">
-          <li v-for="exercise in filteredExercises" :key="exercise.id"
-              class="px-3 py-2 hover:bg-green-100 dark:hover:bg-slate-700 cursor-pointer"
-              @mousedown.prevent="selectExercise(exercise)">
+        <input
+            v-model="exerciseSearchQuery" type="text" placeholder="Search exercise..."
+            class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" @focus="exerciseDropdownOpen = true"
+            @blur="hideExerciseDropdown" >
+        <ul
+          v-show="exerciseDropdownOpen && filteredExercises.length > 0"
+          class="absolute z-10 w-full mt-1 border rounded-lg bg-white dark:bg-slate-800 max-h-48 overflow-y-auto">
+          <li
+            v-for="exercise in filteredExercises" :key="exercise.id"
+            class="px-3 py-2 hover:bg-green-100 dark:hover:bg-slate-700 cursor-pointer"
+            @mousedown.prevent="selectExercise(exercise)">
             {{ exercise.name }}
           </li>
           <li v-if="filteredExercises.length === 0" class="px-3 py-2 text-gray-500">No exercises found.</li>
         </ul>
       </div>
-      <button :disabled="!selectedExerciseId"
-              class="px-6 py-3 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-xl shadow-md transition disabled:bg-gray-400 disabled:cursor-not-allowed"
-              @click="addExerciseToWorkout">
+      <button
+        :disabled="!selectedExerciseId"
+        class="px-6 py-3 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-xl shadow-md transition disabled:bg-gray-400 disabled:cursor-not-allowed"
+        @click="addExerciseToWorkout">
         + Add to Workout
       </button>
     </div>
@@ -46,44 +50,27 @@
     </div>
 
     <div v-else class="space-y-6">
-      <div v-for="(exercise, exIndex) in exercises" :key="exercise.id" class="border border-gray-200 dark:border-slate-700 rounded-xl p-4 shadow-sm">
-        <div class="flex justify-between items-start mb-3">
-          <h3 class="text-lg font-semibold">{{ exercise.name }}</h3>
-          <button class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm transition"
-                  @click="removeExercise(exIndex)">Remove</button>
-        </div>
-
-        <div class="space-y-4">
-          <div v-for="(set, setIndex) in exercise.sets" :key="setIndex" class="grid sm:grid-cols-4 gap-4 items-end">
-            <div>
-              <label class="block text-sm font-medium mb-1">Set {{ setIndex + 1 }} – Weight (kg)</label>
-              <input v-model="set.weight" type="number" placeholder="e.g. 50"
-                     class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
-            </div>
-            <div>
-              <label class="block text-sm font-medium mb-1">Reps</label>
-              <input v-model="set.reps" type="number" placeholder="e.g. 10"
-                     class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
-            </div>
-            <div>
-              <label class="block text-sm font-medium mb-1">Time (sec)</label>
-              <input v-model="set.time" type="number" placeholder="e.g. 60"
-                     class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
-            </div>
-            <button class="px-3 py-2 bg-red-400 hover:bg-red-500 text-white rounded-lg text-sm transition"
-                    @click="removeSet(exIndex, setIndex)">Remove set</button>
-          </div>
-          <button class="mt-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm transition"
-                  @click="addSet(exIndex)">+ Add set</button>
+      <div
+        v-for="(exercise, exIndex) in exercises"
+        :key="exercise.id"
+        class="border border-gray-200 dark:border-slate-700 rounded-xl p-4 shadow-sm"
+      >
+        <div class="flex justify-between items-center">
+          <h3 class="text-lg font-semibold flex items-center">{{ exercise.name }}</h3>
+          <button
+            class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm transition"
+            @click="removeExercise(exIndex)">Remove</button>
         </div>
       </div>
     </div>
 
     <div v-if="exercises.length > 0" class="flex flex-col sm:flex-row gap-4 mt-8 pt-6 border-t">
-      <button class="flex-1 px-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold shadow-md transition"
-              @click="$emit('save')">Save</button>
-      <button class="flex-1 px-6 py-3 bg-gray-500 hover:bg-gray-600 text-white rounded-lg font-semibold shadow-md transition"
-              @click="$emit('discard')">Discard</button>
+      <button
+        class="flex-1 px-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold shadow-md transition"
+        @click="$emit('save')">Save</button>
+      <button
+        class="flex-1 px-6 py-3 bg-gray-500 hover:bg-gray-600 text-white rounded-lg font-semibold shadow-md transition"
+        @click="$emit('discard')">Discard</button>
     </div>
   </div>
 </template>
@@ -141,19 +128,4 @@ function removeExercise(index: number) {
   emit('update:exercises', updated)
 }
 
-function addSet(exIndex: number) {
-  const updated = [...props.exercises]
-  if (updated[exIndex]) {
-    updated[exIndex].sets.push({ weight: '', reps: '', time: '' })
-    emit('update:exercises', updated)
-  }
-}
-
-function removeSet(exIndex: number, setIndex: number) {
-  const updated = [...props.exercises]
-  if (updated[exIndex]) {
-    updated[exIndex].sets.splice(setIndex, 1)
-    emit('update:exercises', updated)
-  }
-}
 </script>

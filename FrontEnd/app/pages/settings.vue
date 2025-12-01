@@ -94,7 +94,7 @@
         <div class="bg-white dark:bg-slate-800 rounded-2xl shadow p-6 space-y-3">
           <h2 class="font-semibold text-lg text-green-600">Other Preferences</h2>
           <p class="text-gray-500 text-sm">
-            Here you can later add options like theme, units (kg/lbs), or notifications.
+            Here you can later add options like theme or notifications.
           </p>
         </div>
       </div>
