@@ -31,6 +31,9 @@ namespace WorkoutREST.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Email")
+                        .HasColumnType("text");
+
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("text");
@@ -61,6 +64,9 @@ namespace WorkoutREST.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("text");
 
+                    b.Property<string>("Distance")
+                        .HasColumnType("text");
+
                     b.Property<string>("Intensity")
                         .HasColumnType("text");
 
@@ -69,6 +75,9 @@ namespace WorkoutREST.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("Reps")
+                        .HasColumnType("text");
+
+                    b.Property<string>("RepsInReserve")
                         .HasColumnType("text");
 
                     b.Property<string>("Sets")
@@ -107,6 +116,9 @@ namespace WorkoutREST.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
                         .HasColumnType("text");
 
                     b.Property<int>("UserId")

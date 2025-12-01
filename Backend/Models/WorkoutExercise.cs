@@ -8,6 +8,8 @@ public class WorkoutExercise
     public string Reps { get; set; } = string.Empty;
     public string Sets { get; set; } = string.Empty;
     public string Time { get; set; } = string.Empty;
+    public string? RepsInReserve { get; set; } = string.Empty;
+    public string? Distance { get; set; } = string.Empty;
     public int WorkoutId { get; set; }
     public Workout Workout { get; set; }
     public int UserId { get; set; }

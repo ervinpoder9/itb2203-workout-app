@@ -6,6 +6,8 @@ namespace WorkoutREST.Models
         public required string Name { get; set; }
         public string? Weight { get; set; }
         public string? Reps { get; set; }
+        public string? RepsInReserve { get; set; }
+        public string? Distance { get; set; }
         public string? Sets { get; set; }
         public string? Time { get; set; }
         public string? Category { get; set; }
