@@ -61,7 +61,7 @@
         <div class="space-y-4">
             <div v-for="(set, setIndex) in exercise.sets" :key="setIndex" class="grid sm:grid-cols-4 gap-4 items-end">
             <div>
-                <label class="block text-sm font-medium mb-1">Set {{ setIndex + 1 }} – Weight (kg)</label>
+                <label class="block text-sm font-medium mb-1">Set {{ setIndex + 1 }} – Weight</label>
             <input
                 v-model="set.weight" type="number" placeholder="e.g. 50"
                 class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
@@ -73,17 +73,17 @@
                 class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
             </div>
             <div>
-                <label class="block text-sm font-medium mb-1">Time (sec)</label>
+                <label class="block text-sm font-medium mb-1">Time</label>
                 <input
                     v-model="set.time" type="number" placeholder="e.g. 60"
                     class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
             </div>
             <button
-                class="px-3 py-2 bg-red-400 hover:bg-red-500 text-white rounded-lg text-sm transition"
+                class="px-3 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm transition"
                 @click="removeSet(exIndex, setIndex)">Remove set</button>
             </div>
                 <button
-                class="mt-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm transition"
+                class="mt-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg text-sm transition"
                 @click="addSet(exIndex)">+ Add set</button>
             </div>
         </div>
