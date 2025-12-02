@@ -30,6 +30,7 @@ default:
 
 build:back-end:
   only:
+    - master
     - main
   script:
     - docker build -t ${DOCKER_REGISTRY}/back:${CI_COMMIT_SHA} --build-arg REGISTRY=${DOCKER_PUBLIC_REGISTRY} ./Backend/
@@ -38,6 +39,7 @@ build:back-end:
 
 build:front-end:
   only:
+    - master
     - main
   script:
     - docker build -t ${DOCKER_REGISTRY}/front:${CI_COMMIT_SHA} --build-arg REGISTRY=${DOCKER_PUBLIC_REGISTRY} ./FrontEnd/
@@ -50,6 +52,7 @@ api_test:
     entrypoint: ["/bin/sh", "-c"]
 
   only:
+    - master
     - main
   script:
     - cd ApiTests
@@ -62,6 +65,7 @@ api_test:
 deploy:
   when: manual
   only:
+    - master
     - main
   before_script:
     # teeme kindlaks, et ssh on installitud
