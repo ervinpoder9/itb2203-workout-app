@@ -80,7 +80,7 @@
         </div>
       </UForm>
 
-      <p v-if="errorMessage" class="text-red-500 text-center mt-4">
+      <p v-if="errorMessage" class="text-green-500 text-center mt-4">
         {{ errorMessage }}
       </p>
     </div>

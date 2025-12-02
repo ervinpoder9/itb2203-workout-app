@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("WorkoutREST")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+982ca83e73f240a78d84a11800c8689a4c898c7c")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+54d3063739073fdfa69bec1b41b12d429a5cc67c")]
 [assembly: System.Reflection.AssemblyProductAttribute("WorkoutREST")]
 [assembly: System.Reflection.AssemblyTitleAttribute("WorkoutREST")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
