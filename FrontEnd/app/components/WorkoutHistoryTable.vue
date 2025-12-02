@@ -111,7 +111,7 @@
         </thead>
         <tbody>
           <template
-            v-for="(exercise, exIndex) in selectedSession.exercises"
+            v-for="(exercise, exIndex) in [...selectedSession.exercises].reverse()"
             :key="exercise.id ?? exIndex"
           >
             <tr
@@ -127,8 +127,8 @@
                 <span v-if="setIndex === 0">{{ exercise.name }}</span>
               </td>
               <td class="p-3">{{ setIndex + 1 }}</td>
-              <td class="p-3">{{ set.reps }}</td>
               <td class="p-3">{{ set.weight }}</td>
+              <td class="p-3">{{ set.reps }}</td>
               <td class="p-3">{{ set.time }}</td>
             </tr>
           </template>
