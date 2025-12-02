@@ -76,35 +76,45 @@ namespace WorkoutREST.Api.Controllers
         }
 
         [HttpGet("{id}/details")]
-        public async Task<ActionResult> GetWorkoutPlanDetails(int id)
-        {
-            var user = await GetUser();
-            if (user == null) return Unauthorized();
+public async Task<ActionResult> GetWorkoutPlanDetails(int id)
+{
+    var user = await GetUser();
+    if (user == null) return Unauthorized();
 
-            var plan = await _context.WorkoutPlans
-                .Where(wp => wp.Id == id && wp.UserId == user.Id)
-                .FirstOrDefaultAsync();
+    var plan = await _context.WorkoutPlans
+        .Where(wp => wp.Id == id && wp.UserId == user.Id)
+        .FirstOrDefaultAsync();
 
-            if (plan == null) return NotFound();
+    if (plan == null) return NotFound();
 
-            var exercises = await _context.Exercises
-                .Where(e => plan.ExerciseIds.Contains(e.Id) && e.UserId == user.Id)
-                .Select(e => new
-                {
-                    e.Id,
-                    e.Name,
-                    e.Category,
-                    e.Intensity
-                })
-                .ToListAsync();
+    // Loome listi, mis sisaldab duplikaate
+    var exercises = new List<object>();
 
-            return Ok(new
+    foreach (var exerciseId in plan.ExerciseIds)
+    {
+        var ex = await _context.Exercises
+            .Where(e => e.Id == exerciseId && e.UserId == user.Id)
+            .Select(e => new
             {
-                id = plan.Id,
-                name = plan.Name,
-                exercises
-            });
-        }
+                e.Id,
+                e.Name,
+                e.Category,
+                e.Intensity
+            })
+            .FirstOrDefaultAsync();
+
+        if (ex != null)
+            exercises.Add(ex);
+    }
+
+    return Ok(new
+    {
+        id = plan.Id,
+        name = plan.Name,
+        exercises = exercises
+    });
+}
+
 
         [HttpPost]
         public async Task<ActionResult> CreateWorkoutPlan([FromBody] WorkoutPlanDto dto)
