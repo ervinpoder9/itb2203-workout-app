@@ -6,17 +6,34 @@
       <div class="grid md:grid-cols-2 gap-6 mb-6">
         <div>
           <label class="block text-sm font-medium mb-2 text-gray-600 dark:text-gray-300">Date</label>
-          <input v-model="date" type="text" placeholder="YYYY-MM-DD"
-                 class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" />
+          <input
+            v-model="date"
+            type="text"
+            placeholder="YYYY-MM-DD"
+            :class="[
+              'w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 outline-none transition',
+              dateError ? 'border-red-500 focus:ring-red-400' : 'focus:ring-green-500'
+            ]"
+          >
+          <p v-if="dateError" class="text-red-500 text-sm mt-1">{{ dateError }}</p>
         </div>
+
         <div>
           <label class="block text-sm font-medium mb-2 text-gray-600 dark:text-gray-300">Time</label>
-          <input v-model="time" type="text" placeholder="HH:MM"
-                 class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" />
+          <input
+            v-model="time"
+            type="text"
+            placeholder="HH:MM"
+            :class="[
+              'w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 outline-none transition',
+              timeError ? 'border-red-500 focus:ring-red-400' : 'focus:ring-green-500'
+            ]"
+          >
+          <p v-if="timeError" class="text-red-500 text-sm mt-1">{{ timeError }}</p>
         </div>
       </div>
 
-      <workoutBuilderEdit
+      <WorkoutHistoryBuilderEdit
         :exercises="workout.exercises"
         @update:exercises="workout.exercises = $event"
         @save="saveWorkout"
@@ -28,7 +45,7 @@
 
 <script setup lang="ts">
 import { useRoute, navigateTo } from '#app'
-import workoutBuilderEdit from '@/components/workoutBuilderEdit.vue'
+import WorkoutHistoryBuilderEdit from "@/components/WorkoutHistoryBuilderEdit.vue"
 
 definePageMeta({ middleware: 'auth' })
 
@@ -44,6 +61,8 @@ const route = useRoute()
 const workout = ref<WorkoutSession>({ id: 0, date: '', exercises: [] })
 const date = ref<string>(''); 
 const time = ref<string>('')
+const dateError = ref('');
+const timeError = ref('');
 
 const workoutStore = useWorkoutStore()
 
@@ -76,10 +95,6 @@ function formatLocalISO(dateStr: string, timeStr: string): string {
 }
 
 async function saveWorkout() {
-  const dateRegex = /^\d{4}-\d{2}-\d{2}$/
-  const timeRegex = /^([01]\d|2[0-3]):([0-5]\d)$/
-  if (!dateRegex.test(date.value)) { alert('Invalid date format. Use YYYY-MM-DD'); return }
-  if (!timeRegex.test(time.value)) { alert('Invalid time format. Use HH:MM'); return }
   if (workout.value.exercises.length === 0) { alert('Please add at least one exercise.'); return }
 
   const updatedDateTime = formatLocalISO(date.value, time.value)
@@ -98,11 +113,48 @@ async function saveWorkout() {
         }))
       }
     })
-    alert('✅ Workout updated successfully!')
     navigateTo('/workoutHistory')
   } catch (error) {
     console.error('Save failed:', error)
-    alert('❌ Failed to save workout. Check console for details.')
+    alert('❌ Failed to save workout.')
   }
 }
+
+watch(date, (value) => {
+  dateError.value = isValidDate(value)
+    ? ''
+    : 'Invalid date. Use YYYY-MM-DD';
+});
+
+watch(time, (value) => {
+  timeError.value = isValidTime(value)
+    ? ''
+    : 'Invalid time. Use HH:MM (00–23, 00–59).';
+});
+
+function isValidDate(value: string): boolean {
+  const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+  if (!dateRegex.test(value)) return false;
+
+  const [year, month, day] = value.split("-").map(Number);
+  const dateObj = new Date(value);
+
+  return (
+    dateObj.getFullYear() === year &&
+    dateObj.getMonth() + 1 === month &&
+    dateObj.getDate() === day
+  );
+}
+
+function isValidTime(value: string): boolean {
+  const timeRegex = /^([01]\d|2[0-3]):([0-5]\d)$/;
+  if (!timeRegex.test(value)) return false;
+
+  const [hoursStr = "", minutesStr = ""] = value.split(":");
+  const hours = Number(hoursStr);
+  const minutes = Number(minutesStr);
+
+  return hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59;
+}
+
 </script>

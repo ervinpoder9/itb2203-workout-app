@@ -109,13 +109,13 @@
                   class="px-3 py-1 bg-green-500 hover:bg-green-600 text-white rounded-lg text-xs font-semibold transition"
                   @click.stop="editExercise(ex.id)"
                 >
-                  ✏ Edit
+                  Edit
                 </button>
                 <button
                   class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded-lg text-xs font-semibold transition"
                   @click.stop="deleteExercise(ex.id)"
                 >
-                  🗑 Delete
+                  Delete
                 </button>
               </div>
             </td>
