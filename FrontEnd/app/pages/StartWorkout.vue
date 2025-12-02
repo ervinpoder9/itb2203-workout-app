@@ -9,7 +9,7 @@
       </div>
 
       <section class="mb-10 bg-gradient-to-br from-slate-50 to-white dark:from-slate-900 dark:to-slate-950 py-8 px-4 rounded-3xl">
-        <h2 class="text-3xl font-bold mb-6 text-green-600">Training Plans</h2>
+        <h2 class="text-3xl font-bold mb-3 text-green-600">Training Plans</h2>
         <NuxtLink to="/addtrainingplans">
           <button class="mb-4 px-3 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-medium rounded-md shadow transition">
             New Training Plan
@@ -31,9 +31,11 @@
       </section>
 
       <section class="mt-12">
-        <h2 class="text-3xl font-bold mb-6 text-green-600">Start New Workout</h2>
+        <h2 class="text-3xl font-bold mb-3 text-green-600">Start New Workout</h2>
 
-        <div class="grid md:grid-cols-2 gap-6 mb-6">
+        <AddExercisesButton/>
+
+        <div class="grid md:grid-cols-2 gap-6 mt-3 mb-6">
           <div>
             <label class="block text-sm font-medium mb-2 text-gray-600 dark:text-gray-300">Filter by Category</label>
             <select v-model="selectedCategory" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
