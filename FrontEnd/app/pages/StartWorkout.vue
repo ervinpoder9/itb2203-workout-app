@@ -63,7 +63,7 @@
             </ul>
           </div>
           <button :disabled="!selectedExerciseId" class="px-6 py-3 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-xl shadow-md transition disabled:bg-gray-400 disabled:cursor-not-allowed" @click="addExerciseToWorkout">
-            Add to Workout
+            + Add to Workout
           </button>
         </div>
 
