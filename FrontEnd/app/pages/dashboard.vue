@@ -73,8 +73,7 @@
               v-for="plan in favoritePlans"
               :key="plan.id"
               class="p-3 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 transition cursor-pointer"
-              @click="navigateTo('/trainingplans')"
-            >
+              @click="navigateTo(`/startworkout?plan=${plan.id}`)">
               <div class="flex justify-between items-center">
                 <div>
                   <p class="font-medium">{{ plan.name }}</p>
