@@ -113,13 +113,14 @@ import LogoutButton from '~/components/LogoutButton.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useWorkoutStore, ExerciseCategory, ExerciseIntensity } from '@/stores/exercises'
 import { useActiveWorkoutStore } from '~/stores/activeWorkout'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 
 definePageMeta({ middleware: 'auth' })
 
 const workoutStore = useWorkoutStore()
 const activeWorkout = useActiveWorkoutStore()
 const router = useRouter()
+const route = useRoute()
 
 const selectedExerciseId = ref<number | ''>('')
 const exerciseSearchQuery = ref('')
@@ -141,8 +142,19 @@ onMounted(async () => {
   await workoutStore.fetchExercises()
   const response: any = await $api('/api/workoutplans')
   plans.value = response
-})
+  const planId = route.query.plan
 
+  if (planId) {
+    const details: any = await $api(`/api/workoutplans/${planId}/details`)
+
+    details.exercises.forEach((ex: any) =>
+      activeWorkout.addExercise(ex)
+    )
+
+    selectedPlanId.value = Number(planId)
+    searchQuery.value = details.name
+  }
+})
 
 const availableExercises = computed(() => {
   let filtered = workoutStore.exercises
@@ -210,7 +222,6 @@ async function startSelectedPlan() {
   response.exercises.forEach((ex: any) => activeWorkout.addExercise(ex))
 }
 
-
 function discardWorkout() {
   if (confirm('Discard current workout?')) activeWorkout.discardWorkout()
 }
@@ -240,5 +251,4 @@ async function saveWorkout() {
   activeWorkout.discardWorkout()
   router.push('/workouthistory')
 }
-
 </script>

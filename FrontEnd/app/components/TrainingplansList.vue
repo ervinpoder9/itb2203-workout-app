@@ -54,6 +54,11 @@
             <td class="p-3 text-right">
               <div class="flex gap-2 justify-end">
                 <button
+      class="px-3 py-1 bg-green-500 hover:bg-green-600 text-white rounded-lg text-xs font-semibold transition"
+      @click.stop="startPlan(plan.id)">
+      Start
+    </button>
+                <button
                   class="px-3 py-1 bg-green-500 hover:bg-green-600 text-white rounded-lg text-xs font-semibold transition"
                   @click.stop="editPlan(plan.id)"
                 >
@@ -171,10 +176,17 @@ function selectPlan(plan: Trainingplan) {
 function editPlan(id: number) {
   router.push(`/edit/trainingplans/${id}`)
 }
+function startPlan(id: number) {
+  router.push(`/startworkout?plan=${id}`)
+}
+
 
 function deletePlan(id: number) {
+  const ok = confirm("Are you sure you want to delete this training plan?");
+  if (!ok) return;
   trainingplanStore.removeTrainingplan(id)
 }
+
 
 async function toggleFavorite(id: number) {
   await trainingplanStore.toggleFavorite(id)

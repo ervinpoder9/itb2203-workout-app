@@ -42,29 +42,7 @@
           </select>
         </UFormField>
 
-        <UFormField label="Description" name="description">
-          <UInput v-model="state.description" />
-        </UFormField>
-
-        <UFormField label="Weight" name="weight">
-          <UInput v-model="state.weight" />
-        </UFormField>
-
-        <UFormField label="Repetitions" name="reps">
-          <UInput v-model="state.reps" />
-        </UFormField>
-
-        <UFormField label="Sets" name="sets">
-          <UInput v-model="state.sets" />
-        </UFormField>
-
-        <UFormField label="Time" name="time">
-          <UInput v-model="state.time" />
-        </UFormField>
-
-        <UFormField label="Comments" name="comments">
-          <UInput v-model="state.comments" />
-        </UFormField>
+        
 
         <div class="flex justify-between mt-6">
           <UButton

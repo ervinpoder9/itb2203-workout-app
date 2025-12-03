@@ -77,12 +77,6 @@
             <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Name</th>
             <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Category</th>
             <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Intensity</th>
-            <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Description</th>
-            <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Weight</th>
-            <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Reps</th>
-            <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Sets</th>
-            <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Time</th>
-            <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Comments</th>
             <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200 text-right">Actions</th>
           </tr>
         </thead>
@@ -97,12 +91,6 @@
             <td class="p-3 font-medium">{{ ex.name }}</td>
             <td class="p-3">{{ ex.category }}</td>
             <td class="p-3">{{ ex.intensity }}</td>
-            <td class="p-3">{{ ex.description }}</td>
-            <td class="p-3">{{ ex.weight }}</td>
-            <td class="p-3">{{ ex.reps }}</td>
-            <td class="p-3">{{ ex.sets }}</td>
-            <td class="p-3">{{ ex.time }}</td>
-            <td class="p-3">{{ ex.comments }}</td>
             <td class="p-3 text-right">
               <div class="flex gap-2 justify-end">
                 <button
@@ -206,6 +194,9 @@ function editExercise(id: number) {
 }
 
 async function deleteExercise(id: number) {
+  const ok = confirm("Are you sure you want to delete this exercise?");
+  if (!ok) return;
+
   try {
     await $api(`/api/exercises/${id}`, {
       method: "DELETE"
@@ -216,6 +207,7 @@ async function deleteExercise(id: number) {
     console.error("Failed to delete exercise:", err)
   }
 }
+
 
 async function loadExercises() {
   try {
