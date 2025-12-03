@@ -194,6 +194,9 @@ function editExercise(id: number) {
 }
 
 async function deleteExercise(id: number) {
+  const ok = confirm("Are you sure you want to delete this exercise?");
+  if (!ok) return;
+
   try {
     await $api(`/api/exercises/${id}`, {
       method: "DELETE"
@@ -204,6 +207,7 @@ async function deleteExercise(id: number) {
     console.error("Failed to delete exercise:", err)
   }
 }
+
 
 async function loadExercises() {
   try {

@@ -173,8 +173,11 @@ function editPlan(id: number) {
 }
 
 function deletePlan(id: number) {
+  const ok = confirm("Are you sure you want to delete this training plan?");
+  if (!ok) return;
   trainingplanStore.removeTrainingplan(id)
 }
+
 
 async function toggleFavorite(id: number) {
   await trainingplanStore.toggleFavorite(id)
