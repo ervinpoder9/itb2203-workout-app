@@ -67,48 +67,6 @@
           </select>
         </UFormField>
 
-        <UFormField label="Description" name="description">
-          <UInput
-            v-model="state.description"
-            class="dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100"
-          />
-        </UFormField>
-
-        <UFormField label="Weight" name="weight">
-          <UInput
-            v-model="state.difficulty"
-            class="dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100"
-          />
-        </UFormField>
-
-        <UFormField label="Repetitions" name="repetitions">
-          <UInput
-            v-model="state.repetitions"
-            class="dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100"
-          />
-        </UFormField>
-
-        <UFormField label="Sets" name="sets">
-          <UInput
-            v-model="state.sets"
-            class="dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100"
-          />
-        </UFormField>
-
-        <UFormField label="Time" name="time">
-          <UInput
-            v-model="state.time"
-            class="dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100"
-          />
-        </UFormField>
-
-        <UFormField label="Comments" name="comments">
-          <UInput
-            v-model="state.comments"
-            class="dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100"
-          />
-        </UFormField>
-
         <div class="flex justify-between mt-6">
           <UButton
             type="submit"
