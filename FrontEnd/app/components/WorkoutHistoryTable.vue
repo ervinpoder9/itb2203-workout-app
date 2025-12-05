@@ -162,7 +162,9 @@ async function fetchWorkouts() {
   sessions.value = data.map(workout => ({
     id: workout.id,
     date: workout.date,
-    exercises: workout.exercises.map((ex: any) => {
+    exercises: workout.exercises
+      .sort((a: any, b: any) => a.id - b.id)
+      .map((ex: any) => {
       const weights = ex.weight.split(',')
       const reps = ex.reps.split(',')
       const times = ex.time ? ex.time.split(',') : []
