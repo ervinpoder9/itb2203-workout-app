@@ -111,7 +111,7 @@
         </thead>
         <tbody>
           <template
-            v-for="(exercise, exIndex) in [...selectedSession.exercises].reverse()"
+            v-for="(exercise, exIndex) in selectedSession.exercises"
             :key="exercise.id ?? exIndex"
           >
             <tr
