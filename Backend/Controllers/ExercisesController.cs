@@ -1,12 +1,3 @@
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using WorkoutREST.Data;
-using WorkoutREST.Models;
-using WorkoutREST.DTOs;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-
-
 namespace WorkoutREST.Api.Controllers
 {
     [ApiController]
@@ -38,7 +29,7 @@ namespace WorkoutREST.Api.Controllers
             if (user == null) return Unauthorized();
 
             var exercises = await _context.Exercises
-                .Where(e => e.UserId == user.Id && e.WorkoutId == null)
+                .Where(e => e.UserId == user.Id)
                 .ToListAsync();
 
             return Ok(exercises);
@@ -90,7 +81,6 @@ namespace WorkoutREST.Api.Controllers
                 Intensity = dto.Intensity,
                 Description = dto.Description,
                 Comments = dto.Comments,
-                WorkoutId = null,
                 UserId = user.Id
             };
 
