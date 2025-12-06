@@ -59,7 +59,7 @@
         </div>
 
         <div class="space-y-4">
-            <div v-for="(set, setIndex) in exercise.sets" :key="setIndex" class="grid sm:grid-cols-4 gap-4 items-end">
+            <div v-for="(set, setIndex) in exercise.sets" :key="setIndex" class="grid sm:grid-cols-5 gap-4 items-end">
             <div>
                 <label class="block text-sm font-medium mb-1">Set {{ setIndex + 1 }} – Weight</label>
             <input
@@ -76,6 +76,12 @@
                 <label class="block text-sm font-medium mb-1">Time</label>
                 <input
                     v-model="set.time" type="number" placeholder="e.g. 60"
+                    class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">Distance</label>
+                <input
+                    v-model="set.distance" type="number" placeholder="e.g. 400"
                     class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
             </div>
             <button
@@ -104,7 +110,7 @@
 import { ref, computed } from 'vue'
 import { useWorkoutStore, ExerciseCategory, ExerciseIntensity } from '@/stores/exercises'
 
-interface SetEntry { weight: string; reps: string; time: string }
+interface SetEntry { weight: string; reps: string; time: string; distance: string }
 interface ExerciseEntry { id: number; name: string; sets: SetEntry[] }
 
 const props = defineProps<{ exercises: ExerciseEntry[] }>()
@@ -140,7 +146,7 @@ function addExerciseToWorkout() {
     const exercise = workoutStore.getExerciseById(Number(selectedExerciseId.value))
     if (exercise) {
         const updated = [...props.exercises]
-        updated.push({ id: exercise.id, name: exercise.name, sets: [{ weight: '', reps: '', time: '' }] })
+        updated.push({ id: exercise.id, name: exercise.name, sets: [{ weight: '', reps: '', time: '', distance: '' }] })
         emit('update:exercises', updated)
     }
     exerciseSearchQuery.value = ''
@@ -156,7 +162,7 @@ function removeExercise(index: number) {
 function addSet(exIndex: number) {
     const updated = [...props.exercises]
     if (updated[exIndex]) {
-        updated[exIndex].sets.push({ weight: '', reps: '', time: '' })
+        updated[exIndex].sets.push({ weight: '', reps: '', time: '', distance: '' })
         emit('update:exercises', updated)
     }
 }
