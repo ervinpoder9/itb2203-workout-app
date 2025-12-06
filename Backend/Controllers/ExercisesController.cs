@@ -1,3 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using WorkoutREST.Data;
+using WorkoutREST.Models;
+using WorkoutREST.DTOs;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+
 namespace WorkoutREST.Api.Controllers
 {
     [ApiController]

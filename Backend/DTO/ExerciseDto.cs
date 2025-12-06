@@ -8,6 +8,7 @@ namespace WorkoutREST.DTOs
         public string? Reps { get; set; }
         public string? Sets { get; set; }
         public string? Time { get; set; }
+        public string? Distance { get; set; }
         public string? Category { get; set; }
         public string? Intensity { get; set; }
         public string? Description { get; set; }

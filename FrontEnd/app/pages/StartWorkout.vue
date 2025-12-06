@@ -77,7 +77,7 @@
                 <button class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm transition" @click="removeExercise(index)">Remove</button>
               </div>
               <div class="space-y-4">
-                <div v-for="(set, sIndex) in item.sets" :key="sIndex" class="grid sm:grid-cols-4 gap-4 items-end">
+                <div v-for="(set, sIndex) in item.sets" :key="sIndex" class="grid sm:grid-cols-5 gap-4 items-end">
                   <div>
                     <label class="block text-sm font-medium mb-1">Weight</label>
                     <input v-model="set.weight" type="number" min="0" placeholder="e.g. 50" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" >
@@ -89,6 +89,11 @@
                   <div>
                     <label class="block text-sm font-medium mb-1">Time</label>
                     <input v-model="set.time" type="number" min="0" placeholder="e.g. 60" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" >
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium mb-1">Distance</label>
+                    <input v-model="set.distance" type="number" min="0" placeholder="e.g. 400"
+                      class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
                   </div>
                   <button class="px-3 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm transition" @click="removeSet(index, sIndex)">Remove Set</button>
                 </div>
@@ -238,7 +243,8 @@ async function saveWorkout() {
       name: workoutEx.exercise.name,
       weight: workoutEx.sets.map(s => s.weight || '').join(','),
       reps: workoutEx.sets.map(s => s.reps || '').join(','),
-      time: workoutEx.sets.map(s => s.time || '').join(',')
+      time: workoutEx.sets.map(s => s.time || '').join(','),
+      distance: workoutEx.sets.map(s => s.distance || '').join(',')
     }))
   }
 

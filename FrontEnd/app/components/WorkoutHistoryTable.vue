@@ -107,6 +107,7 @@
             <th class="p-3 text-left">Weight</th>
             <th class="p-3 text-left">Reps</th>
             <th class="p-3 text-left">Time</th>
+            <th class="p-3 text-left">Distance</th>
           </tr>
         </thead>
         <tbody>
@@ -130,6 +131,7 @@
               <td class="p-3">{{ set.weight }}</td>
               <td class="p-3">{{ set.reps }}</td>
               <td class="p-3">{{ set.time }}</td>
+              <td class="p-3">{{ set.distance }}</td>
             </tr>
           </template>
         </tbody>
@@ -144,7 +146,7 @@ import { useWorkoutStore } from '@/stores/exercises'
 import { useTrainingplanStore } from '@/stores/trainingplans'
 import { navigateTo } from '#app'
 
-interface SetEntry { reps: string; weight: string; time: string }
+interface SetEntry { reps: string; weight: string; time: string; distance: string }
 interface ExerciseEntry { id: number; name: string; sets: SetEntry[] }
 interface WorkoutSession { id: number; date: string; exercises: ExerciseEntry[] }
 
@@ -159,6 +161,7 @@ onMounted(fetchWorkouts)
 async function fetchWorkouts() {
   const { $api } = useNuxtApp()
   const data = await $api<any[]>('/api/workout')
+  
   sessions.value = data.map(workout => ({
     id: workout.id,
     date: workout.date,
@@ -167,13 +170,17 @@ async function fetchWorkouts() {
       .map((ex: any) => {
       const weights = ex.weight.split(',')
       const reps = ex.reps.split(',')
-      const times = ex.time ? ex.time.split(',') : []
+      const times = (ex.time ?? "").toString().split(',')
+      const distances = (ex.distance ?? "").toString().split(',')
+
       const sets: SetEntry[] = []
-      for (let i = 0; i < Math.max(weights.length, reps.length, times.length); i++) {
+
+      for (let i = 0; i < Math.max(weights.length, reps.length, times.length, distances.length); i++) {
         sets.push({
           weight: weights[i] || '',
           reps: reps[i] || '',
-          time: times[i] || ''
+          time: times[i] || '',
+          distance: distances[i] || ''
         })
       }
       return { id: ex.id, name: ex.name, sets }
@@ -216,15 +223,12 @@ async function saveAsPlan(session: WorkoutSession) {
   alert('Workout plan created successfully!')
 }
 
-
-
 async function deleteWorkout(id: number) {
   const { $api } = useNuxtApp()
   if (!confirm('Are you sure you want to delete this workout?')) return
   await $api(`/api/workout/${id}`, { method: 'DELETE' })
   sessions.value = sessions.value.filter(s => s.id !== id)
 }
-
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('et-EE')

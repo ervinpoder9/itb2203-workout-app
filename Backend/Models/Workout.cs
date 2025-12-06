@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+
 namespace WorkoutREST.Models
 {
     public class Workout
