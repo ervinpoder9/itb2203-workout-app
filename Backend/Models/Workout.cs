@@ -8,7 +8,7 @@ namespace WorkoutREST.Models
         public int Id { get; set; }
         public DateTime Date { get; set; }
         public string? Name { get; set; } = string.Empty;
-        public List<Exercise> Exercises { get; set; } = new();
+        public List<WorkoutExercise> Exercises { get; set; } = new();
         public string? Description { get; set; }
         public int UserId { get; set; }
         public AppUser User { get; set; }

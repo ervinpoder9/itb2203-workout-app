@@ -49,10 +49,10 @@ import WorkoutHistoryBuilderEdit from "@/components/WorkoutHistoryBuilderEdit.vu
 
 definePageMeta({ middleware: 'auth' })
 
-interface SetEntry { reps: string; weight: string; time: string }
+interface SetEntry { reps: string; weight: string; time: string; distance: string }
 interface ExerciseEntry { id: number; name: string; sets: SetEntry[] }
 interface WorkoutSession { id: number; date: string; exercises: ExerciseEntry[] }
-interface ApiExercise { id: number; name: string; reps: string; weight: string; time?: string }
+interface ApiExercise { id: number; name: string; reps: string; weight: string; time?: string; distance: string }
 interface ApiWorkout { id: number; date: string; exercises?: ApiExercise[] }
 
 const { $api } = useNuxtApp()
@@ -77,9 +77,10 @@ onMounted(async () => {
         const weights = ex.weight?.split(',') ?? []
         const reps = ex.reps?.split(',') ?? []
         const times = ex.time?.split(',') ?? []
+        const distances = ex.distance?.split(',') ?? []
         const sets: SetEntry[] = []
         for (let i = 0; i < Math.max(weights.length, reps.length, times.length); i++) {
-          sets.push({ weight: weights[i] || '', reps: reps[i] || '', time: times[i] || '' })
+          sets.push({ weight: weights[i] || '', reps: reps[i] || '', time: times[i] || '', distance: distances[i] || '' })
         }
         return { id: ex.id, name: ex.name, sets }
       })
@@ -109,7 +110,8 @@ async function saveWorkout() {
           name: ex.name,
           reps: ex.sets.map(s => s.reps).join(','),
           weight: ex.sets.map(s => s.weight).join(','),
-          time: ex.sets.map(s => s.time).join(',')
+          time: ex.sets.map(s => s.time).join(','),
+          distance: ex.sets.map(s => s.distance).join(',')
         }))
       }
     })

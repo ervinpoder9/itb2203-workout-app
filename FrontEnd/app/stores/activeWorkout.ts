@@ -6,6 +6,7 @@ interface WorkoutSet {
   weight: string | number | null
   reps: string | number | null
   time: string | number | null
+  distance: string | number | null
 }
 
 interface WorkoutExercise {
@@ -48,7 +49,7 @@ export const useActiveWorkoutStore = defineStore('activeWorkout', () => {
         category: exercise.category ?? '',
         intensity: exercise.intensity ?? '',
       } as Exercise,
-      sets: [{ weight: '', reps: '', time: '' }],
+      sets: [{ weight: '', reps: '', time: '', distance: '' }],
       instanceId: Date.now() + Math.random(),
     })
   }
@@ -60,7 +61,7 @@ export const useActiveWorkoutStore = defineStore('activeWorkout', () => {
   function addSet(index: number) {
     const exercise = workoutExercises.value[index]
     if (!exercise) return
-    exercise.sets.push({ weight: '', reps: '', time: '' })
+    exercise.sets.push({ weight: '', reps: '', time: '', distance: '' })
   }
 
   function removeSet(exIndex: number, setIndex: number) {

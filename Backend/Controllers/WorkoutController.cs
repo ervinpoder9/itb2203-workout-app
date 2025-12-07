@@ -6,7 +6,6 @@ using WorkoutREST.Models;
 using WorkoutREST.DTOs;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
-
 namespace WorkoutREST.Api.Controllers
 {
     [ApiController]
@@ -52,7 +51,8 @@ namespace WorkoutREST.Api.Controllers
                         e.Weight,
                         e.Reps,
                         e.Sets,
-                        e.Time
+                        e.Time,
+                        e.Distance
                     }).ToList()
                 })
                 .ToListAsync();
@@ -80,7 +80,8 @@ namespace WorkoutREST.Api.Controllers
                         e.Weight,
                         e.Reps,
                         e.Sets,
-                        e.Time
+                        e.Time,
+                        e.Distance
                     }).ToList()
                 })
                 .FirstOrDefaultAsync();
@@ -92,30 +93,31 @@ namespace WorkoutREST.Api.Controllers
         }
 
         [HttpPost]
-public async Task<ActionResult> CreateWorkout([FromBody] WorkoutDto dto)
-{
-    var user = await GetUser();
-    if (user == null) return Unauthorized();
-
-    var workout = new Workout
-    {
-        Date = DateTime.UtcNow,
-        UserId = user.Id,
-        Exercises = new List<Exercise>()
-    };
-
-    foreach (var e in dto.Exercises)
-    {
-        workout.Exercises.Add(new Exercise
+        public async Task<ActionResult> CreateWorkout([FromBody] WorkoutDto dto)
         {
-            Name = e.Name ?? "",
-            Weight = e.Weight ?? "",
-            Reps = e.Reps ?? "",
-            Sets = "",
-            Time = e.Time ?? "",
-            UserId = user.Id,
-        });
-    }
+            var user = await GetUser();
+            if (user == null) return Unauthorized();
+
+            var workout = new Workout
+            {
+                Date = DateTime.UtcNow,
+                UserId = user.Id,
+                Exercises = new List<WorkoutExercise>()
+            };
+
+            foreach (var e in dto.Exercises)
+            {
+                workout.Exercises.Add(new WorkoutExercise
+                {
+                    Name = e.Name ?? "",
+                    Weight = e.Weight ?? "",
+                    Reps = e.Reps ?? "",
+                    Sets = e.Sets ?? "",
+                    Time = e.Time ?? "",
+                    UserId = user.Id,
+                    Distance = e.Distance ?? "",
+                });
+            }
 
     _context.Workouts.Add(workout);
     await _context.SaveChangesAsync();
@@ -141,16 +143,18 @@ public async Task<ActionResult> CreateWorkout([FromBody] WorkoutDto dto)
             if (dto.Date.HasValue)
                 workout.Date = dto.Date.Value;
 
-            _context.Exercises.RemoveRange(workout.Exercises);
+            _context.WorkoutExercises.RemoveRange(workout.Exercises);
 
-            workout.Exercises = dto.Exercises.Select(e => new Exercise
+            workout.Exercises = dto.Exercises.Select(e => new WorkoutExercise
             {
                 Name = e.Name ?? "",
                 Weight = e.Weight ?? "",
                 Reps = e.Reps ?? "",
-                Sets =  "",
+                Sets = e.Sets ?? "",
                 Time = e.Time ?? "",
                 UserId = user.Id,
+                WorkoutId = workout.Id,
+                Distance = e.Distance ?? "",
             }).ToList();
 
             await _context.SaveChangesAsync();

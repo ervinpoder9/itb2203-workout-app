@@ -13,7 +13,7 @@ using WorkoutREST.Data;
 namespace WorkoutREST.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20251130151909_Init")]
+    [Migration("20251206093548_Init")]
     partial class Init
     {
         /// <inheritdoc />
@@ -34,6 +34,9 @@ namespace WorkoutREST.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Email")
+                        .HasColumnType("text");
+
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("text");
@@ -45,6 +48,55 @@ namespace WorkoutREST.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("WorkoutExercise", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Distance")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Reps")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("RepsInReserve")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Sets")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Time")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Weight")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("WorkoutId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("WorkoutId");
+
+                    b.ToTable("WorkoutExercises");
                 });
 
             modelBuilder.Entity("WorkoutREST.Models.Exercise", b =>
@@ -64,6 +116,9 @@ namespace WorkoutREST.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("text");
 
+                    b.Property<string>("Distance")
+                        .HasColumnType("text");
+
                     b.Property<string>("Intensity")
                         .HasColumnType("text");
 
@@ -72,6 +127,9 @@ namespace WorkoutREST.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("Reps")
+                        .HasColumnType("text");
+
+                    b.Property<string>("RepsInReserve")
                         .HasColumnType("text");
 
                     b.Property<string>("Sets")
@@ -86,14 +144,9 @@ namespace WorkoutREST.Migrations
                     b.Property<string>("Weight")
                         .HasColumnType("text");
 
-                    b.Property<int?>("WorkoutId")
-                        .HasColumnType("integer");
-
                     b.HasKey("Id");
 
                     b.HasIndex("UserId");
-
-                    b.HasIndex("WorkoutId");
 
                     b.ToTable("Exercises");
                 });
@@ -110,6 +163,9 @@ namespace WorkoutREST.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
                         .HasColumnType("text");
 
                     b.Property<int>("UserId")
@@ -157,7 +213,7 @@ namespace WorkoutREST.Migrations
                     b.ToTable("WorkoutPlans");
                 });
 
-            modelBuilder.Entity("WorkoutREST.Models.Exercise", b =>
+            modelBuilder.Entity("WorkoutExercise", b =>
                 {
                     b.HasOne("AppUser", "User")
                         .WithMany()
@@ -167,11 +223,24 @@ namespace WorkoutREST.Migrations
 
                     b.HasOne("WorkoutREST.Models.Workout", "Workout")
                         .WithMany("Exercises")
-                        .HasForeignKey("WorkoutId");
+                        .HasForeignKey("WorkoutId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("User");
 
                     b.Navigation("Workout");
+                });
+
+            modelBuilder.Entity("WorkoutREST.Models.Exercise", b =>
+                {
+                    b.HasOne("AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("WorkoutREST.Models.Workout", b =>

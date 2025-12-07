@@ -32,6 +32,7 @@
               min="1"
               max="14"
               class="w-24 border rounded-lg px-3 py-2 dark:bg-slate-700 dark:border-slate-600 focus:ring-2 focus:ring-green-500 outline-none transition"
+              @input="markUnsaved"
             >
             <button
               class="px-4 py-2 bg-linear-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white rounded-lg font-semibold transition"
@@ -40,6 +41,9 @@
               Save
             </button>
           </div>
+          <p v-if="unsavedChanges" class="text-green-500 text-sm mt-1">
+            Click Save to apply your changes
+          </p>
         </div>
 
         <div class="bg-white dark:bg-slate-800 rounded-2xl shadow p-6 space-y-4">
@@ -114,10 +118,15 @@ const newPassword = ref('')
 const confirmPassword = ref('')
 const passwordError = ref('')
 const passwordSuccess = ref(false)
+const unsavedChanges = ref(false)
 
 const saveSettings = () => {
   localStorage.setItem('weeklyGoal', weeklyGoal.value.toString())
-  alert('✅ Settings saved successfully!')
+  unsavedChanges.value = false
+}
+
+function markUnsaved() {
+  unsavedChanges.value = true
 }
 
 const validatePasswords = () => {
