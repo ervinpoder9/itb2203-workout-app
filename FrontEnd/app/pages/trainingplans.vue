@@ -9,18 +9,36 @@
       </div>
     </template>
 
-    <div v-if="showPlanModal" class="fixed inset-0 bg-white bg-opacity-40 dark:bg-black dark:bg-opacity-60 flex items-center justify-center z-50">
-      <div class="rounded-lg p-6 w-full max-w-md shadow-lg bg-white text-gray-800 dark:bg-slate-800 dark:text-gray-100 dark:border dark:border-slate-700">
+    <div
+      v-if="showPlanModal"
+      class="fixed inset-0 bg-white bg-opacity-40 dark:bg-black dark:bg-opacity-60 flex items-center justify-center z-50"
+    >
+      <div class="rounded-lg p-4 sm:p-6 w-[90%] max-w-md shadow-lg bg-white text-gray-800 dark:bg-slate-800 dark:text-gray-100 dark:border dark:border-slate-700">
         <h2 class="text-xl font-semibold mb-4">Select Training Plans</h2>
-        <div class="max-h-64 overflow-y-auto space-y-2">
-          <label v-for="plan in trainingPlanStore.trainingplans" :key="plan.id" class="flex items-center gap-2">
-            <input v-model="selectedPlans" type="checkbox" :value="plan.id" class="form-checkbox h-4 w-4 text-green-500 dark:bg-slate-700 dark:border-slate-500" />
+
+        <div class="max-h-64 overflow-y-auto space-y-2 pr-2">
+          <label
+            v-for="plan in trainingPlanStore.trainingplans"
+            :key="plan.id"
+            class="flex items-center gap-2"
+          >
+            <input
+              v-model="selectedPlans"
+              type="checkbox"
+              :value="plan.id"
+              class="form-checkbox h-4 w-4 text-green-500 dark:bg-slate-700 dark:border-slate-500"
+            />
             {{ plan.name }}
           </label>
         </div>
+
         <div class="flex justify-end gap-3 mt-6">
-          <button class="px-4 py-2 rounded-lg bg-gray-300 dark:bg-slate-700" @click="showPlanModal = false">Cancel</button>
-          <button class="px-4 py-2 rounded-lg bg-green-500 text-white" @click="downloadCsvPlans">Download CSV</button>
+          <button class="px-4 py-2 rounded-lg bg-gray-300 dark:bg-slate-700" @click="showPlanModal = false">
+            Cancel
+          </button>
+          <button class="px-4 py-2 rounded-lg bg-green-500 text-white" @click="downloadCsvPlans">
+            Download CSV
+          </button>
         </div>
       </div>
     </div>
@@ -28,21 +46,39 @@
     <div>
       <h1 class="text-3xl font-bold mb-4 text-green-600">Training Plans</h1>
 
-      <div class="flex justify-between items-center">
-<NuxtLink to="/addTrainingplans">
-<button class="px-4 py-2 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-lg shadow-md transition">+ Add Plan</button>
-</NuxtLink>
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+        <NuxtLink to="/addTrainingplans">
+          <button class="px-4 py-2 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-lg shadow-md transition">
+            + Add Plan
+          </button>
+        </NuxtLink>
 
+        <div class="flex gap-3">
+          <button
+            class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg shadow-md transition"
+            @click="showPlanModal = true"
+          >
+            Export CSV
+          </button>
 
-<div class="flex gap-3">
-<button class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg shadow-md transition" @click="showPlanModal = true">Export CSV</button>
-<button class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg shadow-md transition" @click="openCsvDialog">Import CSV</button>
-<input ref="csvInput" type="file" accept=".csv" class="hidden" @change="uploadCsv" />
-</div>
-</div>
+          <button
+            class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg shadow-md transition"
+            @click="openCsvDialog"
+          >
+            Import CSV
+          </button>
 
-      <div class="mt-6">
-        <input v-model="searchQuery" type="text" placeholder="Search training plans..." class="w-full border rounded-lg px-3 py-2 text-sm shadow-sm border-gray-300 dark:border-slate-700 dark:bg-slate-800 focus:ring-2 focus:ring-green-500 outline-none transition" />
+          <input ref="csvInput" type="file" accept=".csv" class="hidden" @change="uploadCsv" />
+        </div>
+      </div>
+
+      <div class="mt-6 px-1 sm:px-0">
+        <input
+          v-model="searchQuery"
+          type="text"
+          placeholder="Search training plans..."
+          class="w-full border rounded-lg px-3 py-2 text-sm shadow-sm border-gray-300 dark:border-slate-700 dark:bg-slate-800 focus:ring-2 focus:ring-green-500 outline-none transition"
+        />
       </div>
 
       <div class="mt-6">
@@ -104,9 +140,20 @@ function smartCsvSplit(row: string): string[] {
   let inQuotes = false
   for (let i = 0; i < row.length; i++) {
     const char = row[i]
-    if (char === '"' && row[i + 1] === '"') { current += '"'; i++; continue }
-    if (char === '"') { inQuotes = !inQuotes; continue }
-    if (char === ',' && !inQuotes) { result.push(current); current = ""; continue }
+    if (char === '"' && row[i + 1] === '"') {
+      current += '"'
+      i++
+      continue
+    }
+    if (char === '"') {
+      inQuotes = !inQuotes
+      continue
+    }
+    if (char === ',' && !inQuotes) {
+      result.push(current)
+      current = ""
+      continue
+    }
     current += char
   }
   result.push(current)
@@ -126,7 +173,11 @@ const uploadCsv = async (e: Event) => {
     const exercises = exerciseNames.split(";")
       .map(n => workoutStore.exercises.find(e => e.name.trim() === n.trim()))
       .filter(Boolean)
-    await trainingPlanStore.addTrainingplan({ name: name.replace(/"/g, ""), exercises: exercises as any[], isFavorite: isFavorite === "true" })
+    await trainingPlanStore.addTrainingplan({
+      name: name.replace(/"/g, ""),
+      exercises: exercises as any[],
+      isFavorite: isFavorite === "true"
+    })
   }
 
   await trainingPlanStore.fetchTrainingplans()

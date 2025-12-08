@@ -1,164 +1,199 @@
 <template>
-  <div class="flex justify-center items-center min-h-screen bg-linear-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 text-gray-800 dark:text-gray-100">
-    <div class="bg-white dark:bg-slate-800 shadow-lg rounded-2xl p-8 w-full max-w-4xl border border-green-200 dark:border-green-900">
-      <h2 class="text-2xl font-semibold text-center mb-6 text-green-600">Create Training Plan</h2>
-      <div class="space-y-6">
-        <div>
-          <label class="block text-sm font-medium mb-2 text-gray-600 dark:text-gray-300">Name of training plan</label>
-          <input v-model="planName" type="text" placeholder="Enter plan name" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" />
-        </div>
+  <div class="max-w-6xl mx-auto px-4 py-6 text-gray-800 dark:text-gray-100 bg-linear-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 min-h-screen">
 
-        <div class="grid md:grid-cols-2 gap-6 mb-6">
-          <div>
-            <label class="block text-sm font-medium mb-2 text-gray-600 dark:text-gray-300">Filter by Category</label>
-            <select v-model="selectedCategory" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
-              <option value="">All categories</option>
-              <option v-for="cat in categoryOptions" :key="cat.value" :value="cat.value">{{ cat.label }}</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-sm font-medium mb-2 text-gray-600 dark:text-gray-300">Filter by Intensity</label>
-            <select v-model="selectedIntensity" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
-              <option value="">All intensities</option>
-              <option v-for="int in intensityOptions" :key="int.value" :value="int.value">{{ int.label }}</option>
-            </select>
-          </div>
-        </div>
+    <div v-if="filteredPlans.length === 0" class="text-gray-500 dark:text-gray-400 mt-6 text-center">
+      No training plans available.
+    </div>
 
-        <div class="flex flex-col sm:flex-row gap-4 items-end">
-          <div class="flex-1 relative w-full">
-            <input v-model="exerciseSearchQuery" type="text" placeholder="Search exercise..." @focus="exerciseDropdownOpen = true" @blur="hideExerciseDropdown" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" />
-            <ul v-show="exerciseDropdownOpen" class="absolute z-10 w-full mt-1 border rounded-lg bg-white dark:bg-slate-800 max-h-48 overflow-y-auto">
-              <li v-for="exercise in filteredExercises" :key="exercise.id" class="px-3 py-2 hover:bg-green-100 dark:hover:bg-slate-700 cursor-pointer" @mousedown.prevent="selectExercise(exercise)">
-                {{ exercise.name }}
-              </li>
-              <li v-if="filteredExercises.length === 0" class="px-3 py-2 text-gray-500">No exercises found.</li>
-            </ul>
-          </div>
-          <button :disabled="!selectedExerciseId" class="px-6 py-3 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-xl shadow-md transition disabled:bg-gray-400 disabled:cursor-not-allowed" @click="addExerciseToWorkout">
-            Add to Plan
-          </button>
-        </div>
+    <div
+      v-else
+      class="overflow-x-auto rounded-2xl shadow-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 mt-6"
+    >
+      <table class="min-w-full text-sm border-collapse table-auto">
+        <thead class="bg-green-100 dark:bg-slate-700">
+          <tr>
+            <th class="p-3 text-left font-semibold">Name</th>
 
-        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6 mt-10">
-          <h2 class="text-xl font-semibold mb-4 text-green-600">Plan Exercises</h2>
-          <div v-if="workoutExercises.length === 0" class="text-gray-500 text-center py-8">No exercises added yet.</div>
-          <div v-else class="space-y-4">
-            <div v-for="(item, index) in workoutExercises" :key="index" class="flex justify-between items-center border border-gray-200 dark:border-slate-700 rounded-xl p-4 shadow-sm">
-              <h3 class="text-lg font-semibold">{{ item.exercise.name }}</h3>
-              <button class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm transition" @click="removeExercise(index)">Remove</button>
-            </div>
-          </div>
-        </div>
+            <th class="p-3 text-left font-semibold hidden sm:table-cell">Number of Exercises</th>
 
-        <div class="flex justify-between mt-6">
-          <button :disabled="saving" class="px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold shadow-md transition" @click="saveTrainingPlan">{{ saving ? 'Saving...' : 'Create' }}</button>
-          <button class="px-6 py-3 bg-gray-200 dark:bg-slate-700 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-slate-600 rounded-lg font-semibold shadow-md transition" @click="cancelTrainingPlan">Cancel</button>
-        </div>
+            <th class="p-3 text-left font-semibold text-center">Favorite</th>
+
+            <th class="p-3 text-left font-semibold hidden md:table-cell">Created</th>
+
+            <th class="p-3 text-right font-semibold">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr
+            v-for="plan in paginatedPlans"
+            :key="plan.id"
+            class="border-t border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition cursor-pointer"
+            @click="selectPlan(plan)"
+          >
+            <td class="p-3 font-medium">{{ plan.name }}</td>
+
+            <td class="p-3 hidden sm:table-cell">
+              {{ plan.exercises.length }}
+            </td>
+
+            <td class="p-3 text-left">
+              <button
+                class="text-2xl transition transform hover:scale-125"
+                :class="plan.isFavorite ? 'text-yellow-400' : 'text-gray-400 hover:text-yellow-400'"
+                @click.stop="toggleFavorite(plan.id)"
+              >
+                {{ plan.isFavorite ? '★' : '☆' }}
+              </button>
+            </td>
+
+            <td class="p-3 hidden md:table-cell text-gray-600 dark:text-gray-300">
+              {{ formatDate(plan.createdAt) }}
+            </td>
+
+            <td class="p-3 text-right">
+              <div class="flex sm:flex-row flex-col gap-2 justify-end">
+                <button class="px-3 py-1 text-xs sm:text-sm bg-green-500 hover:bg-green-600 text-white rounded-lg" @click.stop="startPlan(plan.id)">
+                  Start
+                </button>
+
+                <button class="px-3 py-1 text-xs sm:text-sm bg-green-500 hover:bg-green-600 text-white rounded-lg" @click.stop="editPlan(plan.id)">
+                  Edit
+                </button>
+
+                <button class="px-3 py-1 text-xs sm:text-sm bg-red-500 hover:bg-red-600 text-white rounded-lg" @click.stop="deletePlan(plan.id)">
+                  Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="flex justify-center items-center mt-6 gap-3 text-sm">
+      <button
+        class="px-2 py-1 text-xs sm:px-3 sm:text-sm bg-gray-200 dark:bg-slate-700 rounded-lg disabled:opacity-50"
+        :disabled="currentPage === 1"
+        @click="currentPage--"
+      >
+        ← Prev
+      </button>
+
+      <span class="text-gray-600 dark:text-gray-300">
+        Page {{ currentPage }} / {{ totalPages }}
+      </span>
+
+      <button
+        class="px-2 py-1 text-xs sm:px-3 sm:text-sm bg-gray-200 dark:bg-slate-700 rounded-lg disabled:opacity-50"
+        :disabled="currentPage === totalPages"
+        @click="currentPage++"
+      >
+        Next →
+      </button>
+    </div>
+
+    <div
+      v-if="selectedPlan"
+      class="mt-8 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-2xl p-4 sm:p-6 shadow-md"
+    >
+      <h2 class="text-xl font-semibold mb-4 text-green-600">{{ selectedPlan.name }}</h2>
+
+      <p class="text-gray-600 dark:text-gray-300 mb-4">Exercises in this plan:</p>
+
+      <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-slate-700">
+        <table class="min-w-full text-sm table-auto">
+          <thead class="bg-green-100 dark:bg-slate-700">
+            <tr>
+              <th class="p-3 text-left font-semibold">Exercise Name</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr
+              v-for="ex in selectedPlan.exercises"
+              :key="ex.id"
+              class="border-t border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition"
+            >
+              <td class="p-3">{{ ex.name }}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
+
+      <button
+        class="mt-4 px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg"
+        @click="selectedPlan = null"
+      >
+        Close
+      </button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { useTrainingplanStore } from '@/stores/trainingplans'
-import { useActiveWorkoutStore } from '@/stores/activeWorkout'
-import { useWorkoutStore, ExerciseCategory, ExerciseIntensity } from '@/stores/exercises'
+import { ref, computed, onMounted } from "vue"
+import { storeToRefs } from "pinia"
+import { useTrainingplanStore, type Trainingplan } from "@/stores/trainingplans"
+import { useRouter } from "vue-router"
 
-const { addTrainingplan } = useTrainingplanStore()
-const activeWorkout = useActiveWorkoutStore()
-const workoutStore = useWorkoutStore()
+const props = defineProps<{ search?: string }>()
+
 const router = useRouter()
+const trainingplanStore = useTrainingplanStore()
+const { trainingplans } = storeToRefs(trainingplanStore)
 
-const planName = ref('')
-const saving = ref(false)
-const selectedExerciseId = ref<number | ''>('')
-const exerciseSearchQuery = ref('')
-const exerciseDropdownOpen = ref(false)
-const selectedCategory = ref<string>('')
-const selectedIntensity = ref<string>('')
-
-const workoutExercises = computed(() => activeWorkout.workoutExercises)
-const categoryOptions = Object.values(ExerciseCategory).map(label => ({ label, value: label }))
-const intensityOptions = Object.values(ExerciseIntensity).map(label => ({ label, value: label }))
+const selectedPlan = ref<Trainingplan | null>(null)
+const currentPage = ref(1)
+const pageSize = 10
 
 onMounted(async () => {
-  await workoutStore.fetchExercises()
+  await trainingplanStore.fetchTrainingplans()
 })
 
-const availableExercises = computed(() => {
-  let filtered = workoutStore.exercises
-  if (selectedCategory.value) filtered = filtered.filter(ex => ex.category === selectedCategory.value)
-  if (selectedIntensity.value) filtered = filtered.filter(ex => ex.intensity === selectedIntensity.value)
-  return filtered
-})
-
-const filteredExercises = computed(() =>
-  availableExercises.value.filter(ex =>
-    ex.name.toLowerCase().includes(exerciseSearchQuery.value.toLowerCase())
+const filteredPlans = computed(() =>
+  trainingplans.value.filter((plan: Trainingplan) =>
+    plan.name.toLowerCase().includes((props.search || "").toLowerCase())
   )
 )
 
-function selectExercise(exercise: { id: number; name: string }) {
-  exerciseSearchQuery.value = exercise.name
-  selectedExerciseId.value = exercise.id
-  exerciseDropdownOpen.value = false
+const totalPages = computed(() =>
+  Math.ceil(filteredPlans.value.length / pageSize)
+)
+
+const paginatedPlans = computed(() => {
+  const start = (currentPage.value - 1) * pageSize
+  return filteredPlans.value.slice(start, start + pageSize)
+})
+
+function selectPlan(plan: Trainingplan) {
+  selectedPlan.value = plan
 }
 
-function hideExerciseDropdown() {
-  setTimeout(() => (exerciseDropdownOpen.value = false), 200)
+function editPlan(id: number) {
+  router.push(`/edit/trainingplans/${id}`)
 }
 
-function addExerciseToWorkout() {
-  if (!selectedExerciseId.value) return
-  const exercise = workoutStore.getExerciseById(Number(selectedExerciseId.value))
-  if (exercise) activeWorkout.addExercise(exercise)
-  selectedExerciseId.value = ''
-  exerciseSearchQuery.value = ''
+function startPlan(id: number) {
+  router.push(`/startworkout?plan=${id}`)
 }
 
-function removeExercise(index: number) {
-  activeWorkout.removeExercise(index)
+function deletePlan(id: number) {
+  const ok = confirm("Are you sure you want to delete this training plan?")
+  if (!ok) return
+  trainingplanStore.removeTrainingplan(id)
 }
 
-async function saveTrainingPlan() {
-  if (!planName.value) {
-    alert('Please enter a name for the training plan.')
-    return
-  }
-  if (activeWorkout.workoutExercises.length === 0) {
-    alert('Please add at least one exercise.')
-    return
-  }
-
-  saving.value = true
-
-  try {
-    const trainingPlanData = {
-      name: planName.value,
-      exerciseIds: activeWorkout.workoutExercises.map(ex => ex.exercise.id)
-    }
-
-    await addTrainingplan(trainingPlanData as any)
-
-    activeWorkout.discardWorkout()
-    router.back()
-
-  } catch (error) {
-    console.error(error)
-    alert('Failed to save training plan.')
-  } finally {
-    saving.value = false
-  }
+async function toggleFavorite(id: number) {
+  await trainingplanStore.toggleFavorite(id)
 }
 
-
-function cancelTrainingPlan() {
-  if (confirm('Discard changes?')) {
-    activeWorkout.discardWorkout()
-    router.back()
-  }
+function formatDate(date: string | Date | undefined) {
+  if (!date) return "-"
+  return new Date(date).toLocaleDateString("et-EE", {
+    year: "numeric",
+    month: "short",
+    day: "numeric"
+  })
 }
 </script>
