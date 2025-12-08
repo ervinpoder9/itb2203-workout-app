@@ -30,8 +30,8 @@ build:back-end:
     - master
     - main
   script:
-    - docker build -t ${DOCKER_REGISTRY}/harjutused/back:${CI_COMMIT_SHA} --build-arg REGISTRY=${DOCKER_PUBLIC_REGISTRY} ./Backend/
-    - docker push ${DOCKER_REGISTRY}/harjutused/back:${CI_COMMIT_SHA}
+    - docker build -t ${DOCKER_REGISTRY}/harjutused-back:${CI_COMMIT_SHA} --build-arg REGISTRY=${DOCKER_PUBLIC_REGISTRY} ./Backend/
+    - docker push ${DOCKER_REGISTRY}/harjutused-back:${CI_COMMIT_SHA}
   stage: build
 
 build:front-end:
@@ -39,8 +39,8 @@ build:front-end:
     - master
     - main
   script:
-    - docker build -t ${DOCKER_REGISTRY}/harjutused/front:${CI_COMMIT_SHA} --build-arg REGISTRY=${DOCKER_PUBLIC_REGISTRY} ./FrontEnd/
-    - docker push ${DOCKER_REGISTRY}/harjutused/front:${CI_COMMIT_SHA}
+    - docker build -t ${DOCKER_REGISTRY}/harjutused-front:${CI_COMMIT_SHA} --build-arg REGISTRY=${DOCKER_PUBLIC_REGISTRY} ./FrontEnd/
+    - docker push ${DOCKER_REGISTRY}/harjutused-front:${CI_COMMIT_SHA}
   stage: build
   
 api_test:
