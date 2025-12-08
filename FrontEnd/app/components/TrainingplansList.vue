@@ -5,7 +5,6 @@
       dark:from-slate-900 dark:via-slate-950 dark:to-slate-900
       min-h-screen"
   >
-
     <div
       v-if="filteredPlans.length === 0"
       class="text-gray-500 dark:text-gray-400 mt-6 text-center"
@@ -18,16 +17,17 @@
       class="overflow-x-auto rounded-2xl shadow-lg border border-gray-200 dark:border-slate-700
         bg-white dark:bg-slate-800 mt-6"
     >
-      <table class="min-w-full text-sm border-collapse">
+      <table class="min-w-full text-sm border-collapse table-auto whitespace-normal">
         <thead class="bg-green-100 dark:bg-slate-700">
           <tr>
             <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Name</th>
-            <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Number of Exercises</th>
+            <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Exercises</th>
             <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200 text-center">Favorite</th>
             <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Created</th>
-            <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200 text-right">Actions</th>
+            <th class="p-3 text-right font-semibold text-gray-700 dark:text-gray-200">Actions</th>
           </tr>
         </thead>
+
         <tbody>
           <tr
             v-for="plan in paginatedPlans"
@@ -36,7 +36,10 @@
             @click="selectPlan(plan)"
           >
             <td class="p-3 font-medium">{{ plan.name }}</td>
-            <td class="p-3">{{ plan.exercises.length }}</td>
+
+            <td class="p-3">
+              {{ plan.exercises.length }}
+            </td>
 
             <td class="p-3 text-left">
               <button
@@ -48,16 +51,19 @@
                 {{ plan.isFavorite ? '★' : '☆' }}
               </button>
             </td>
+
             <td class="p-3 text-gray-600 dark:text-gray-300">
               {{ formatDate(plan.createdAt) }}
             </td>
+
             <td class="p-3 text-right">
-              <div class="flex gap-2 justify-end">
+              <div class="flex gap-2 justify-end flex-col sm:flex-row">
                 <button
-      class="px-3 py-1 bg-green-500 hover:bg-green-600 text-white rounded-lg text-xs font-semibold transition"
-      @click.stop="startPlan(plan.id)">
-      Start
-    </button>
+                  class="px-3 py-1 bg-green-500 hover:bg-green-600 text-white rounded-lg text-xs font-semibold transition"
+                  @click.stop="startPlan(plan.id)"
+                >
+                  Start
+                </button>
                 <button
                   class="px-3 py-1 bg-green-500 hover:bg-green-600 text-white rounded-lg text-xs font-semibold transition"
                   @click.stop="editPlan(plan.id)"
@@ -105,7 +111,7 @@
       <p class="text-gray-600 dark:text-gray-300 mb-4">Exercises in this plan:</p>
 
       <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-slate-700">
-        <table class="min-w-full text-sm">
+        <table class="min-w-full text-sm whitespace-normal">
           <thead class="bg-green-100 dark:bg-slate-700">
             <tr>
               <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Exercise Name</th>
@@ -122,6 +128,7 @@
           </tbody>
         </table>
       </div>
+
       <button
         class="mt-4 px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition"
         @click="selectedPlan = null"
@@ -176,17 +183,16 @@ function selectPlan(plan: Trainingplan) {
 function editPlan(id: number) {
   router.push(`/edit/trainingplans/${id}`)
 }
+
 function startPlan(id: number) {
   router.push(`/startworkout?plan=${id}`)
 }
 
-
 function deletePlan(id: number) {
-  const ok = confirm("Are you sure you want to delete this training plan?");
-  if (!ok) return;
+  const ok = confirm("Are you sure you want to delete this training plan?")
+  if (!ok) return
   trainingplanStore.removeTrainingplan(id)
 }
-
 
 async function toggleFavorite(id: number) {
   await trainingplanStore.toggleFavorite(id)

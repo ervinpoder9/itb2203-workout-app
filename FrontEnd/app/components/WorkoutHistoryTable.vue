@@ -1,11 +1,11 @@
 <template>
   <div
-    class="max-w-6xl mx-auto px-4 py-6 text-gray-800 dark:text-gray-100
+    class="max-w-6xl mx-auto px-2 sm:px-4 py-6 text-gray-800 dark:text-gray-100
       bg-gradient-to-br from-slate-50 via-white to-slate-100
       dark:from-slate-900 dark:via-slate-950 dark:to-slate-900
       min-h-screen"
   >
-    <div class="mb-4 mt-2">
+    <div class="mb-3 mt-2">
       <input
         v-model="searchQuery"
         type="text"
@@ -17,18 +17,19 @@
     </div>
 
     <div
-      class="overflow-x-auto rounded-2xl shadow-lg border border-gray-200 dark:border-slate-700
+      class="overflow-x-auto rounded-xl shadow-lg border border-gray-200 dark:border-slate-700
         bg-white dark:bg-slate-800 transition"
     >
-      <table class="min-w-full text-sm border-collapse">
+      <table class="min-w-full text-sm border-collapse table-auto">
         <thead class="bg-green-100 dark:bg-slate-700">
           <tr>
-            <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Date</th>
-            <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Time</th>
-            <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Number of Exercises</th>
-            <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200 text-right">Actions</th>
+            <th class="p-2 sm:p-3 text-left font-semibold">Date</th>
+            <th class="p-2 sm:p-3 text-left font-semibold">Time</th>
+            <th class="p-2 sm:p-3 text-left font-semibold">Exercises</th>
+            <th class="p-2 sm:p-3 text-right font-semibold">Actions</th>
           </tr>
         </thead>
+
         <tbody>
           <tr v-if="filteredSessions.length === 0">
             <td colspan="4" class="p-3 text-center text-gray-500 dark:text-gray-400">
@@ -45,11 +46,17 @@
             ]"
             @click="selectedSession = session"
           >
-            <td class="p-3">{{ formatDate(session.date) }}</td>
-            <td class="p-3">{{ formatTime(session.date) }}</td>
-            <td class="p-3">{{ session.exercises.length }}</td>
-            <td class="p-3 text-right">
-              <div class="flex gap-2 justify-end">
+            <td class="p-2 sm:p-3 whitespace-nowrap">{{ formatDate(session.date) }}</td>
+            <td class="p-2 sm:p-3 whitespace-nowrap">{{ formatTime(session.date) }}</td>
+
+            <td class="p-2 sm:p-3">
+              <span class="inline-block truncate max-w-[100px] sm:max-w-[200px]">
+                {{ session.exercises.length }}
+              </span>
+            </td>
+
+            <td class="p-2 sm:p-3 text-right">
+              <div class="flex flex-col sm:flex-row gap-2 justify-end">
                 <button
                   class="px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white rounded text-sm transition"
                   @click.stop="navigateTo(`/edit/workoutHistory/${session.id}`)"
@@ -57,7 +64,7 @@
                   Edit
                 </button>
                 <button
-                  class="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 transition text-sm"
+                  class="px-3 py-1 bg-green-500 hover:bg-green-600 text-white rounded text-sm transition"
                   @click.stop="saveAsPlan(session)"
                 >
                   Save as Plan
@@ -95,21 +102,26 @@
       </button>
     </div>
 
-    <div v-if="selectedSession" class="mt-6 p-4 rounded-xl shadow-lg bg-white dark:bg-slate-800">
-      <h2 class="text-lg font-semibold mb-4">
+    <div
+      v-if="selectedSession"
+      class="mt-6 p-4 rounded-xl shadow-lg bg-white dark:bg-slate-800 overflow-x-auto"
+    >
+      <h2 class="text-base sm:text-lg font-semibold mb-4">
         Workout Details ({{ formatDate(selectedSession.date) }} at {{ formatTime(selectedSession.date) }})
       </h2>
-      <table class="min-w-full text-sm border-collapse">
+
+      <table class="min-w-full text-sm border-collapse table-auto">
         <thead class="bg-green-50 dark:bg-slate-700">
           <tr>
-            <th class="p-3 text-left">Exercise</th>
-            <th class="p-3 text-left">Set</th>
-            <th class="p-3 text-left">Weight</th>
-            <th class="p-3 text-left">Reps</th>
-            <th class="p-3 text-left">Time</th>
-            <th class="p-3 text-left">Distance</th>
+            <th class="p-2 sm:p-3 text-left">Exercise</th>
+            <th class="p-2 sm:p-3 text-left">Set</th>
+            <th class="p-2 sm:p-3 text-left">Weight</th>
+            <th class="p-2 sm:p-3 text-left">Reps</th>
+            <th class="p-2 sm:p-3 text-left">Time</th>
+            <th class="p-2 sm:p-3 text-left">Distance</th>
           </tr>
         </thead>
+
         <tbody>
           <template
             v-for="(exercise, exIndex) in selectedSession.exercises"
@@ -124,14 +136,14 @@
                   : 'bg-gray-100 dark:bg-slate-700'
               ]"
             >
-              <td class="p-3 font-medium">
+              <td class="p-2 sm:p-3 font-medium max-w-[150px] truncate">
                 <span v-if="setIndex === 0">{{ exercise.name }}</span>
               </td>
-              <td class="p-3">{{ setIndex + 1 }}</td>
-              <td class="p-3">{{ set.weight }}</td>
-              <td class="p-3">{{ set.reps }}</td>
-              <td class="p-3">{{ set.time }}</td>
-              <td class="p-3">{{ set.distance }}</td>
+              <td class="p-2 sm:p-3">{{ setIndex + 1 }}</td>
+              <td class="p-2 sm:p-3">{{ set.weight }}</td>
+              <td class="p-2 sm:p-3">{{ set.reps }}</td>
+              <td class="p-2 sm:p-3">{{ set.time }}</td>
+              <td class="p-2 sm:p-3">{{ set.distance }}</td>
             </tr>
           </template>
         </tbody>
@@ -161,30 +173,30 @@ onMounted(fetchWorkouts)
 async function fetchWorkouts() {
   const { $api } = useNuxtApp()
   const data = await $api<any[]>('/api/workout')
-  
+
   sessions.value = data.map(workout => ({
     id: workout.id,
     date: workout.date,
     exercises: workout.exercises
       .sort((a: any, b: any) => a.id - b.id)
       .map((ex: any) => {
-      const weights = ex.weight.split(',')
-      const reps = ex.reps.split(',')
-      const times = (ex.time ?? "").toString().split(',')
-      const distances = (ex.distance ?? "").toString().split(',')
+        const weights = ex.weight.split(',')
+        const reps = ex.reps.split(',')
+        const times = (ex.time ?? "").toString().split(',')
+        const distances = (ex.distance ?? "").toString().split(',')
 
-      const sets: SetEntry[] = []
+        const sets: SetEntry[] = []
 
-      for (let i = 0; i < Math.max(weights.length, reps.length, times.length, distances.length); i++) {
-        sets.push({
-          weight: weights[i] || '',
-          reps: reps[i] || '',
-          time: times[i] || '',
-          distance: distances[i] || ''
-        })
-      }
-      return { id: ex.id, name: ex.name, sets }
-    })
+        for (let i = 0; i < Math.max(weights.length, reps.length, times.length, distances.length); i++) {
+          sets.push({
+            weight: weights[i] || '',
+            reps: reps[i] || '',
+            time: times[i] || '',
+            distance: distances[i] || ''
+          })
+        }
+        return { id: ex.id, name: ex.name, sets }
+      })
   }))
 }
 
@@ -202,6 +214,7 @@ const paginatedSessions = computed(() => {
   const start = (currentPage.value - 1) * pageSize
   return filteredSessions.value.slice(start, start + pageSize)
 })
+
 watch(searchQuery, () => { currentPage.value = 1 })
 
 async function saveAsPlan(session: WorkoutSession) {
@@ -233,6 +246,7 @@ async function deleteWorkout(id: number) {
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('et-EE')
 }
+
 function formatTime(iso: string) {
   return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 }
