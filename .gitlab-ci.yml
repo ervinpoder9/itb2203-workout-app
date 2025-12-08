@@ -7,7 +7,7 @@ variables:
   DOCKER_PUBLIC_REGISTRY: 662032419283.dkr.ecr.eu-north-1.amazonaws.com/public
   DOCKER_TLS_CERTDIR: ""
   DOCKER_HOST: tcp://docker:2375
-  DOMAIN: gym.itb2203.gym.ee
+  DOMAIN: gym.itb2203.tautar.ee
 
 stages:
   - build
