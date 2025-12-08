@@ -2,12 +2,12 @@ variables:
   DOCKER_DRIVER: overlay2
   # Minu konteineri registri aadress AWS-s (Amazon Elastic Container Registry)
   # Asenda MINU_REGISTRI_NIMI
-  DOCKER_REGISTRY: 662032419283.dkr.ecr.eu-north-1.amazonaws.com/harjuused
+  DOCKER_REGISTRY: 662032419283.dkr.ecr.eu-north-1.amazonaws.com/gym
     # Dockeri imageid on kopeeritud AWS registrisse, et vältida limiite imageite pullimisel Docker Hubist
   DOCKER_PUBLIC_REGISTRY: 662032419283.dkr.ecr.eu-north-1.amazonaws.com/public
   DOCKER_TLS_CERTDIR: ""
   DOCKER_HOST: tcp://docker:2375
-  DOMAIN: workout.itb2203.harjutused.ee
+  DOMAIN: workout.itb2203.gym.ee
 
 stages:
   - build
