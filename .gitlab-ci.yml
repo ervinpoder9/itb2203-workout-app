@@ -3,10 +3,11 @@ variables:
   # Minu konteineri registri aadress AWS-s (Amazon Elastic Container Registry)
   # Asenda MINU_REGISTRI_NIMI
   DOCKER_REGISTRY: 662032419283.dkr.ecr.eu-north-1.amazonaws.com/gym
-    # Dockeri imageid on kopeeritud AWS registrisse, et vältida limiite imageite pullimisel Docker Hubist
+  # Dockeri imageid on kopeeritud AWS registrisse, et vältida limiite imageite pullimisel Docker Hubist
   DOCKER_PUBLIC_REGISTRY: 662032419283.dkr.ecr.eu-north-1.amazonaws.com/public
   DOCKER_TLS_CERTDIR: ""
   DOCKER_HOST: tcp://docker:2375
+  # muuda enda domeeniks või virtuaalmasina IP-ks
   DOMAIN: gym.itb2203.tautar.ee
 
 stages:
@@ -45,23 +46,7 @@ build:front-end:
     - docker build -t ${DOCKER_REGISTRY}/front:${CI_COMMIT_SHA} --build-arg REGISTRY=${DOCKER_PUBLIC_REGISTRY} ./FrontEnd/
     - docker push ${DOCKER_REGISTRY}/front:${CI_COMMIT_SHA}
   stage: build
-  
-# api_test:
-#   image:
-#     name: docker:28.5.1-alpine3.22
-#     entrypoint: ["/bin/sh", "-c"]
 
-#   only:
-#     - master
-#     - main
-#   script:
-#     - cd ApiTests
-#     - ls -la
-#     - docker compose up --abort-on-container-exit --exit-code-from newman
-#     - docker compose down -v
-#   stage: api_test
-
-  
 deploy:
   when: manual
   only:
@@ -94,4 +79,3 @@ deploy:
   after_script:
     - exit
   stage: deploy
-    
