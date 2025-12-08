@@ -1,0 +1,148 @@
+{
+	"info": {
+		"_postman_id": "58ae14d5-95ae-4222-9f71-3acde8e2103f",
+		"name": "gym",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "48246400",
+		"_collection_link": "https://herjava-5153230.postman.co/workspace/Alver-J%C3%A4rv's-Workspace~aad9a95a-fd51-4613-817b-69d534ac0f06/collection/48246400-58ae14d5-95ae-4222-9f71-3acde8e2103f?action=share&source=collection_link&creator=48246400"
+	},
+	"item": [
+		{
+			"name": "Register",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var jsonData = pm.response.json();\r",
+							"var token = jsonData.token;\r",
+							"pm.collectionVariables.set(\"token\", token);\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"username\": \"username\",\r\n    \"password\": \"password123\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{url}}/api/auth/register",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"api",
+						"auth",
+						"register"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+    "name": "Login",
+    "event": [
+      {
+        "listen": "test",
+        "script": {
+          "exec": [
+            "var jsonData = pm.response.json();",
+            "var token = jsonData.token;",
+            "pm.collectionVariables.set(\"token\", token);"
+          ],
+          "type": "text/javascript"
+        }
+      }
+    ],
+    "request": {
+      "auth": { "type": "noauth" },
+      "method": "POST",
+      "header": [],
+      "body": {
+        "mode": "raw",
+        "raw": "{\r\n    \"username\": \"username\",\r\n    \"password\": \"password123\"\r\n}",
+        "options": { "raw": { "language": "json" } }
+      },
+      "url": {
+        "raw": "{{url}}/api/auth/login",
+        "host": [ "{{url}}" ],
+        "path": [ "api", "auth", "login" ]
+      }
+    },
+    "response": []
+ 
+		},
+		{
+			"name": "Wrong log in",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Should return 401 when username or password is invalid\", function () {\r",
+							"    pm.response.to.have.status(401);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Should include an error message about invalid credentials\", function () {\r",
+							"    const json = pm.response.json();\r",
+							"    pm.expect(json.message || json.error || json.detail).to.include(\"\r",
+							"Unauthorized\");\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"username\": \"Wrong_username\",\r\n    \"password\": \"Wrong_password\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{url}}/api/auth/login",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"api",
+						"auth",
+						"login"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "token",
+			"value": ""
+		}
+	]
+
+}
+	

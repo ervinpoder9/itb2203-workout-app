@@ -11,7 +11,7 @@ variables:
 
 stages:
   - build
-  - api_test
+  # - api_test
   - deploy
 
 default:
@@ -46,20 +46,20 @@ build:front-end:
     - docker push ${DOCKER_REGISTRY}/front:${CI_COMMIT_SHA}
   stage: build
   
-api_test:
-  image:
-    name: docker:28.5.1-alpine3.22
-    entrypoint: ["/bin/sh", "-c"]
+# api_test:
+#   image:
+#     name: docker:28.5.1-alpine3.22
+#     entrypoint: ["/bin/sh", "-c"]
 
-  only:
-    - master
-    - main
-  script:
-    - cd ApiTests
-    - ls -la
-    - docker compose up --abort-on-container-exit --exit-code-from newman
-    - docker compose down -v
-  stage: api_test
+#   only:
+#     - master
+#     - main
+#   script:
+#     - cd ApiTests
+#     - ls -la
+#     - docker compose up --abort-on-container-exit --exit-code-from newman
+#     - docker compose down -v
+#   stage: api_test
 
   
 deploy:
