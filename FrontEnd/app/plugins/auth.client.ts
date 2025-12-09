@@ -1,6 +1,6 @@
 export default defineNuxtPlugin(() => {
   const api = $fetch.create({
-    baseURL: "https://gym.itb2203.tautar.ee",
+    baseURL: "https://gym.662032419283.dkr.ecr.eu-north-1.amazonaws.com/gym/back.tautar.ee",
 
     onRequest({ options }) {
       const token = localStorage.getItem("token")
