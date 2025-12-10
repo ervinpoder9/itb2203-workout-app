@@ -63,25 +63,25 @@
             <div>
                 <label class="block text-sm font-medium mb-1">Set {{ setIndex + 1 }} – Weight</label>
             <input
-                v-model="set.weight" type="number" placeholder="e.g. 50"
+                v-model="set.weight" type="text" maxlength="15" placeholder="e.g. 50"
                 class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
             </div>
             <div>
                 <label class="block text-sm font-medium mb-1">Reps</label>
                 <input
-                v-model="set.reps" type="number" placeholder="e.g. 10"
+                v-model="set.reps" type="text" maxlength="15" placeholder="e.g. 10"
                 class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
             </div>
             <div>
                 <label class="block text-sm font-medium mb-1">Time</label>
                 <input
-                    v-model="set.time" type="number" placeholder="e.g. 60"
+                    v-model="set.time" type="text" maxlength="15" placeholder="e.g. 60"
                     class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
             </div>
             <div>
                 <label class="block text-sm font-medium mb-1">Distance</label>
                 <input
-                    v-model="set.distance" type="number" placeholder="e.g. 400"
+                    v-model="set.distance" type="text" maxlength="15" placeholder="e.g. 400"
                     class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
             </div>
             <button

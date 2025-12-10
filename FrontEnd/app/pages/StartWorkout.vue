@@ -80,19 +80,19 @@
                 <div v-for="(set, sIndex) in item.sets" :key="sIndex" class="grid sm:grid-cols-5 gap-4 items-end">
                   <div>
                     <label class="block text-sm font-medium mb-1">Weight</label>
-                    <input v-model="set.weight" type="number" min="0" placeholder="e.g. 50" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" >
+                    <input v-model="set.weight" type="tex" maxlength="15" min="0" placeholder="e.g. 50" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" >
                   </div>
                   <div>
                     <label class="block text-sm font-medium mb-1">Reps</label>
-                    <input v-model="set.reps" type="number" min="0" placeholder="e.g. 10" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" >
+                    <input v-model="set.reps" type="text" maxlength="15" min="0" placeholder="e.g. 10, (1 RIR)" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" >
                   </div>
                   <div>
                     <label class="block text-sm font-medium mb-1">Time</label>
-                    <input v-model="set.time" type="number" min="0" placeholder="e.g. 60" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" >
+                    <input v-model="set.time" type="text" maxlength="15" min="0" placeholder="e.g. 60" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" >
                   </div>
                   <div>
                     <label class="block text-sm font-medium mb-1">Distance</label>
-                    <input v-model="set.distance" type="number" min="0" placeholder="e.g. 400"
+                    <input v-model="set.distance" type="text" maxlength="15" min="0" placeholder="e.g. 400"
                       class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
                   </div>
                   <button class="px-3 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm transition" @click="removeSet(index, sIndex)">Remove Set</button>

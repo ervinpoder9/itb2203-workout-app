@@ -14,7 +14,7 @@
       </div>
 
       <div class="max-w-xl mx-auto space-y-10">
-        <h1 class="text-3xl font-bold tracking-tight text-green-500">Settings ⚙️</h1>
+        <h1 class="text-3xl font-bold tracking-tight text-green-500">Settings</h1>
         <p class="text-gray-500 dark:text-gray-400">
           Customize your preferences and account details below.
         </p>

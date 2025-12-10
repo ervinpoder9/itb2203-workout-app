@@ -80,7 +80,7 @@
         </div>
       </UForm>
 
-      <p v-if="errorMessage" class="text-green-500 text-center mt-4">
+      <p v-if="errorMessage" :class="isError ? 'text-red-500' : 'text-green-500'" class="text-center mt-4">
         {{ errorMessage }}
       </p>
     </div>
@@ -97,6 +97,7 @@ import { useTrainingplanStore } from "@/stores/trainingplans"
 const router = useRouter()
 const errorMessage = ref('')
 const isRegistering = ref(false)
+const isError = ref(false)
 
 const workoutStore = useWorkoutStore()
 const trainingplanStore = useTrainingplanStore()
@@ -121,6 +122,7 @@ const validate = (s: AuthFormState): FormError[] => {
 const toggleMode = () => {
   isRegistering.value = !isRegistering.value
   errorMessage.value = ''
+  isError.value = false
   state.username = ''
   state.password = ''
 }
@@ -142,6 +144,7 @@ const login = async (): Promise<void> => {
     await router.push('/dashboard')
   } catch (err: any) {
     console.error(err)
+    isError.value = true
     errorMessage.value = err?.data || 'Login failed. Please check your credentials.'
   }
 }
@@ -154,9 +157,11 @@ const register = async (): Promise<void> => {
       body: { username: state.username, password: state.password }
     })
     isRegistering.value = false
+    isError.value = false
     errorMessage.value = 'Account created successfully! You can now log in.'
   } catch (err) {
     console.error(err)
+    isError.value = true
     errorMessage.value = 'Registration failed. Try again.'
   }
 }

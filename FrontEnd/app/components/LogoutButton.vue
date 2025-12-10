@@ -28,7 +28,7 @@ const logout = () => {
   font-size: 14px;
   font-weight: 600;
   border-radius: 8px;
-  background: linear-gradient(to right, #22c55e, #16a34a);
+  background: linear-gradient(to right, #ef4444, #dc2626);
   color: #fff;
   border: none;
   cursor: pointer;
@@ -39,7 +39,7 @@ const logout = () => {
 
 .logout-button:hover {
   transform: scale(1.05);
-  background: linear-gradient(to right, #16a34a, #15803d);
+  background: linear-gradient(to right, #dc2626, #b91c1c);
 }
 
 @media (max-width: 640px) {

@@ -65,7 +65,7 @@
                   Start
                 </button>
                 <button
-                  class="px-3 py-1 bg-green-500 hover:bg-green-600 text-white rounded-lg text-xs font-semibold transition"
+                  class="px-3 py-1 bg-gray-500 hover:bg-gray-600 text-white rounded-lg text-xs font-semibold transition"
                   @click.stop="editPlan(plan.id)"
                 >
                   Edit

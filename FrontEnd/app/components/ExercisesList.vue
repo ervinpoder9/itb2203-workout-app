@@ -94,7 +94,7 @@
             <td class="p-3 text-right">
               <div class="flex gap-2 justify-end">
                 <button
-                  class="px-3 py-1 bg-green-500 hover:bg-green-600 text-white rounded-lg text-xs font-semibold transition"
+                  class="px-3 py-1 bg-gray-500 hover:bg-gray-600 text-white rounded-lg text-xs font-semibold transition"
                   @click.stop="editExercise(ex.id)"
                 >
                   Edit

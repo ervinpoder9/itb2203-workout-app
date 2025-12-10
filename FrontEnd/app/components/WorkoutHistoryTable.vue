@@ -58,29 +58,29 @@
             <td class="p-2 sm:p-3 text-right">
               <div class="flex flex-col sm:flex-row gap-2 justify-end">
                 <button
-                  class="px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white rounded text-sm transition"
-                  @click.stop="navigateTo(`/edit/workoutHistory/${session.id}`)"
-                >
-                  Edit
-                </button>
-                <button
-                  class="px-3 py-1 bg-green-500 hover:bg-green-600 text-white rounded text-sm transition"
+                  class="px-3 py-1 bg-green-500 hover:bg-green-600 text-white rounded-lg text-xs font-semibold transition"
                   @click.stop="saveAsPlan(session)"
                 >
                   Save as Plan
                 </button>
                 <button
-                  class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded text-sm transition"
+                  class="px-3 py-1 bg-gray-500 hover:bg-gray-600 text-white rounded-lg text-xs font-semibold transition"
+                  @click.stop="navigateTo(`/edit/workoutHistory/${session.id}`)"
+                >
+                  Edit
+                </button>
+                <button
+                  class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded-lg text-xs font-semibold transition"
                   @click.stop="deleteWorkout(session.id)"
                 >
                   Delete
                 </button>
               </div>
             </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+           </tr>
+          </tbody>
+        </table>
+       </div>
 
     <div class="flex justify-center items-center mt-6 gap-3 text-sm">
       <button
@@ -103,52 +103,52 @@
     </div>
 
     <div
-      v-if="selectedSession"
-      class="mt-6 p-4 rounded-xl shadow-lg bg-white dark:bg-slate-800 overflow-x-auto"
-    >
-      <h2 class="text-base sm:text-lg font-semibold mb-4">
-        Workout Details ({{ formatDate(selectedSession.date) }} at {{ formatTime(selectedSession.date) }})
-      </h2>
+  v-if="selectedSession"
+  class="mt-6 p-4 rounded-xl shadow-lg bg-white dark:bg-slate-800 overflow-x-auto"
+>
+  <h2 class="text-base sm:text-lg font-semibold mb-4">
+    Workout Details ({{ formatDate(selectedSession.date) }} at {{ formatTime(selectedSession.date) }})
+  </h2>
 
-      <table class="min-w-full text-sm border-collapse table-auto">
-        <thead class="bg-green-50 dark:bg-slate-700">
-          <tr>
-            <th class="p-2 sm:p-3 text-left">Exercise</th>
-            <th class="p-2 sm:p-3 text-left">Set</th>
-            <th class="p-2 sm:p-3 text-left">Weight</th>
-            <th class="p-2 sm:p-3 text-left">Reps</th>
-            <th class="p-2 sm:p-3 text-left">Time</th>
-            <th class="p-2 sm:p-3 text-left">Distance</th>
-          </tr>
-        </thead>
+  <table class="min-w-full text-sm border-collapse table-fixed">
+    <thead class="bg-green-50 dark:bg-slate-700">
+      <tr>
+        <th class="p-2 sm:p-3 text-left w-[20%]">Exercise</th>
+        <th class="p-2 sm:p-3 text-left w-[10%]">Set</th>
+        <th class="p-2 sm:p-3 text-left w-[15%]">Weight</th>
+        <th class="p-2 sm:p-3 text-left w-[15%]">Reps</th>
+        <th class="p-2 sm:p-3 text-left w-[15%]">Time</th>
+        <th class="p-2 sm:p-3 text-left w-[15%]">Distance</th>
+      </tr>
+    </thead>
 
-        <tbody>
-          <template
-            v-for="(exercise, exIndex) in selectedSession.exercises"
-            :key="exercise.id ?? exIndex"
-          >
-            <tr
-              v-for="(set, setIndex) in exercise.sets"
-              :key="setIndex"
-              :class="[
-                exIndex % 2 === 0
-                  ? 'bg-white dark:bg-slate-800'
-                  : 'bg-gray-100 dark:bg-slate-700'
-              ]"
-            >
-              <td class="p-2 sm:p-3 font-medium max-w-[150px] truncate">
-                <span v-if="setIndex === 0">{{ exercise.name }}</span>
-              </td>
-              <td class="p-2 sm:p-3">{{ setIndex + 1 }}</td>
-              <td class="p-2 sm:p-3">{{ set.weight }}</td>
-              <td class="p-2 sm:p-3">{{ set.reps }}</td>
-              <td class="p-2 sm:p-3">{{ set.time }}</td>
-              <td class="p-2 sm:p-3">{{ set.distance }}</td>
-            </tr>
-          </template>
-        </tbody>
-      </table>
-    </div>
+    <tbody>
+      <template
+        v-for="(exercise, exIndex) in selectedSession.exercises"
+        :key="exercise.id ?? exIndex"
+      >
+        <tr
+          v-for="(set, setIndex) in exercise.sets"
+          :key="setIndex"
+          :class="[
+            exIndex % 2 === 0
+              ? 'bg-white dark:bg-slate-800'
+              : 'bg-gray-100 dark:bg-slate-700'
+          ]"
+        >
+          <td class="p-2 sm:p-3 font-medium truncate">
+            <span v-if="setIndex === 0">{{ exercise.name }}</span>
+          </td>
+          <td class="p-2 sm:p-3">{{ setIndex + 1 }}</td>
+          <td class="p-2 sm:p-3">{{ set.weight }}</td>
+          <td class="p-2 sm:p-3">{{ set.reps }}</td>
+          <td class="p-2 sm:p-3">{{ set.time }}</td>
+          <td class="p-2 sm:p-3">{{ set.distance }}</td>
+        </tr>
+      </template>
+    </tbody>
+  </table>
+</div>
   </div>
 </template>
 

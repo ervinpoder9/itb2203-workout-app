@@ -14,17 +14,17 @@
 
         <div class="flex flex-wrap items-center justify-end gap-4 sm:gap-6 mt-3 sm:mt-0">
           <button
-            class="inline-flex items-center justify-center px-5 py-3 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 rounded-xl font-medium text-gray-700 dark:text-gray-200 shadow-sm transition-all duration-200 hover:-translate-y-0.5"
+            class="inline-flex items-center justify-center px-5 py-3 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 rounded-xl font-medium text-gray-700 dark:text-gray-200 shadow-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
             @click="navigateTo('/settings')"
           >
             Settings
           </button>
 
           <button
-            class="inline-flex items-center justify-center px-6 py-3 bg-linear-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold rounded-xl shadow-md transition-all duration-200 hover:-translate-y-0.5"
+            class="inline-flex items-center justify-center px-6 py-3 bg-linear-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold rounded-xl shadow-md transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
             @click="startWorkout"
           >
-            🚀Start Workout
+            Start Workout 🚀
           </button>
 
           <LogoutButton
@@ -60,7 +60,7 @@
               to="/trainingplans"
               class="px-4 py-2 text-sm font-semibold text-green-500 hover:text-green-600 transition-colors"
             >
-              View All
+              View
             </NuxtLink>
           </div>
           
@@ -115,7 +115,7 @@
               <tr
                 v-for="plan in limitedPlans"
                 :key="plan.id"
-                class="border-t hover:bg-gray-50 dark:hover:bg-slate-700 cursor-pointer transition"
+                class="border-t hover:bg-gray-50 dark:hover:bg-slate-700 transition"
               >
                 <td class="p-3 font-medium">{{ plan.name }}</td>
                 <td class="p-3">{{ plan.exerciseIds?.length || 0 }}</td>
@@ -153,7 +153,7 @@
               <tr
                 v-for="ex in limitedExercises"
                 :key="ex.id"
-                class="border-t hover:bg-gray-50 dark:hover:bg-slate-700 cursor-pointer transition"
+                class="border-t hover:bg-gray-50 dark:hover:bg-slate-700 transition"
               >
                 <td class="p-3 font-medium">{{ ex.name }}</td>
                 <td class="p-3">{{ ex.category }}</td>
@@ -168,10 +168,10 @@
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-xl font-semibold">Workout History</h2>
           <button
-            class="px-4 py-2 text-sm font-semibold text-green-500 hover:text-green-600 transition-colors"
+            class="px-4 py-2 text-sm font-semibold text-green-500 hover:text-green-600 transition-colors cursor-pointer"
             @click="viewHistory"
           >
-            View All
+            View
           </button>
         </div>
 
