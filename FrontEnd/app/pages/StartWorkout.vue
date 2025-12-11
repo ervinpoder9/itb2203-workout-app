@@ -17,7 +17,7 @@
         </NuxtLink>
 
         <div class="mb-4 relative w-full">
-          <input v-model="searchQuery" type="text" placeholder="Search training plan..." class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" @focus="dropdownOpen = true" @blur="hideDropdown" >
+          <input v-model="searchQuery" type="text" placeholder="Search training plan..." class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" @focus="dropdownOpen = true" @blur="hideDropdown">
           <ul v-show="dropdownOpen && filteredPlans.length > 0" class="absolute z-10 w-full mt-1 border rounded-lg bg-white dark:bg-slate-800 max-h-48 overflow-y-auto">
             <li v-for="plan in filteredPlans" :key="plan.id" class="px-3 py-2 hover:bg-green-100 dark:hover:bg-slate-700 cursor-pointer" @mousedown.prevent="selectPlan(plan)">
               {{ plan.name }}
@@ -33,7 +33,7 @@
       <section class="mt-12">
         <h2 class="text-3xl font-bold mb-3 text-green-600">Start New Workout</h2>
 
-        <AddExercisesButton/>
+        <AddExercisesButton />
 
         <div class="grid md:grid-cols-2 gap-6 mt-3 mb-6">
           <div>
@@ -54,7 +54,7 @@
 
         <div class="flex flex-col sm:flex-row gap-4 items-end">
           <div class="flex-1 relative w-full">
-            <input v-model="exerciseSearchQuery" type="text" placeholder="Search exercise..." class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" @focus="exerciseDropdownOpen = true" @blur="hideExerciseDropdown" >
+            <input v-model="exerciseSearchQuery" type="text" placeholder="Search exercise..." class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" @focus="exerciseDropdownOpen = true" @blur="hideExerciseDropdown">
             <ul v-show="exerciseDropdownOpen" class="absolute z-10 w-full mt-1 border rounded-lg bg-white dark:bg-slate-800 max-h-48 overflow-y-auto">
               <li v-for="exercise in filteredExercises" :key="exercise.id" class="px-3 py-2 hover:bg-green-100 dark:hover:bg-slate-700 cursor-pointer" @mousedown.prevent="selectExercise(exercise)">
                 {{ exercise.name }}
@@ -69,35 +69,81 @@
 
         <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6 mt-10">
           <h2 class="text-xl font-semibold mb-4 text-green-600">Workout Exercises</h2>
-          <div v-if="workoutExercises.length === 0" class="text-gray-500 text-center py-8">No exercises added yet. Add some exercises to start your workout!</div>
+
+          <div v-if="workoutExercises.length === 0" class="text-gray-500 text-center py-8">
+            No exercises added yet. Add some exercises to start your workout!
+          </div>
+
           <div v-else class="space-y-6">
             <div v-for="(item, index) in workoutExercises" :key="index" class="border border-gray-200 dark:border-slate-700 rounded-xl p-4 shadow-sm">
               <div class="flex justify-between items-start mb-3">
                 <h3 class="text-lg font-semibold">{{ item.exercise.name }}</h3>
-                <button class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm transition" @click="removeExercise(index)">Remove</button>
+                <button class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm transition" @click="removeExercise(index)">
+                  Remove
+                </button>
               </div>
+
               <div class="space-y-4">
                 <div v-for="(set, sIndex) in item.sets" :key="sIndex" class="grid sm:grid-cols-5 gap-4 items-end">
                   <div>
                     <label class="block text-sm font-medium mb-1">Weight</label>
-                    <input v-model="set.weight" type="tex" maxlength="15" min="0" placeholder="e.g. 50" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" >
+                    <input v-model="set.weight" type="text" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
                   </div>
                   <div>
                     <label class="block text-sm font-medium mb-1">Reps</label>
-                    <input v-model="set.reps" type="text" maxlength="15" min="0" placeholder="e.g. 10, (1 RIR)" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" >
+                    <input v-model="set.reps" type="text" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
                   </div>
                   <div>
                     <label class="block text-sm font-medium mb-1">Time</label>
-                    <input v-model="set.time" type="text" maxlength="15" min="0" placeholder="e.g. 60" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition" >
+                    <input v-model="set.time" type="text" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
                   </div>
                   <div>
                     <label class="block text-sm font-medium mb-1">Distance</label>
-                    <input v-model="set.distance" type="text" maxlength="15" min="0" placeholder="e.g. 400"
-                      class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
+                    <input v-model="set.distance" type="text" class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition">
                   </div>
-                  <button class="px-3 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm transition" @click="removeSet(index, sIndex)">Remove Set</button>
+                  <button class="px-3 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm transition" @click="removeSet(index, sIndex)">
+                    Remove Set
+                  </button>
                 </div>
-                <button class="mt-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg text-sm transition" @click="addSet(index)">+ Add Set</button>
+
+                <div class="mt-2 flex gap-2">
+                  <button class="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg text-sm transition" @click="addSet(index)">
+                    + Add Set
+                  </button>
+                  <button class="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg text-sm transition" @click="openHistory(item.exercise.name)">
+                    History
+                  </button>
+                </div>
+
+                <div v-if="openHistoryExercise === item.exercise.name" class="mt-4 border rounded-xl p-4 bg-green-50 dark:bg-slate-900">
+                  <div v-if="loadingHistory" class="text-center py-4 text-sm text-gray-500">
+                    Loading history...
+                  </div>
+
+                  <table v-else class="w-full text-sm border rounded-lg overflow-hidden">
+                    <thead class="bg-green-100 dark:bg-slate-700">
+                      <tr>
+                        <th class="p-2 text-left">Exercise</th>
+                        <th class="p-2 text-center">Set</th>
+                        <th class="p-2 text-center">Weight</th>
+                        <th class="p-2 text-center">Reps</th>
+                        <th class="p-2 text-center">Time</th>
+                        <th class="p-2 text-center">Distance</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="(h, i) in exerciseHistory" :key="i" class="border-t">
+                        <td class="p-2 font-medium">{{ h.exerciseName }}</td>
+                        <td class="p-2 text-center">{{ h.setNumber }}</td>
+                        <td class="p-2 text-center">{{ h.weight }}</td>
+                        <td class="p-2 text-center">{{ h.reps }}</td>
+                        <td class="p-2 text-center">{{ h.time }}</td>
+                        <td class="p-2 text-center">{{ h.distance }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
               </div>
             </div>
           </div>
@@ -105,8 +151,12 @@
       </section>
 
       <div v-if="activeWorkout.workoutExercises.length > 0" class="flex flex-col sm:flex-row gap-4 mt-8 pt-6 border-t dark:border-slate-700">
-        <button class="flex-1 px-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold shadow-md transition" @click="saveWorkout">Save Workout</button>
-        <button class="flex-1 px-6 py-3 bg-gray-500 hover:bg-gray-600 text-white rounded-lg font-semibold shadow-md transition" @click="discardWorkout">Discard</button>
+        <button class="flex-1 px-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold shadow-md transition" @click="saveWorkout">
+          Save Workout
+        </button>
+        <button class="flex-1 px-6 py-3 bg-gray-500 hover:bg-gray-600 text-white rounded-lg font-semibold shadow-md transition" @click="discardWorkout">
+          Discard
+        </button>
       </div>
     </div>
   </div>
@@ -136,6 +186,10 @@ const searchQuery = ref('')
 const dropdownOpen = ref(false)
 const selectedPlanId = ref<number | ''>('')
 
+const openHistoryExercise = ref<string | null>(null)
+const exerciseHistory = ref<any[]>([])
+const loadingHistory = ref(false)
+
 const workoutExercises = computed(() => activeWorkout.workoutExercises)
 const categoryOptions = Object.values(ExerciseCategory).map(label => ({ label, value: label }))
 const intensityOptions = Object.values(ExerciseIntensity).map(label => ({ label, value: label }))
@@ -151,11 +205,7 @@ onMounted(async () => {
 
   if (planId) {
     const details: any = await $api(`/api/workoutplans/${planId}/details`)
-
-    details.exercises.forEach((ex: any) =>
-      activeWorkout.addExercise(ex)
-    )
-
+    details.exercises.forEach((ex: any) => activeWorkout.addExercise(ex))
     selectedPlanId.value = Number(planId)
     searchQuery.value = details.name
   }
@@ -231,6 +281,62 @@ function discardWorkout() {
   if (confirm('Discard current workout?')) activeWorkout.discardWorkout()
 }
 
+async function openHistory(exerciseName: string) {
+  const { $api } = useNuxtApp()
+
+  if (openHistoryExercise.value === exerciseName) {
+    openHistoryExercise.value = null
+    return
+  }
+
+  openHistoryExercise.value = exerciseName
+  loadingHistory.value = true
+
+  try {
+    const workouts = await $api('/api/workout')
+
+    const rows: any[] = []
+
+    workouts.forEach((workout: any) => {
+      workout.exercises
+        .filter((ex: any) => ex.name === exerciseName)
+        .forEach((ex: any) => {
+          const weights = (ex.weight || '').split(',')
+          const reps = (ex.reps || '').split(',')
+          const times = (ex.time || '').split(',')
+          const distances = (ex.distance || '').split(',')
+
+          const maxSets = Math.max(
+            weights.length,
+            reps.length,
+            times.length,
+            distances.length
+          )
+
+          for (let i = 0; i < maxSets; i++) {
+            rows.push({
+              exerciseName: ex.name,
+              setNumber: i + 1,
+              weight: weights[i] || '',
+              reps: reps[i] || '',
+              time: times[i] || '',
+              distance: distances[i] || '',
+              date: workout.date
+            })
+          }
+        })
+    })
+
+    exerciseHistory.value = rows
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+      .slice(0, 10)
+
+  } finally {
+    loadingHistory.value = false
+  }
+}
+
+
 async function saveWorkout() {
   if (activeWorkout.workoutExercises.length === 0) return
   for (const workoutEx of activeWorkout.workoutExercises)
@@ -249,11 +355,7 @@ async function saveWorkout() {
   }
 
   const { $api } = useNuxtApp()
-  await $api('/api/workout', {
-    method: 'POST',
-    body: workoutData
-  })
-
+  await $api('/api/workout', { method: 'POST', body: workoutData })
   activeWorkout.discardWorkout()
   router.push('/workouthistory')
 }
