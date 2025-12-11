@@ -115,13 +115,17 @@
                   </button>
                 </div>
 
-                <div v-if="openHistoryExercise === item.exercise.name" class="mt-4 border rounded-xl p-4 bg-green-50 dark:bg-slate-900">
-                  <div v-if="loadingHistory" class="text-center py-4 text-sm text-gray-500">
+                <div
+                  v-if="openHistoryExercise === item.exercise.name"
+                    class="mt-4 border border-slate-300 dark:border-slate-700 
+                            rounded-xl p-4 dark:bg-slate-800/60">
+                  
+                  <div v-if="loadingHistory" class="text-center py-4 text-sm text-gray-500 dark:text-gray-400">
                     Loading history...
                   </div>
 
-                  <table v-else class="w-full text-sm border rounded-lg overflow-hidden">
-                    <thead class="bg-green-100 dark:bg-slate-700">
+                  <table v-else class="w-full text-sm border border-slate-300 dark:border-slate-700 rounded-lg overflow-hidden">
+                    <thead class="bg-green-100 dark:bg-slate-700/70 text-gray-800 dark:text-gray-200">
                       <tr>
                         <th class="p-2 text-left">Exercise</th>
                         <th class="p-2 text-center">Set</th>
@@ -132,18 +136,27 @@
                       </tr>
                     </thead>
                     <tbody>
-                      <tr v-for="(h, i) in exerciseHistory" :key="i" class="border-t">
-                        <td class="p-2 font-medium">{{ h.exerciseName }}</td>
-                        <td class="p-2 text-center">{{ h.setNumber }}</td>
-                        <td class="p-2 text-center">{{ h.weight }}</td>
-                        <td class="p-2 text-center">{{ h.reps }}</td>
-                        <td class="p-2 text-center">{{ h.time }}</td>
-                        <td class="p-2 text-center">{{ h.distance }}</td>
+                      <tr
+                        v-for="(row, index) in normalizedRows"
+                        :key="index"
+                        :class="row.groupId % 2 === 0
+                          ? 'bg-gray-100 dark:bg-slate-700/40'
+                          : 'bg-white dark:bg-slate-800/40'"
+                      >
+                        <td class="p-2 font-medium text-gray-900 dark:text-gray-200">
+                          <span v-if="isFirstInGroup(index)">
+                            {{ row.exerciseName }}
+                          </span>
+                        </td>
+                        <td class="p-2 text-center text-gray-800 dark:text-gray-300">{{ row.setNumber }}</td>
+                        <td class="p-2 text-center text-gray-800 dark:text-gray-300">{{ row.weight }}</td>
+                        <td class="p-2 text-center text-gray-800 dark:text-gray-300">{{ row.reps }}</td>
+                        <td class="p-2 text-center text-gray-800 dark:text-gray-300">{{ row.time }}</td>
+                        <td class="p-2 text-center text-gray-800 dark:text-gray-300">{{ row.distance }}</td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
-
               </div>
             </div>
           </div>
@@ -359,4 +372,31 @@ async function saveWorkout() {
   activeWorkout.discardWorkout()
   router.push('/workouthistory')
 }
+
+const normalizedRows = computed(() => {
+  const rows: any[] = [];
+  let groupId = 0;
+
+  exerciseHistory.value.forEach((item) => {
+    if (item.setNumber === 1) {
+      groupId++;
+    }
+
+    rows.push({
+      ...item,
+      groupId,
+    });
+  });
+
+  return rows;
+});
+
+const isFirstInGroup = (index: number) => {
+  if (index === 0) return true;
+  return (
+    normalizedRows.value[index].groupId !==
+    normalizedRows.value[index - 1].groupId
+  );
+};
+
 </script>
