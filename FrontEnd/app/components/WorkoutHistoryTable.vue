@@ -168,7 +168,12 @@ const workoutStore = useWorkoutStore()
 const trainingplanStore = useTrainingplanStore()
 const selectedSession = ref<WorkoutSession | null>(null)
 
-onMounted(fetchWorkouts)
+onMounted(async () => {
+  await Promise.all([
+    workoutStore.fetchExercises(),
+    fetchWorkouts()
+  ])
+})
 
 async function fetchWorkouts() {
   const { $api } = useNuxtApp()

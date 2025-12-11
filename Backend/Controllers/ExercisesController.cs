@@ -142,5 +142,87 @@ namespace WorkoutREST.Api.Controllers
 
             return Ok(new { message = "Exercise deleted successfully" });
         }
+
+        [HttpGet("history/last3")]
+        public async Task<ActionResult<IEnumerable<object>>> GetExerciseHistoryLast3([FromQuery] string name)
+        {
+            var user = await GetUser();
+            if (user == null) return Unauthorized();
+
+            var allHistory = await _context.WorkoutExercises
+                .Include(we => we.Workout)
+                .Where(we => we.UserId == user.Id)
+                .ToListAsync();
+
+            var historyRaw = allHistory
+                .Where(we => we.Name.Trim().Equals(name.Trim(), StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(we => we.Workout.Date)
+                .Take(3)
+                .ToList();
+
+            var history = historyRaw.Select(we =>
+            {
+                var weights = (we.Weight ?? "").Split(',', StringSplitOptions.None);
+                var reps = (we.Reps ?? "").Split(',', StringSplitOptions.None);
+                var times = (we.Time ?? "").Split(',', StringSplitOptions.None);
+                var distances = (we.Distance ?? "").Split(',', StringSplitOptions.None);
+
+                var maxCount = Math.Max(weights.Length, Math.Max(reps.Length, Math.Max(times.Length, distances.Length)));
+                // If all are empty strings (length 1 but content ""), treat as 0 sets if real data is missing?
+                // But Split of "" gives [""] length 1.
+                // If it was empty in DB, it should be empty array.
+                if (weights.Length == 1 && string.IsNullOrEmpty(weights[0]) &&
+                    reps.Length == 1 && string.IsNullOrEmpty(reps[0]))
+                {
+                     maxCount = 0;
+                }
+
+                var setList = new List<object>();
+                for (int i = 0; i < maxCount; i++)
+                {
+                    setList.Add(new
+                    {
+                        weight = weights.ElementAtOrDefault(i),
+                        reps = reps.ElementAtOrDefault(i),
+                        time = times.ElementAtOrDefault(i),
+                        distance = distances.ElementAtOrDefault(i)
+                    });
+                }
+
+                return new
+                {
+                    date = we.Workout.Date,
+                    sets = setList
+                };
+            });
+
+            return Ok(history);
+        }
+
+        [HttpGet("history")]
+        public async Task<ActionResult<IEnumerable<object>>> GetExerciseHistory([FromQuery] string name)
+        {
+            var user = await GetUser();
+            if (user == null) return Unauthorized();
+
+            var allHistory = await _context.WorkoutExercises
+                .Include(we => we.Workout)
+                .Where(we => we.UserId == user.Id)
+                .ToListAsync();
+
+            var history = allHistory
+                .Where(we => we.Name.Trim().Equals(name.Trim(), StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(we => we.Workout.Date)
+                .Select(we => new
+                {
+                    Date = we.Workout.Date,
+                    Weight = we.Weight,
+                    Reps = we.Reps,
+                    Sets = we.Sets
+                })
+                .ToList();
+
+            return Ok(history);
+        }
     }
 }

@@ -60,6 +60,8 @@ namespace WorkoutREST.Api.Controllers
             return Ok(workouts);
         }
 
+
+
         [HttpGet("{id}")]
         public async Task<ActionResult<object>> GetWorkoutById(int id)
         {
