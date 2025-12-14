@@ -1,253 +1,318 @@
 <template>
-  <div
-    class="max-w-6xl mx-auto px-2 sm:px-4 py-6 text-gray-800 dark:text-gray-100
-      bg-gradient-to-br from-slate-50 via-white to-slate-100
-      dark:from-slate-900 dark:via-slate-950 dark:to-slate-900
-      min-h-screen"
-  >
-    <div class="mb-3 mt-2">
+  <div class="w-full">
+
+    <!-- SEARCH + ACTION -->
+    <div class="flex justify-between items-center mb-4 gap-4">
       <input
         v-model="searchQuery"
         type="text"
-        placeholder="Search by date or exercise name..."
-        class="w-full border rounded-lg px-3 py-2 text-sm shadow-sm
-          border-gray-300 dark:border-slate-700 dark:bg-slate-800
-          focus:ring-2 focus:ring-green-500 outline-none transition"
+        placeholder="Search by date or exercise..."
+        class="w-full max-w-sm border rounded-lg px-3 py-2 text-sm
+               border-gray-300 dark:border-slate-700 dark:bg-slate-800"
+      />
+
+      <button
+        v-if="enableImportExport"
+        class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white
+               rounded-lg text-sm font-semibold"
+        @click="openSelectModal"
       >
+        Export workouts
+      </button>
     </div>
 
-    <div
-      class="overflow-x-auto rounded-xl shadow-lg border border-gray-200 dark:border-slate-700
-        bg-white dark:bg-slate-800 transition"
-    >
-      <table class="min-w-full text-sm border-collapse table-auto">
+    <!-- TABLE -->
+    <div class="overflow-x-auto rounded-xl border bg-white dark:bg-slate-800">
+      <table class="min-w-full text-sm">
         <thead class="bg-green-100 dark:bg-slate-700">
           <tr>
-            <th class="p-2 sm:p-3 text-left font-semibold">Date</th>
-            <th class="p-2 sm:p-3 text-left font-semibold">Time</th>
-            <th class="p-2 sm:p-3 text-left font-semibold">Exercises</th>
-            <th class="p-2 sm:p-3 text-right font-semibold">Actions</th>
+            <th class="p-3 text-left">Date</th>
+            <th class="p-3 text-left">Time</th>
+            <th class="p-3 text-left">Exercises</th>
           </tr>
         </thead>
 
         <tbody>
-          <tr v-if="filteredSessions.length === 0">
-            <td colspan="4" class="p-3 text-center text-gray-500 dark:text-gray-400">
-              No workout history found for your search.
-            </td>
-          </tr>
-
           <tr
-            v-for="(session, index) in paginatedSessions"
-            :key="session.id"
-            :class="[
-              'border-t border-gray-200 dark:border-slate-700 transition cursor-pointer',
-              index % 2 === 1 ? 'bg-gray-200 dark:bg-slate-700' : ''
-            ]"
-            @click="selectedSession = session"
+            v-for="w in filteredWorkouts"
+            :key="w.id"
+            class="border-t hover:bg-gray-50 dark:hover:bg-slate-700"
           >
-            <td class="p-2 sm:p-3 whitespace-nowrap">{{ formatDate(session.date) }}</td>
-            <td class="p-2 sm:p-3 whitespace-nowrap">{{ formatTime(session.date) }}</td>
-
-            <td class="p-2 sm:p-3">
-              <span class="inline-block truncate max-w-[100px] sm:max-w-[200px]">
-                {{ session.exercises.length }}
-              </span>
-            </td>
-
-            <td class="p-2 sm:p-3 text-right">
-              <div class="flex flex-col sm:flex-row gap-2 justify-end">
-                <button
-                  class="px-3 py-1 bg-green-500 hover:bg-green-600 text-white rounded-lg text-xs font-semibold transition"
-                  @click.stop="saveAsPlan(session)"
-                >
-                  Save as Plan
-                </button>
-                <button
-                  class="px-3 py-1 bg-gray-500 hover:bg-gray-600 text-white rounded-lg text-xs font-semibold transition"
-                  @click.stop="navigateTo(`/edit/workoutHistory/${session.id}`)"
-                >
-                  Edit
-                </button>
-                <button
-                  class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded-lg text-xs font-semibold transition"
-                  @click.stop="deleteWorkout(session.id)"
-                >
-                  Delete
-                </button>
-              </div>
-            </td>
-           </tr>
-          </tbody>
-        </table>
-       </div>
-
-    <div class="flex justify-center items-center mt-6 gap-3 text-sm">
-      <button
-        class="px-3 py-1 bg-gray-200 dark:bg-slate-700 rounded-lg disabled:opacity-50 transition"
-        :disabled="currentPage === 1"
-        @click="currentPage--"
-      >
-        ← Prev
-      </button>
-      <span class="text-gray-600 dark:text-gray-300">
-        Page {{ currentPage }} / {{ totalPages }}
-      </span>
-      <button
-        class="px-3 py-1 bg-gray-200 dark:bg-slate-700 rounded-lg disabled:opacity-50 transition"
-        :disabled="currentPage === totalPages"
-        @click="currentPage++"
-      >
-        Next →
-      </button>
+            <td class="p-3">{{ formatDate(w.date) }}</td>
+            <td class="p-3">{{ formatTime(w.date) }}</td>
+            <td class="p-3">{{ w.exercises.length }}</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
 
+    <!-- 1️⃣ SELECT MODAL -->
     <div
-  v-if="selectedSession"
-  class="mt-6 p-4 rounded-xl shadow-lg bg-white dark:bg-slate-800 overflow-x-auto"
->
-  <h2 class="text-base sm:text-lg font-semibold mb-4">
-    Workout Details ({{ formatDate(selectedSession.date) }} at {{ formatTime(selectedSession.date) }})
-  </h2>
+      v-if="showSelectModal"
+      class="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+    >
+      <div class="bg-white dark:bg-slate-900 rounded-xl p-6
+                  w-full max-w-3xl shadow-xl">
 
-  <table class="min-w-full text-sm border-collapse table-fixed">
-    <thead class="bg-green-50 dark:bg-slate-700">
-      <tr>
-        <th class="p-2 sm:p-3 text-left w-[20%]">Exercise</th>
-        <th class="p-2 sm:p-3 text-left w-[10%]">Set</th>
-        <th class="p-2 sm:p-3 text-left w-[15%]">Weight</th>
-        <th class="p-2 sm:p-3 text-left w-[15%]">Reps</th>
-        <th class="p-2 sm:p-3 text-left w-[15%]">Time</th>
-        <th class="p-2 sm:p-3 text-left w-[15%]">Distance</th>
-      </tr>
-    </thead>
+        <h2 class="text-xl font-semibold mb-4">
+          Select workouts to export
+        </h2>
 
-    <tbody>
-      <template
-        v-for="(exercise, exIndex) in selectedSession.exercises"
-        :key="exercise.id ?? exIndex"
-      >
-        <tr
-          v-for="(set, setIndex) in exercise.sets"
-          :key="setIndex"
-          :class="[
-            exIndex % 2 === 0
-              ? 'bg-white dark:bg-slate-800'
-              : 'bg-gray-100 dark:bg-slate-700'
-          ]"
-        >
-          <td class="p-2 sm:p-3 font-medium truncate">
-            <span v-if="setIndex === 0">{{ exercise.name }}</span>
-          </td>
-          <td class="p-2 sm:p-3">{{ setIndex + 1 }}</td>
-          <td class="p-2 sm:p-3">{{ set.weight }}</td>
-          <td class="p-2 sm:p-3">{{ set.reps }}</td>
-          <td class="p-2 sm:p-3">{{ set.time }}</td>
-          <td class="p-2 sm:p-3">{{ set.distance }}</td>
-        </tr>
-      </template>
-    </tbody>
-  </table>
-</div>
+        <div class="max-h-[300px] overflow-y-auto border rounded-lg">
+          <label
+            v-for="w in workouts"
+            :key="w.id"
+            class="flex items-center gap-3 p-3 border-b cursor-pointer"
+          >
+            <input
+              type="checkbox"
+              :checked="selectedIds.includes(w.id)"
+              @change="toggle(w.id)"
+            />
+            <span>
+              {{ formatDate(w.date) }} · {{ formatTime(w.date) }}
+              ({{ w.exercises.length }} exercises)
+            </span>
+          </label>
+        </div>
+
+        <div class="flex justify-between mt-6">
+          <button
+            class="px-4 py-2 bg-gray-500 text-white rounded-lg"
+            @click="closeSelectModal"
+          >
+            Cancel
+          </button>
+
+          <button
+            class="px-4 py-2 bg-green-600 text-white rounded-lg
+                   disabled:opacity-40"
+            :disabled="selectedIds.length === 0"
+            @click="openPreviewModal"
+          >
+            Preview & Export
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2️⃣ PREVIEW MODAL -->
+    <div
+      v-if="showPreviewModal"
+      class="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+    >
+      <div class="bg-white dark:bg-slate-900 rounded-xl p-6
+                  w-full max-w-4xl shadow-xl">
+
+        <h2 class="text-xl font-semibold mb-4">
+          Export preview (not saved)
+        </h2>
+
+        <div class="max-h-[400px] overflow-y-auto space-y-6 text-sm">
+          <div
+            v-for="w in previewWorkouts"
+            :key="w.id"
+            class="border rounded-lg p-4"
+          >
+            <div class="font-semibold mb-2">
+              {{ formatDate(w.date) }} · {{ formatTime(w.date) }}
+            </div>
+
+            <table class="w-full text-xs border">
+              <thead class="bg-gray-100 dark:bg-slate-700">
+                <tr>
+                  <th class="p-2 text-left">Exercise</th>
+                  <th class="p-2">Set</th>
+                  <th class="p-2">Weight</th>
+                  <th class="p-2">Reps</th>
+                  <th class="p-2">Time</th>
+                  <th class="p-2">Distance</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template v-for="(ex, ei) in w.exercises" :key="ei">
+                  <tr v-for="(s, si) in ex.sets" :key="si">
+                    <td class="p-2">
+                      <span v-if="si === 0">{{ ex.name }}</span>
+                    </td>
+                    <td class="p-2 text-center">{{ si + 1 }}</td>
+                    <td class="p-2 text-center">{{ s.weight }}</td>
+                    <td class="p-2 text-center">{{ s.reps }}</td>
+                    <td class="p-2 text-center">{{ s.time }}</td>
+                    <td class="p-2 text-center">{{ s.distance }}</td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="flex justify-between mt-6">
+          <button
+            class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg"
+            @click="downloadCsv"
+          >
+            Download CSV
+          </button>
+
+          <button
+            class="px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg"
+            @click="closePreviewModal"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed, watch } from 'vue'
-import { useWorkoutStore } from '@/stores/exercises'
-import { useTrainingplanStore } from '@/stores/trainingplans'
-import { navigateTo } from '#app'
+import { ref, computed, onMounted } from "vue"
 
-interface SetEntry { reps: string; weight: string; time: string; distance: string }
-interface ExerciseEntry { id: number; name: string; sets: SetEntry[] }
-interface WorkoutSession { id: number; date: string; exercises: ExerciseEntry[] }
+/* ===== PROPS ===== */
+const props = defineProps<{
+  enableImportExport?: boolean
+  username?: string
+}>()
 
-const sessions = ref<WorkoutSession[]>([])
-const searchQuery = ref("")
-const workoutStore = useWorkoutStore()
-const trainingplanStore = useTrainingplanStore()
-const selectedSession = ref<WorkoutSession | null>(null)
+const enableImportExport = props.enableImportExport ?? false
+const username = props.username ?? "User"
 
-onMounted(fetchWorkouts)
-
-async function fetchWorkouts() {
-  const { $api } = useNuxtApp()
-  const data = await $api<any[]>('/api/workout')
-
-  sessions.value = data.map(workout => ({
-    id: workout.id,
-    date: workout.date,
-    exercises: workout.exercises
-      .sort((a: any, b: any) => a.id - b.id)
-      .map((ex: any) => {
-        const weights = ex.weight.split(',')
-        const reps = ex.reps.split(',')
-        const times = (ex.time ?? "").toString().split(',')
-        const distances = (ex.distance ?? "").toString().split(',')
-
-        const sets: SetEntry[] = []
-
-        for (let i = 0; i < Math.max(weights.length, reps.length, times.length, distances.length); i++) {
-          sets.push({
-            weight: weights[i] || '',
-            reps: reps[i] || '',
-            time: times[i] || '',
-            distance: distances[i] || ''
-          })
-        }
-        return { id: ex.id, name: ex.name, sets }
-      })
-  }))
+/* ===== TYPES ===== */
+interface SetEntry {
+  weight: string
+  reps: string
+  time: string
+  distance: string
+}
+interface ExerciseEntry {
+  name: string
+  sets: SetEntry[]
+}
+interface WorkoutSession {
+  id: number
+  date: string
+  exercises: ExerciseEntry[]
 }
 
-const filteredSessions = computed(() =>
-  sessions.value.filter(s =>
-    formatDate(s.date).toLowerCase().includes(searchQuery.value.toLowerCase()) ||
-    s.exercises.some(e => e.name.toLowerCase().includes(searchQuery.value.toLowerCase()))
+/* ===== STATE ===== */
+const workouts = ref<WorkoutSession[]>([])
+const selectedIds = ref<number[]>([])
+const searchQuery = ref("")
+
+const showSelectModal = ref(false)
+const showPreviewModal = ref(false)
+
+/* ===== FETCH ===== */
+onMounted(async () => {
+  const { $api } = useNuxtApp()
+  const data = await $api<any[]>("/api/workout")
+
+  workouts.value = data.map(w => ({
+    id: w.id,
+    date: w.date,
+    exercises: normalizeExercises(w.exercises)
+  }))
+})
+
+function normalizeExercises(exs: any[]): ExerciseEntry[] {
+  return exs.map(e => {
+    const weights = e.weight.split(",")
+    const reps = e.reps.split(",")
+    const times = (e.time ?? "").split(",")
+    const distances = (e.distance ?? "").split(",")
+
+    const len = Math.max(weights.length, reps.length, times.length, distances.length)
+    const sets: SetEntry[] = []
+
+    for (let i = 0; i < len; i++) {
+      sets.push({
+        weight: weights[i] || "",
+        reps: reps[i] || "",
+        time: times[i] || "",
+        distance: distances[i] || ""
+      })
+    }
+    return { name: e.name, sets }
+  })
+}
+
+/* ===== COMPUTED ===== */
+const filteredWorkouts = computed(() =>
+  workouts.value.filter(w =>
+    formatDate(w.date).includes(searchQuery.value) ||
+    w.exercises.some(e =>
+      e.name.toLowerCase().includes(searchQuery.value.toLowerCase())
+    )
   )
 )
 
-const currentPage = ref(1)
-const pageSize = 10
-const totalPages = computed(() => Math.ceil(filteredSessions.value.length / pageSize))
-const paginatedSessions = computed(() => {
-  const start = (currentPage.value - 1) * pageSize
-  return filteredSessions.value.slice(start, start + pageSize)
-})
+const previewWorkouts = computed(() =>
+  workouts.value.filter(w => selectedIds.value.includes(w.id))
+)
 
-watch(searchQuery, () => { currentPage.value = 1 })
+/* ===== ACTIONS ===== */
+function toggle(id: number) {
+  const i = selectedIds.value.indexOf(id)
+  i >= 0 ? selectedIds.value.splice(i, 1) : selectedIds.value.push(id)
+}
 
-async function saveAsPlan(session: WorkoutSession) {
-  const planName = prompt(`Enter a name for this workout plan (Workout from ${formatDate(session.date)}):`)
-  if (!planName) return
+function openSelectModal() {
+  selectedIds.value = []
+  showSelectModal.value = true
+}
 
-  const exercises = session.exercises
-    .map(ex => workoutStore.exercises.find(e => e.name === ex.name))
-    .filter(ex => ex !== undefined)
+function closeSelectModal() {
+  showSelectModal.value = false
+  selectedIds.value = []
+}
 
-  if (exercises.length === 0) return alert('No exercises found.')
+function openPreviewModal() {
+  showSelectModal.value = false
+  showPreviewModal.value = true
+}
 
-  await trainingplanStore.addTrainingplan({
-    name: planName.trim(),
-    description: `Created from workout on ${formatDate(session.date)}`,
-    exerciseIds: exercises.map(e => e.id)
+function closePreviewModal() {
+  showPreviewModal.value = false
+  selectedIds.value = []
+}
+
+/* ===== CSV EXPORT ===== */
+function downloadCsv() {
+  const rows: string[] = []
+  rows.push("Date,Time,Exercise,Set,Weight,Reps,TimeSet,Distance")
+
+  previewWorkouts.value.forEach(w => {
+    const d = formatDate(w.date)
+    const t = formatTime(w.date)
+
+    w.exercises.forEach(ex => {
+      ex.sets.forEach((s, i) => {
+        rows.push(
+          [d, t, ex.name, i + 1, s.weight, s.reps, s.time, s.distance]
+            .map(v => `"${v}"`)
+            .join(",")
+        )
+      })
+    })
   })
 
-  alert('Workout plan created successfully!')
+  const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement("a")
+  a.href = url
+  a.download = `Workout-history-${username}.csv`
+  a.click()
+  URL.revokeObjectURL(url)
 }
 
-async function deleteWorkout(id: number) {
-  const { $api } = useNuxtApp()
-  if (!confirm('Are you sure you want to delete this workout?')) return
-  await $api(`/api/workout/${id}`, { method: 'DELETE' })
-  sessions.value = sessions.value.filter(s => s.id !== id)
+/* ===== UTILS ===== */
+function formatDate(d: string) {
+  return new Date(d).toLocaleDateString("et-EE")
 }
-
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString('et-EE')
-}
-
-function formatTime(iso: string) {
-  return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+function formatTime(d: string) {
+  return new Date(d).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
 }
 </script>
