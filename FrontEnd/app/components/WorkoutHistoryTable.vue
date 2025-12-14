@@ -1,7 +1,6 @@
 <template>
   <div class="max-w-6xl mx-auto px-4 py-6 min-h-screen">
 
-    <!-- SEARCH + ACTIONS -->
     <div class="flex justify-between items-center mb-4 gap-4">
       <input
         v-model="searchQuery"
@@ -28,17 +27,18 @@
       </div>
     </div>
 
-    <!-- MAIN TABLE -->
     <div class="overflow-x-auto rounded-xl border bg-white dark:bg-slate-800">
       <table class="min-w-full table-fixed text-sm">
         <thead class="bg-green-100 dark:bg-slate-700">
           <tr>
-            <th class="p-3 text-left w-[30%]">Workout</th>
-            <th class="p-3 text-left w-[20%]">Date</th>
-            <th class="p-3 text-left w-[20%]">Time</th>
-            <th class="p-3 text-left w-[30%]">Exercises</th>
+            <th class="p-3 text-left w-[25%]">Workout</th>
+            <th class="p-3 text-left w-[15%]">Date</th>
+            <th class="p-3 text-left w-[15%]">Time</th>
+            <th class="p-3 text-left w-[15%]">Exercises</th>
+            <th class="p-3 text-right w-[30%]">Actions</th>
           </tr>
         </thead>
+
         <tbody>
           <tr
             v-for="w in filteredSessions"
@@ -50,12 +50,36 @@
             <td class="p-3">{{ formatDate(w.date) }}</td>
             <td class="p-3">{{ formatTime(w.date) }}</td>
             <td class="p-3">{{ w.exercises.length }}</td>
+
+            <td class="p-3 text-right">
+              <div class="flex justify-end gap-2">
+                <button
+                  class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-semibold"
+                  @click.stop="saveAsPlan(w)"
+                >
+                  Save as plan
+                </button>
+
+                <button
+                  class="px-3 py-1 bg-slate-500 hover:bg-slate-600 text-white rounded text-xs font-semibold"
+                  @click.stop="editWorkout(w.id)"
+                >
+                  Edit
+                </button>
+
+                <button
+                  class="px-3 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-semibold"
+                  @click.stop="deleteWorkout(w.id)"
+                >
+                  Delete
+                </button>
+              </div>
+            </td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <!-- DETAILS -->
     <div
       v-if="selectedSession"
       class="mt-6 p-4 rounded-xl shadow bg-white dark:bg-slate-800"
@@ -91,7 +115,6 @@
       </table>
     </div>
 
-    <!-- CSV INPUT (existing) -->
     <input
       ref="csvInput"
       type="file"
@@ -100,7 +123,6 @@
       @change="handleCsvUpload"
     />
 
-    <!-- CSV PREVIEW MODAL (existing) -->
     <div
       v-if="showCsvModal"
       class="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
@@ -170,7 +192,6 @@
       </div>
     </div>
 
-    <!-- EXPORT SELECTION MODAL -->
     <div
       v-if="showExportModal"
       class="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
@@ -241,8 +262,9 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue"
-
-/* ================= TYPES ================= */
+import { navigateTo } from "#app"
+import { useWorkoutStore } from "@/stores/exercises"
+import { useTrainingplanStore } from "@/stores/trainingplans"
 
 interface SetEntry {
   weight: string
@@ -263,22 +285,20 @@ interface WorkoutSession {
   exercises: ExerciseEntry[]
 }
 
-/* ================= STATE ================= */
-
 const searchQuery = ref("")
 const sessions = ref<WorkoutSession[]>([])
 const csvSessions = ref<WorkoutSession[]>([])
 const selectedSession = ref<WorkoutSession | null>(null)
+const workoutStore = useWorkoutStore()
+const trainingplanStore = useTrainingplanStore()
+
 
 const showCsvModal = ref(false)
 const showExportModal = ref(false)
 
 const csvInput = ref<HTMLInputElement | null>(null)
 
-/* selection for export */
 const selectedIds = ref<Set<number>>(new Set())
-
-/* USERNAME (existing in your page; keep as is) */
 const username = ref("User")
 
 onMounted(async () => {
@@ -306,14 +326,10 @@ onMounted(async () => {
   }
 })
 
-/* ================= API ================= */
-
 onMounted(async () => {
   const { $api } = useNuxtApp()
   sessions.value = normalizeApi(await $api("/api/workout"))
 })
-
-/* ================= FILTER ================= */
 
 const filteredSessions = computed(() =>
   sessions.value.filter(w =>
@@ -323,8 +339,6 @@ const filteredSessions = computed(() =>
     )
   )
 )
-
-/* ================= CSV UPLOAD + PREVIEW ================= */
 
 function openCsvDialog() {
   csvInput.value?.click()
@@ -346,8 +360,6 @@ function closeCsvModal() {
   showCsvModal.value = false
   csvSessions.value = []
 }
-
-/* ================= EXPORT MODAL ================= */
 
 function openExportModal() {
   selectedIds.value.clear()
@@ -418,8 +430,6 @@ function csvEscape(v: string) {
   return `"${s.replace(/"/g, '""')}"`
 }
 
-/* ================= NORMALIZERS ================= */
-
 function normalizeCsv(v: string): string {
   const cleaned = String(v ?? "").replace(/"/g, "").trim()
   return cleaned === "" ? "-" : cleaned
@@ -447,8 +457,6 @@ function normalizeApi(data: any[]): WorkoutSession[] {
     })
   }))
 }
-
-/* ================= CSV PARSER ================= */
 
 function parseCsv(text: string): WorkoutSession[] {
   const lines = text.split("\n").map(l => l.trim()).filter(Boolean)
@@ -498,8 +506,6 @@ function parseCsv(text: string): WorkoutSession[] {
   return Array.from(map.values())
 }
 
-/* ================= HELPERS ================= */
-
 function toIso(d: string, t: string): string | null {
   const [day, mon, yr] = d.split(".").map(Number)
   if (!day || !mon || !yr) return null
@@ -531,9 +537,45 @@ function smartSplit(row: string): string[] {
   return out
 }
 
+async function saveAsPlan(w: WorkoutSession) {
+  const name = prompt(`Plan name (from ${formatDate(w.date)}):`)
+  if (!name) return
+
+  const exercises = w.exercises
+    .map(ex => workoutStore.exercises.find(e => e.name === ex.name))
+    .filter(Boolean)
+
+  if (exercises.length === 0) {
+    alert("No matching exercises found")
+    return
+  }
+
+  await trainingplanStore.addTrainingplan({
+    name: name.trim(),
+    description: `Created from workout ${formatDate(w.date)}`,
+    exerciseIds: exercises.map(e => e!.id)
+  })
+
+  alert("Training plan created")
+}
+
+function editWorkout(id: number) {
+  navigateTo(`/edit/workoutHistory/${id}`)
+}
+
+async function deleteWorkout(id: number) {
+  if (!confirm("Delete this workout?")) return
+
+  const { $api } = useNuxtApp()
+  await $api(`/api/workout/${id}`, { method: "DELETE" })
+
+  sessions.value = sessions.value.filter(w => w.id !== id)
+}
+
 const formatDate = (d: string) =>
   new Date(d).toLocaleDateString("et-EE")
 
 const formatTime = (d: string) =>
   new Date(d).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+  
 </script>
