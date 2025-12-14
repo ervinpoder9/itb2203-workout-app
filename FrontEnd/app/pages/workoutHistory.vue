@@ -29,27 +29,31 @@ import LogoutButton from "~/components/LogoutButton.vue"
 import WorkoutHistoryTable from "~/components/WorkoutHistoryTable.vue"
 
 definePageMeta({ middleware: "auth" })
-
 const username = ref("User")
 
 onMounted(async () => {
-  if (process.client) {
-    const stored = localStorage.getItem("username")
-    if (stored) {
-      username.value = stored
-      return
-    }
+  if (!import.meta.client) return
 
-    try {
-      const { $api } = useNuxtApp()
-      const res: any = await $api("/api/auth/me")
-      if (res?.username) {
-        username.value = res.username
-        localStorage.setItem("username", res.username)
-      }
-    } catch {
-      username.value = "User"
+  const stored = localStorage.getItem("username")
+  if (stored) {
+    username.value = stored
+    return
+  }
+
+  const token = localStorage.getItem("token")
+  if (!token) return
+
+  try {
+    const { $api } = useNuxtApp()
+    const res: any = await $api("/api/auth/me")
+
+    if (res?.username) {
+      username.value = res.username
+      localStorage.setItem("username", res.username)
     }
+  } catch {
+    username.value = "User"
   }
 })
+
 </script>

@@ -70,7 +70,10 @@
               @change="toggle(w.id)"
             />
             <span>
-              {{ formatDate(w.date) }} · {{ formatTime(w.date) }}
+              <span class="font-semibold">
+                {{ w.name || 'Workout' }}
+              </span>
+              · {{ formatDate(w.date) }} · {{ formatTime(w.date) }}
               ({{ w.exercises.length }} exercises)
             </span>
           </label>
@@ -115,7 +118,7 @@
             class="border rounded-lg p-4"
           >
             <div class="font-semibold mb-2">
-              {{ formatDate(w.date) }} · {{ formatTime(w.date) }}
+              {{ w.name || 'Workout' }} · {{ formatDate(w.date) }} · {{ formatTime(w.date) }}
             </div>
 
             <table class="w-full text-xs border">
@@ -178,7 +181,8 @@ const props = defineProps<{
 }>()
 
 const enableImportExport = props.enableImportExport ?? false
-const username = props.username ?? "User"
+const username = computed(() => props.username || "User")
+
 
 /* ===== TYPES ===== */
 interface SetEntry {
@@ -305,7 +309,7 @@ function downloadCsv() {
   const url = URL.createObjectURL(blob)
   const a = document.createElement("a")
   a.href = url
-  a.download = `Workout-history-${username}.csv`
+  a.download = `Workout-history-${username.value}.csv`
   a.click()
   URL.revokeObjectURL(url)
 }
