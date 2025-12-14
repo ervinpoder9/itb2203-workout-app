@@ -24,8 +24,9 @@
     <!-- TABLE -->
     <div class="overflow-x-auto rounded-xl border bg-white dark:bg-slate-800">
       <table class="min-w-full text-sm">
-        <thead class="bg-green-100 dark:bg-slate-700">
+        <thead>
           <tr>
+            <th class="p-3 text-left">Workout</th>
             <th class="p-3 text-left">Date</th>
             <th class="p-3 text-left">Time</th>
             <th class="p-3 text-left">Exercises</th>
@@ -33,11 +34,10 @@
         </thead>
 
         <tbody>
-          <tr
-            v-for="w in filteredWorkouts"
-            :key="w.id"
-            class="border-t hover:bg-gray-50 dark:hover:bg-slate-700"
-          >
+          <tr v-for="w in filteredWorkouts" :key="w.id">
+            <td class="p-3 font-medium">
+              {{ w.name || "Workout" }}
+            </td>
             <td class="p-3">{{ formatDate(w.date) }}</td>
             <td class="p-3">{{ formatTime(w.date) }}</td>
             <td class="p-3">{{ w.exercises.length }}</td>
@@ -193,6 +193,7 @@ interface ExerciseEntry {
 }
 interface WorkoutSession {
   id: number
+  name: string
   date: string
   exercises: ExerciseEntry[]
 }
@@ -212,6 +213,7 @@ onMounted(async () => {
 
   workouts.value = data.map(w => ({
     id: w.id,
+    name: w.name,  
     date: w.date,
     exercises: normalizeExercises(w.exercises)
   }))
@@ -282,7 +284,7 @@ function closePreviewModal() {
 /* ===== CSV EXPORT ===== */
 function downloadCsv() {
   const rows: string[] = []
-  rows.push("Date,Time,Exercise,Set,Weight,Reps,TimeSet,Distance")
+  rows.push("Workout,Date,Time,Exercise,Set,Weight,Reps,TimeSet,Distance")
 
   previewWorkouts.value.forEach(w => {
     const d = formatDate(w.date)
@@ -291,7 +293,7 @@ function downloadCsv() {
     w.exercises.forEach(ex => {
       ex.sets.forEach((s, i) => {
         rows.push(
-          [d, t, ex.name, i + 1, s.weight, s.reps, s.time, s.distance]
+          [w.name,d, t, ex.name, i + 1, s.weight, s.reps, s.time, s.distance]
             .map(v => `"${v}"`)
             .join(",")
         )

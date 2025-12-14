@@ -43,6 +43,7 @@ namespace WorkoutREST.Api.Controllers
                 .Select(w => new
                 {
                     w.Id,
+                    w.Name,
                     w.Date,
                     Exercises = w.Exercises.Select(e => new
                     {
@@ -72,6 +73,7 @@ namespace WorkoutREST.Api.Controllers
                 .Select(w => new
                 {
                     w.Id,
+                    w.Name,
                     w.Date,
                     Exercises = w.Exercises.Select(e => new
                     {
@@ -100,6 +102,7 @@ namespace WorkoutREST.Api.Controllers
 
             var workout = new Workout
             {
+                Name = dto.Name ?? "", 
                 Date = DateTime.UtcNow,
                 UserId = user.Id,
                 Exercises = new List<WorkoutExercise>()
