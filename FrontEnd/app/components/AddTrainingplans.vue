@@ -24,9 +24,18 @@
             type="text"
             placeholder="Enter plan name"
             class="w-full border rounded-lg px-3 py-2
-                   dark:bg-slate-800 dark:border-slate-700
-                   focus:ring-2 focus:ring-green-500 outline-none transition"
+                  dark:bg-slate-800 dark:border-slate-700
+                  focus:ring-2 focus:ring-green-500 outline-none transition
+                  border-red-500"
+            :class="{ 'border-red-500': isDuplicateName }"
           />
+
+          <p
+            v-if="isDuplicateName"
+            class="mt-1 text-sm text-red-500"
+          >
+            Training plan with this name already exists.
+          </p>
         </div>
 
         <!-- Filters -->
@@ -194,7 +203,10 @@ import {
   ExerciseCategory,
   ExerciseIntensity
 } from '@/stores/exercises'
+import { storeToRefs } from 'pinia'
 
+const trainingPlanStore = useTrainingplanStore()
+const { trainingplans } = storeToRefs(trainingPlanStore)
 const router = useRouter()
 const { addTrainingplan } = useTrainingplanStore()
 const activeWorkout = useActiveWorkoutStore()
@@ -288,6 +300,11 @@ async function saveTrainingPlan() {
     return
   }
 
+   if (isDuplicateName.value) {
+    alert('Training plan with this name already exists.')
+    return
+  }
+
   saving.value = true
 
   try {
@@ -314,4 +331,15 @@ function cancelTrainingPlan() {
     router.back()
   }
 }
+
+const normalizedPlanName = computed(() =>
+  planName.value.trim().toLowerCase()
+)
+
+const isDuplicateName = computed(() =>
+  trainingplans.value.some(
+    p => p.name.trim().toLowerCase() === normalizedPlanName.value
+  )
+)
+
 </script>

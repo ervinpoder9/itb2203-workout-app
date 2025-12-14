@@ -141,9 +141,14 @@ namespace WorkoutREST.Migrations
                     b.Property<string>("Weight")
                         .HasColumnType("text");
 
+                    b.Property<int?>("WorkoutPlanId")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("UserId");
+
+                    b.HasIndex("WorkoutPlanId");
 
                     b.ToTable("Exercises");
                 });
@@ -237,6 +242,10 @@ namespace WorkoutREST.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("WorkoutREST.Models.WorkoutPlan", null)
+                        .WithMany("Exercises")
+                        .HasForeignKey("WorkoutPlanId");
+
                     b.Navigation("User");
                 });
 
@@ -263,6 +272,11 @@ namespace WorkoutREST.Migrations
                 });
 
             modelBuilder.Entity("WorkoutREST.Models.Workout", b =>
+                {
+                    b.Navigation("Exercises");
+                });
+
+            modelBuilder.Entity("WorkoutREST.Models.WorkoutPlan", b =>
                 {
                     b.Navigation("Exercises");
                 });

@@ -75,8 +75,8 @@ namespace WorkoutREST.Api.Controllers
             });
         }
 
-        [HttpGet("{id}/details")]
-public async Task<ActionResult> GetWorkoutPlanDetails(int id)
+       [HttpGet("{id}/details")]
+public async Task<ActionResult<WorkoutPlanDetailsDto>> GetWorkoutPlanDetails(int id)
 {
     var user = await GetUser();
     if (user == null) return Unauthorized();
@@ -87,34 +87,35 @@ public async Task<ActionResult> GetWorkoutPlanDetails(int id)
 
     if (plan == null) return NotFound();
 
-    // Loome listi, mis sisaldab duplikaate
-    var exercises = new List<object>();
+    // 1️⃣ Lae KÕIK vajalikud harjutused ühe päringuga
+    var exerciseMap = await _context.Exercises
+        .Where(e => plan.ExerciseIds.Contains(e.Id) && e.UserId == user.Id)
+        .ToDictionaryAsync(e => e.Id);
+
+    // 2️⃣ Ehita vastus TÄPSELT ExerciseIds järjekorras (duplikaadid alles)
+    var exercises = new List<ExerciseDto>();
 
     foreach (var exerciseId in plan.ExerciseIds)
     {
-        var ex = await _context.Exercises
-            .Where(e => e.Id == exerciseId && e.UserId == user.Id)
-            .Select(e => new
-            {
-                e.Id,
-                e.Name,
-                e.Category,
-                e.Intensity
-            })
-            .FirstOrDefaultAsync();
+        if (!exerciseMap.TryGetValue(exerciseId, out var ex))
+            continue;
 
-        if (ex != null)
-            exercises.Add(ex);
+        exercises.Add(new ExerciseDto
+        {
+            Id = ex.Id,
+            Name = ex.Name,
+            Category = ex.Category,
+            Intensity = ex.Intensity
+        });
     }
 
-    return Ok(new
+    return Ok(new WorkoutPlanDetailsDto
     {
-        id = plan.Id,
-        name = plan.Name,
-        exercises = exercises
+        Id = plan.Id,
+        Name = plan.Name,
+        Exercises = exercises
     });
 }
-
 
         [HttpPost]
         public async Task<ActionResult> CreateWorkoutPlan([FromBody] WorkoutPlanDto dto)

@@ -9,11 +9,16 @@
       </div>
     </template>
 
+    <!-- EXPORT MODAL -->
     <div
       v-if="showPlanModal"
-      class="fixed inset-0 bg-white bg-opacity-40 dark:bg-black dark:bg-opacity-60 flex items-center justify-center z-50"
+      class="fixed inset-0 bg-white/40 dark:bg-black/60 flex items-center justify-center z-50"
     >
-      <div class="rounded-lg p-4 sm:p-6 w-[90%] max-w-md shadow-lg bg-white text-gray-800 dark:bg-slate-800 dark:text-gray-100 dark:border dark:border-slate-700">
+      <div
+        class="rounded-lg p-4 sm:p-6 w-[90%] max-w-md shadow-lg
+               bg-white dark:bg-slate-800 dark:text-gray-100
+               dark:border dark:border-slate-700"
+      >
         <h2 class="text-xl font-semibold mb-4">Select Training Plans</h2>
 
         <div class="max-h-64 overflow-y-auto space-y-2 pr-2">
@@ -26,49 +31,67 @@
               v-model="selectedPlans"
               type="checkbox"
               :value="plan.id"
-              class="form-checkbox h-4 w-4 text-green-500 dark:bg-slate-700 dark:border-slate-500"
+              class="form-checkbox h-4 w-4 text-green-500"
             />
             {{ plan.name }}
           </label>
         </div>
 
         <div class="flex justify-end gap-3 mt-6">
-          <button class="px-4 py-2 rounded-lg bg-gray-300 dark:bg-slate-700" @click="showPlanModal = false">
+          <button
+            class="px-4 py-2 rounded-lg bg-gray-300 dark:bg-slate-700"
+            @click="showPlanModal = false"
+          >
             Cancel
           </button>
-          <button class="px-4 py-2 rounded-lg bg-green-500 text-white" @click="downloadCsvPlans">
+          <button
+            class="px-4 py-2 rounded-lg bg-green-500 text-white"
+            @click="downloadCsvPlans"
+          >
             Download CSV
           </button>
         </div>
       </div>
     </div>
 
+    <!-- PAGE CONTENT -->
     <div>
       <h1 class="text-3xl font-bold mb-4 text-green-600">Training Plans</h1>
 
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <NuxtLink to="/addTrainingplans">
-          <button class="px-4 py-2 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-lg shadow-md transition">
+          <button
+            class="px-4 py-2 bg-green-500 hover:bg-green-600
+                   text-white font-semibold rounded-lg shadow-md transition"
+          >
             + Add Plan
           </button>
         </NuxtLink>
 
         <div class="flex gap-3">
           <button
-            class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg shadow-md transition"
+            class="px-4 py-2 bg-green-600 hover:bg-green-700
+                   text-white font-semibold rounded-lg shadow-md transition"
             @click="showPlanModal = true"
           >
             Export CSV
           </button>
 
           <button
-            class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg shadow-md transition"
+            class="px-4 py-2 bg-green-600 hover:bg-green-700
+                   text-white font-semibold rounded-lg shadow-md transition"
             @click="openCsvDialog"
           >
             Import CSV
           </button>
 
-          <input ref="csvInput" type="file" accept=".csv" class="hidden" @change="uploadCsv" />
+          <input
+            ref="csvInput"
+            type="file"
+            accept=".csv"
+            class="hidden"
+            @change="uploadCsv"
+          />
         </div>
       </div>
 
@@ -77,7 +100,9 @@
           v-model="searchQuery"
           type="text"
           placeholder="Search training plans..."
-          class="w-full border rounded-lg px-3 py-2 text-sm shadow-sm border-gray-300 dark:border-slate-700 dark:bg-slate-800 focus:ring-2 focus:ring-green-500 outline-none transition"
+          class="w-full border rounded-lg px-3 py-2 text-sm shadow-sm
+                 border-gray-300 dark:border-slate-700 dark:bg-slate-800
+                 focus:ring-2 focus:ring-green-500 outline-none transition"
         />
       </div>
 
@@ -89,73 +114,145 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue"
+import { ref, onMounted, watch } from "vue"
 import { useTrainingplanStore } from "@/stores/trainingplans"
 import { useWorkoutStore } from "@/stores/exercises"
 
+interface ExerciseDetails {
+  id: number
+  name: string
+  category?: string
+  intensity?: string
+}
+
+interface WorkoutPlanDetails {
+  id: number
+  name: string
+  exercises: ExerciseDetails[]
+}
+
 definePageMeta({ middleware: "auth" })
 
+/* -------------------- STATE -------------------- */
+
 const searchQuery = ref("")
+const showPlanModal = ref(false)
+const selectedPlans = ref<number[]>([])
+const csvInput = ref<HTMLInputElement | null>(null)
+const username = ref("User")
+
 const trainingPlanStore = useTrainingplanStore()
 const workoutStore = useWorkoutStore()
+
+/* -------------------- INIT -------------------- */
 
 onMounted(() => {
   trainingPlanStore.fetchTrainingplans()
   workoutStore.fetchExercises?.()
 })
 
-const csvInput = ref<HTMLInputElement | null>(null)
-const openCsvDialog = () => csvInput.value?.click()
+onMounted(async () => {
+  if (!import.meta.client) return
 
-const showPlanModal = ref(false)
-const selectedPlans = ref<number[]>([])
+  const stored = localStorage.getItem("username")
+  if (stored) {
+    username.value = stored
+    return
+  }
 
-const downloadCsvPlans = () => {
-  if (selectedPlans.value.length === 0) return alert("Select at least one training plan.")
+  const token = localStorage.getItem("token")
+  if (!token) return
 
-  const plansToExport = trainingPlanStore.trainingplans.filter(p => selectedPlans.value.includes(p.id))
-  const escape = (v: string) => `"${v.replace(/"/g, '""')}"`
+  try {
+    const { $api } = useNuxtApp()
+    const res: any = await $api("/api/auth/me")
+    if (res?.username) {
+      username.value = res.username
+      localStorage.setItem("username", res.username)
+    }
+  } catch {
+    username.value = "User"
+  }
+})
 
-  const rows = plansToExport.map(plan => {
-    const exerciseNames = plan.exercises.map(ex => ex.name).join(";")
-    return [escape(plan.name), escape(exerciseNames), plan.isFavorite ? "true" : "false"]
+watch(showPlanModal, open => {
+  if (!open) selectedPlans.value = []
+})
+
+/* -------------------- CSV EXPORT -------------------- */
+
+const downloadCsvPlans = async () => {
+  if (selectedPlans.value.length === 0) {
+    alert("Select at least one training plan.")
+    return
+  }
+
+  const { $api } = useNuxtApp()
+
+  const csvEscape = (v: any) =>
+    `"${String(v ?? "").replace(/"/g, '""')}"`
+
+  const rows: string[] = []
+  rows.push("Plan,Exercise,Category,Intensity")
+
+  const detailsList = await Promise.all(
+  selectedPlans.value.map(id =>
+    $api(`/api/workoutplans/${id}/details`) as Promise<WorkoutPlanDetails>
+  )
+)
+
+for (const details of detailsList) {
+  const planName = details.name
+
+  for (const ex of details.exercises) {
+    rows.push([
+      csvEscape(planName),
+      csvEscape(ex.name),
+      csvEscape(ex.category ?? "-"),
+      csvEscape(ex.intensity ?? "-")
+    ].join(","))
+  }
+}
+
+  const blob = new Blob([rows.join("\n")], {
+    type: "text/csv;charset=utf-8;"
   })
 
-  const header = ["Name", "ExerciseNames", "IsFavorite"]
-  const csv = [header, ...rows].map(r => r.join(",")).join("\n")
-
-  const blob = new Blob([csv], { type: "text/csv" })
   const url = URL.createObjectURL(blob)
   const a = document.createElement("a")
   a.href = url
-  a.download = "training_plans_selected.csv"
+  a.download = `training-plans-${username.value}.csv`
   a.click()
+
   URL.revokeObjectURL(url)
   showPlanModal.value = false
 }
+
+/* -------------------- CSV IMPORT (UNCHANGED) -------------------- */
+
+const openCsvDialog = () => csvInput.value?.click()
 
 function smartCsvSplit(row: string): string[] {
   const result: string[] = []
   let current = ""
   let inQuotes = false
+
   for (let i = 0; i < row.length; i++) {
     const char = row[i]
+
     if (char === '"' && row[i + 1] === '"') {
       current += '"'
       i++
-      continue
-    }
-    if (char === '"') {
+    } else if (char === '"') {
       inQuotes = !inQuotes
-      continue
-    }
-    if (char === ',' && !inQuotes) {
+    } else if (char === "," && !inQuotes) {
       result.push(current)
       current = ""
-      continue
+    } else {
+      current += char
     }
-    current += char
   }
+
   result.push(current)
   return result
 }
@@ -165,14 +262,24 @@ const uploadCsv = async (e: Event) => {
   if (!file) return
 
   const text = await file.text()
-  const lines = text.split("\n").map(l => l.trim()).filter(l => l.length > 0)
-  lines.shift()
+  const lines = text
+    .split("\n")
+    .map(l => l.trim())
+    .filter(Boolean)
+
+  lines.shift() // header
 
   for (const line of lines) {
-    const [name = "", exerciseNames = "", isFavorite = "false"] = smartCsvSplit(line)
-    const exercises = exerciseNames.split(";")
-      .map(n => workoutStore.exercises.find(e => e.name.trim() === n.trim()))
+    const [name = "", exerciseNames = "", isFavorite = "false"] =
+      smartCsvSplit(line)
+
+    const exercises = exerciseNames
+      .split(";")
+      .map(n =>
+        workoutStore.exercises.find(e => e.name.trim() === n.trim())
+      )
       .filter(Boolean)
+
     await trainingPlanStore.addTrainingplan({
       name: name.replace(/"/g, ""),
       exercises: exercises as any[],
