@@ -1,253 +1,581 @@
 <template>
-  <div
-    class="max-w-6xl mx-auto px-2 sm:px-4 py-6 text-gray-800 dark:text-gray-100
-      bg-gradient-to-br from-slate-50 via-white to-slate-100
-      dark:from-slate-900 dark:via-slate-950 dark:to-slate-900
-      min-h-screen"
-  >
-    <div class="mb-3 mt-2">
+  <div class="max-w-6xl mx-auto px-4 py-6 min-h-screen">
+
+    <div class="flex justify-between items-center mb-4 gap-4">
       <input
         v-model="searchQuery"
         type="text"
-        placeholder="Search by date or exercise name..."
-        class="w-full border rounded-lg px-3 py-2 text-sm shadow-sm
-          border-gray-300 dark:border-slate-700 dark:bg-slate-800
-          focus:ring-2 focus:ring-green-500 outline-none transition"
-      >
+        placeholder="Search by date or exercise..."
+        class="w-full max-w-sm border rounded-lg px-3 py-2 text-sm
+               border-gray-300 dark:border-slate-700 dark:bg-slate-800"
+      />
+
+      <div class="flex gap-2">
+        <button
+          class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold"
+          @click="openCsvDialog"
+        >
+          View CSV
+        </button>
+
+        <button
+          class="px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-semibold"
+          @click="openExportModal"
+        >
+          Export history
+        </button>
+      </div>
     </div>
 
-    <div
-      class="overflow-x-auto rounded-xl shadow-lg border border-gray-200 dark:border-slate-700
-        bg-white dark:bg-slate-800 transition"
-    >
-      <table class="min-w-full text-sm border-collapse table-auto">
+    <div class="overflow-x-auto rounded-xl border bg-white dark:bg-slate-800">
+      <table class="min-w-full table-fixed text-sm">
         <thead class="bg-green-100 dark:bg-slate-700">
           <tr>
-            <th class="p-2 sm:p-3 text-left font-semibold">Date</th>
-            <th class="p-2 sm:p-3 text-left font-semibold">Time</th>
-            <th class="p-2 sm:p-3 text-left font-semibold">Exercises</th>
-            <th class="p-2 sm:p-3 text-right font-semibold">Actions</th>
+            <th class="p-3 text-left w-[25%]">Workout</th>
+            <th class="p-3 text-left w-[15%]">Date</th>
+            <th class="p-3 text-left w-[15%]">Time</th>
+            <th class="p-3 text-left w-[15%]">Exercises</th>
+            <th class="p-3 text-right w-[30%]">Actions</th>
           </tr>
         </thead>
 
         <tbody>
-          <tr v-if="filteredSessions.length === 0">
-            <td colspan="4" class="p-3 text-center text-gray-500 dark:text-gray-400">
-              No workout history found for your search.
-            </td>
-          </tr>
-
           <tr
-            v-for="(session, index) in paginatedSessions"
-            :key="session.id"
-            :class="[
-              'border-t border-gray-200 dark:border-slate-700 transition cursor-pointer',
-              index % 2 === 1 ? 'bg-gray-200 dark:bg-slate-700' : ''
-            ]"
-            @click="selectedSession = session"
+            v-for="w in filteredSessions"
+            :key="w.id"
+            class="border-t cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700"
+            @click="selectedSession = w"
           >
-            <td class="p-2 sm:p-3 whitespace-nowrap">{{ formatDate(session.date) }}</td>
-            <td class="p-2 sm:p-3 whitespace-nowrap">{{ formatTime(session.date) }}</td>
+            <td class="p-3 font-medium truncate">{{ w.name }}</td>
+            <td class="p-3">{{ formatDate(w.date) }}</td>
+            <td class="p-3">{{ formatTime(w.date) }}</td>
+            <td class="p-3">{{ w.exercises.length }}</td>
 
-            <td class="p-2 sm:p-3">
-              <span class="inline-block truncate max-w-[100px] sm:max-w-[200px]">
-                {{ session.exercises.length }}
-              </span>
-            </td>
-
-            <td class="p-2 sm:p-3 text-right">
-              <div class="flex flex-col sm:flex-row gap-2 justify-end">
+            <td class="p-3 text-right">
+              <div class="flex justify-end gap-2">
                 <button
-                  class="px-3 py-1 bg-green-500 hover:bg-green-600 text-white rounded-lg text-xs font-semibold transition"
-                  @click.stop="saveAsPlan(session)"
+                  class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-semibold"
+                  @click.stop="saveAsPlan(w)"
                 >
-                  Save as Plan
+                  Save as plan
                 </button>
+
                 <button
-                  class="px-3 py-1 bg-gray-500 hover:bg-gray-600 text-white rounded-lg text-xs font-semibold transition"
-                  @click.stop="navigateTo(`/edit/workoutHistory/${session.id}`)"
+                  class="px-3 py-1 bg-slate-500 hover:bg-slate-600 text-white rounded text-xs font-semibold"
+                  @click.stop="editWorkout(w.id)"
                 >
                   Edit
                 </button>
+
                 <button
-                  class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded-lg text-xs font-semibold transition"
-                  @click.stop="deleteWorkout(session.id)"
+                  class="px-3 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-semibold"
+                  @click.stop="deleteWorkout(w.id)"
                 >
                   Delete
                 </button>
               </div>
             </td>
-           </tr>
-          </tbody>
-        </table>
-       </div>
-
-    <div class="flex justify-center items-center mt-6 gap-3 text-sm">
-      <button
-        class="px-3 py-1 bg-gray-200 dark:bg-slate-700 rounded-lg disabled:opacity-50 transition"
-        :disabled="currentPage === 1"
-        @click="currentPage--"
-      >
-        ← Prev
-      </button>
-      <span class="text-gray-600 dark:text-gray-300">
-        Page {{ currentPage }} / {{ totalPages }}
-      </span>
-      <button
-        class="px-3 py-1 bg-gray-200 dark:bg-slate-700 rounded-lg disabled:opacity-50 transition"
-        :disabled="currentPage === totalPages"
-        @click="currentPage++"
-      >
-        Next →
-      </button>
+          </tr>
+        </tbody>
+      </table>
     </div>
 
     <div
-  v-if="selectedSession"
-  class="mt-6 p-4 rounded-xl shadow-lg bg-white dark:bg-slate-800 overflow-x-auto"
->
-  <h2 class="text-base sm:text-lg font-semibold mb-4">
-    Workout Details ({{ formatDate(selectedSession.date) }} at {{ formatTime(selectedSession.date) }})
-  </h2>
+      v-if="selectedSession"
+      class="mt-6 p-4 rounded-xl shadow bg-white dark:bg-slate-800"
+    >
+      <h2 class="font-semibold mb-4">
+        Workout details – {{ formatDate(selectedSession.date) }} {{ formatTime(selectedSession.date) }}
+      </h2>
 
-  <table class="min-w-full text-sm border-collapse table-fixed">
-    <thead class="bg-green-50 dark:bg-slate-700">
-      <tr>
-        <th class="p-2 sm:p-3 text-left w-[20%]">Exercise</th>
-        <th class="p-2 sm:p-3 text-left w-[10%]">Set</th>
-        <th class="p-2 sm:p-3 text-left w-[15%]">Weight</th>
-        <th class="p-2 sm:p-3 text-left w-[15%]">Reps</th>
-        <th class="p-2 sm:p-3 text-left w-[15%]">Time</th>
-        <th class="p-2 sm:p-3 text-left w-[15%]">Distance</th>
-      </tr>
-    </thead>
+      <table class="min-w-full text-sm border">
+        <thead class="bg-green-50 dark:bg-slate-700">
+          <tr>
+            <th class="p-2 text-left">Exercise</th>
+            <th class="p-2 text-center">Set</th>
+            <th class="p-2 text-center">Weight</th>
+            <th class="p-2 text-center">Reps</th>
+            <th class="p-2 text-center">Time</th>
+            <th class="p-2 text-center">Distance</th>
+          </tr>
+        </thead>
 
-    <tbody>
-      <template
-        v-for="(exercise, exIndex) in selectedSession.exercises"
-        :key="exercise.id ?? exIndex"
-      >
-        <tr
-          v-for="(set, setIndex) in exercise.sets"
-          :key="setIndex"
-          :class="[
-            exIndex % 2 === 0
-              ? 'bg-white dark:bg-slate-800'
-              : 'bg-gray-100 dark:bg-slate-700'
-          ]"
-        >
-          <td class="p-2 sm:p-3 font-medium truncate">
-            <span v-if="setIndex === 0">{{ exercise.name }}</span>
-          </td>
-          <td class="p-2 sm:p-3">{{ setIndex + 1 }}</td>
-          <td class="p-2 sm:p-3">{{ set.weight }}</td>
-          <td class="p-2 sm:p-3">{{ set.reps }}</td>
-          <td class="p-2 sm:p-3">{{ set.time }}</td>
-          <td class="p-2 sm:p-3">{{ set.distance }}</td>
-        </tr>
-      </template>
-    </tbody>
-  </table>
-</div>
+        <tbody>
+          <template v-for="ex in selectedSession.exercises" :key="ex.name">
+            <tr v-for="(s, i) in ex.sets" :key="i">
+              <td class="p-2">{{ i === 0 ? ex.name : "" }}</td>
+              <td class="p-2 text-center">{{ i + 1 }}</td>
+              <td class="p-2 text-center">{{ s.weight }}</td>
+              <td class="p-2 text-center">{{ s.reps }}</td>
+              <td class="p-2 text-center">{{ s.time }}</td>
+              <td class="p-2 text-center">{{ s.distance }}</td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+
+    <input
+      ref="csvInput"
+      type="file"
+      accept=".csv"
+      class="hidden"
+      @change="handleCsvUpload"
+    />
+
+    <div
+      v-if="showCsvModal"
+      class="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+    >
+      <div class="bg-slate-900 text-white rounded-xl p-6 w-full max-w-6xl">
+
+        <h2 class="text-xl font-semibold mb-4">
+          CSV preview (not saved)
+        </h2>
+
+        <div class="space-y-6 max-h-[65vh] overflow-y-auto">
+          <div
+            v-for="w in csvSessions"
+            :key="w.id"
+            class="border border-slate-600 rounded-lg p-4"
+          >
+            <div class="font-semibold mb-3">
+              {{ w.name }} · {{ formatDate(w.date) }} · {{ formatTime(w.date) }}
+            </div>
+
+            <table class="w-full table-fixed text-xs border">
+              <colgroup>
+                <col class="w-[30%]" />
+                <col class="w-[10%]" />
+                <col class="w-[15%]" />
+                <col class="w-[15%]" />
+                <col class="w-[15%]" />
+                <col class="w-[15%]" />
+              </colgroup>
+
+              <thead>
+                <tr>
+                  <th class="p-2 text-left">Exercise</th>
+                  <th class="p-2 text-center">Set</th>
+                  <th class="p-2 text-center">Weight</th>
+                  <th class="p-2 text-center">Reps</th>
+                  <th class="p-2 text-center">Time</th>
+                  <th class="p-2 text-center">Distance</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <template v-for="ex in w.exercises" :key="ex.name">
+                  <tr v-for="(s, i) in ex.sets" :key="i">
+                    <td class="p-2 truncate">{{ i === 0 ? ex.name : "" }}</td>
+                    <td class="p-2 text-center">{{ i + 1 }}</td>
+                    <td class="p-2 text-center">{{ s.weight }}</td>
+                    <td class="p-2 text-center">{{ s.reps }}</td>
+                    <td class="p-2 text-center">{{ s.time }}</td>
+                    <td class="p-2 text-center">{{ s.distance }}</td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="flex justify-end mt-6">
+          <button
+            class="px-4 py-2 bg-gray-500 rounded-lg"
+            @click="closeCsvModal"
+          >
+            Cancel
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <div
+      v-if="showExportModal"
+      class="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+    >
+      <div class="bg-slate-900 text-white rounded-xl p-6 w-full max-w-4xl">
+
+        <h2 class="text-xl font-semibold mb-4">
+          Export workout history
+        </h2>
+
+        <div class="max-h-[60vh] overflow-y-auto border border-slate-600 rounded-lg">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-800 sticky top-0">
+              <tr>
+                <th class="p-3 text-center w-[5%]">
+                  <input type="checkbox" :checked="allSelected" @change="toggleAll" />
+                </th>
+                <th class="p-3 text-left">Workout</th>
+                <th class="p-3 text-left">Date</th>
+                <th class="p-3 text-left">Time</th>
+                <th class="p-3 text-center">Exercises</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="w in sessions"
+                :key="w.id"
+                class="border-t border-slate-700"
+              >
+                <td class="p-3 text-center">
+                  <input
+                    type="checkbox"
+                    :checked="selectedIds.has(w.id)"
+                    @change="toggleOne(w.id)"
+                  />
+                </td>
+                <td class="p-3">{{ w.name }}</td>
+                <td class="p-3">{{ formatDate(w.date) }}</td>
+                <td class="p-3">{{ formatTime(w.date) }}</td>
+                <td class="p-3 text-center">{{ w.exercises.length }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex justify-end gap-3 mt-6">
+          <button
+            class="px-4 py-2 bg-gray-500 rounded-lg"
+            @click="closeExportModal"
+          >
+            Cancel
+          </button>
+
+          <button
+            class="px-4 py-2 bg-emerald-600 rounded-lg disabled:opacity-50"
+            :disabled="selectedIds.size === 0"
+            @click="exportSelectedCsv"
+          >
+            Download CSV
+          </button>
+        </div>
+
+      </div>
+    </div>
+
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed, watch } from 'vue'
-import { useWorkoutStore } from '@/stores/exercises'
-import { useTrainingplanStore } from '@/stores/trainingplans'
-import { navigateTo } from '#app'
+import { ref, computed, onMounted } from "vue"
+import { navigateTo } from "#app"
+import { useWorkoutStore } from "@/stores/exercises"
+import { useTrainingplanStore } from "@/stores/trainingplans"
 
-interface SetEntry { reps: string; weight: string; time: string; distance: string }
-interface ExerciseEntry { id: number; name: string; sets: SetEntry[] }
-interface WorkoutSession { id: number; date: string; exercises: ExerciseEntry[] }
-
-const sessions = ref<WorkoutSession[]>([])
-const searchQuery = ref("")
-const workoutStore = useWorkoutStore()
-const trainingplanStore = useTrainingplanStore()
-const selectedSession = ref<WorkoutSession | null>(null)
-
-onMounted(fetchWorkouts)
-
-async function fetchWorkouts() {
-  const { $api } = useNuxtApp()
-  const data = await $api<any[]>('/api/workout')
-
-  sessions.value = data.map(workout => ({
-    id: workout.id,
-    date: workout.date,
-    exercises: workout.exercises
-      .sort((a: any, b: any) => a.id - b.id)
-      .map((ex: any) => {
-        const weights = ex.weight.split(',')
-        const reps = ex.reps.split(',')
-        const times = (ex.time ?? "").toString().split(',')
-        const distances = (ex.distance ?? "").toString().split(',')
-
-        const sets: SetEntry[] = []
-
-        for (let i = 0; i < Math.max(weights.length, reps.length, times.length, distances.length); i++) {
-          sets.push({
-            weight: weights[i] || '',
-            reps: reps[i] || '',
-            time: times[i] || '',
-            distance: distances[i] || ''
-          })
-        }
-        return { id: ex.id, name: ex.name, sets }
-      })
-  }))
+interface SetEntry {
+  weight: string
+  reps: string
+  time: string
+  distance: string
 }
 
+interface ExerciseEntry {
+  name: string
+  sets: SetEntry[]
+}
+
+interface WorkoutSession {
+  id: number
+  name: string
+  date: string
+  exercises: ExerciseEntry[]
+}
+
+const searchQuery = ref("")
+const sessions = ref<WorkoutSession[]>([])
+const csvSessions = ref<WorkoutSession[]>([])
+const selectedSession = ref<WorkoutSession | null>(null)
+const workoutStore = useWorkoutStore()
+const trainingplanStore = useTrainingplanStore()
+
+
+const showCsvModal = ref(false)
+const showExportModal = ref(false)
+
+const csvInput = ref<HTMLInputElement | null>(null)
+
+const selectedIds = ref<Set<number>>(new Set())
+const username = ref("User")
+
+onMounted(async () => {
+  if (!import.meta.client) return
+
+  const stored = localStorage.getItem("username")
+  if (stored) {
+    username.value = stored
+    return
+  }
+
+  const token = localStorage.getItem("token")
+  if (!token) return
+
+  try {
+    const { $api } = useNuxtApp()
+    const res: any = await $api("/api/auth/me")
+
+    if (res?.username) {
+      username.value = res.username
+      localStorage.setItem("username", res.username)
+    }
+  } catch {
+    username.value = "User"
+  }
+})
+
+onMounted(async () => {
+  const { $api } = useNuxtApp()
+  sessions.value = normalizeApi(await $api("/api/workout"))
+})
+
 const filteredSessions = computed(() =>
-  sessions.value.filter(s =>
-    formatDate(s.date).toLowerCase().includes(searchQuery.value.toLowerCase()) ||
-    s.exercises.some(e => e.name.toLowerCase().includes(searchQuery.value.toLowerCase()))
+  sessions.value.filter(w =>
+    formatDate(w.date).includes(searchQuery.value) ||
+    w.exercises.some(e =>
+      e.name.toLowerCase().includes(searchQuery.value.toLowerCase())
+    )
   )
 )
 
-const currentPage = ref(1)
-const pageSize = 10
-const totalPages = computed(() => Math.ceil(filteredSessions.value.length / pageSize))
-const paginatedSessions = computed(() => {
-  const start = (currentPage.value - 1) * pageSize
-  return filteredSessions.value.slice(start, start + pageSize)
-})
+function openCsvDialog() {
+  csvInput.value?.click()
+}
 
-watch(searchQuery, () => { currentPage.value = 1 })
+function handleCsvUpload(e: Event) {
+  const file = (e.target as HTMLInputElement).files?.[0]
+  if (!file) return
 
-async function saveAsPlan(session: WorkoutSession) {
-  const planName = prompt(`Enter a name for this workout plan (Workout from ${formatDate(session.date)}):`)
-  if (!planName) return
+  const reader = new FileReader()
+  reader.onload = () => {
+    csvSessions.value = parseCsv(String(reader.result))
+    showCsvModal.value = true
+  }
+  reader.readAsText(file)
+}
 
-  const exercises = session.exercises
+function closeCsvModal() {
+  showCsvModal.value = false
+  csvSessions.value = []
+}
+
+function openExportModal() {
+  selectedIds.value.clear()
+  showExportModal.value = true
+}
+
+function closeExportModal() {
+  showExportModal.value = false
+  selectedIds.value.clear()
+}
+
+const allSelected = computed(() =>
+  sessions.value.length > 0 &&
+  sessions.value.every(w => selectedIds.value.has(w.id))
+)
+
+function toggleOne(id: number) {
+  if (selectedIds.value.has(id)) selectedIds.value.delete(id)
+  else selectedIds.value.add(id)
+}
+
+function toggleAll() {
+  if (allSelected.value) selectedIds.value.clear()
+  else sessions.value.forEach(w => selectedIds.value.add(w.id))
+}
+
+function exportSelectedCsv() {
+  const rows: string[] = []
+  rows.push("Workout,Date,Time,Exercise,Set,Weight,Reps,Time,Distance")
+
+  const chosen = sessions.value.filter(w => selectedIds.value.has(w.id))
+
+  for (const w of chosen) {
+    const d = formatDate(w.date)
+    const t = formatTime(w.date)
+
+    for (const ex of w.exercises) {
+      ex.sets.forEach((s, i) => {
+        rows.push([
+          csvEscape(w.name),
+          d,
+          t,
+          csvEscape(ex.name),
+          String(i + 1),
+          csvEscape(s.weight),
+          csvEscape(s.reps),
+          csvEscape(s.time),
+          csvEscape(s.distance)
+        ].join(","))
+      })
+    }
+  }
+
+  const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" })
+  const url = URL.createObjectURL(blob)
+
+  const a = document.createElement("a")
+  a.href = url
+  a.download = `workout-history-${username.value}.csv`
+  a.click()
+
+  URL.revokeObjectURL(url)
+  closeExportModal()
+}
+
+function csvEscape(v: string) {
+  const s = String(v ?? "")
+  return `"${s.replace(/"/g, '""')}"`
+}
+
+function normalizeCsv(v: string): string {
+  const cleaned = String(v ?? "").replace(/"/g, "").trim()
+  return cleaned === "" ? "-" : cleaned
+}
+
+function normalizeApi(data: any[]): WorkoutSession[] {
+  return data.map(w => ({
+    id: w.id,
+    name: w.name ?? "Workout",
+    date: w.date,
+    exercises: w.exercises.map((ex: any) => {
+      const weights = String(ex.weight ?? "").split(",")
+      const reps = String(ex.reps ?? "").split(",")
+      const times = String(ex.time ?? "").split(",")
+      const distances = String(ex.distance ?? "").split(",")
+
+      const sets = weights.map((_: string, i: number) => ({
+        weight: normalizeCsv(weights[i] ?? ""),
+        reps: normalizeCsv(reps[i] ?? ""),
+        time: normalizeCsv(times[i] ?? ""),
+        distance: normalizeCsv(distances[i] ?? "")
+      }))
+
+      return { name: ex.name, sets }
+    })
+  }))
+}
+
+function parseCsv(text: string): WorkoutSession[] {
+  const lines = text.split("\n").map(l => l.trim()).filter(Boolean)
+  lines.shift()
+
+  const map = new Map<string, WorkoutSession>()
+  let id = 1
+
+  for (const row of lines) {
+    const [
+      name = "Workout",
+      date = "",
+      time = "00:00",
+      ex = "",
+      _skip = "",
+      w = "",
+      r = "",
+      t = "",
+      d = ""
+    ] = smartSplit(row)
+
+    const iso = toIso(date, time)
+    if (!iso || !ex) continue
+
+    const key = `${name}-${iso}`
+
+    if (!map.has(key)) {
+      map.set(key, { id: id++, name, date: iso, exercises: [] })
+    }
+
+    const ws = map.get(key)!
+    let exercise = ws.exercises.find(x => x.name === ex)
+
+    if (!exercise) {
+      exercise = { name: ex, sets: [] }
+      ws.exercises.push(exercise)
+    }
+
+    exercise.sets.push({
+      weight: normalizeCsv(w),
+      reps: normalizeCsv(r),
+      time: normalizeCsv(t),
+      distance: normalizeCsv(d)
+    })
+  }
+
+  return Array.from(map.values())
+}
+
+function toIso(d: string, t: string): string | null {
+  const [day, mon, yr] = d.split(".").map(Number)
+  if (!day || !mon || !yr) return null
+
+  const [h = 0, m = 0] = t.split(":").map(Number)
+  return new Date(yr, mon - 1, day, h, m).toISOString()
+}
+
+function smartSplit(row: string): string[] {
+  const out: string[] = []
+  let cur = "", q = false
+
+  for (let i = 0; i < row.length; i++) {
+    const c = row[i]
+    if (c === '"' && row[i + 1] === '"') {
+      cur += '"'
+      i++
+    } else if (c === '"') {
+      q = !q
+    } else if (c === "," && !q) {
+      out.push(cur)
+      cur = ""
+    } else {
+      cur += c
+    }
+  }
+
+  out.push(cur)
+  return out
+}
+
+async function saveAsPlan(w: WorkoutSession) {
+  const name = prompt(`Plan name (from ${formatDate(w.date)}):`)
+  if (!name) return
+
+  const exercises = w.exercises
     .map(ex => workoutStore.exercises.find(e => e.name === ex.name))
-    .filter(ex => ex !== undefined)
+    .filter(Boolean)
 
-  if (exercises.length === 0) return alert('No exercises found.')
+  if (exercises.length === 0) {
+    alert("No matching exercises found")
+    return
+  }
 
   await trainingplanStore.addTrainingplan({
-    name: planName.trim(),
-    description: `Created from workout on ${formatDate(session.date)}`,
-    exerciseIds: exercises.map(e => e.id)
+    name: name.trim(),
+    description: `Created from workout ${formatDate(w.date)}`,
+    exerciseIds: exercises.map(e => e!.id)
   })
 
-  alert('Workout plan created successfully!')
+  alert("Training plan created")
+}
+
+function editWorkout(id: number) {
+  navigateTo(`/edit/workoutHistory/${id}`)
 }
 
 async function deleteWorkout(id: number) {
+  if (!confirm("Delete this workout?")) return
+
   const { $api } = useNuxtApp()
-  if (!confirm('Are you sure you want to delete this workout?')) return
-  await $api(`/api/workout/${id}`, { method: 'DELETE' })
-  sessions.value = sessions.value.filter(s => s.id !== id)
+  await $api(`/api/workout/${id}`, { method: "DELETE" })
+
+  sessions.value = sessions.value.filter(w => w.id !== id)
 }
 
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString('et-EE')
-}
+const formatDate = (d: string) =>
+  new Date(d).toLocaleDateString("et-EE")
 
-function formatTime(iso: string) {
-  return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-}
+const formatTime = (d: string) =>
+  new Date(d).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+  
 </script>
