@@ -63,6 +63,7 @@ builder.Services.AddControllers();
 var app = builder.Build();
 
 app.UseHttpsRedirection();
+app.UseRouting(); 
 app.UseCors("MyPolicy");
 app.UseAuthentication();
 app.UseAuthorization();
