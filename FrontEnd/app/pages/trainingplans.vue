@@ -261,33 +261,56 @@ const uploadCsv = async (e: Event) => {
   const file = (e.target as HTMLInputElement).files?.[0]
   if (!file) return
 
+  const { $api } = useNuxtApp()
+
   const text = await file.text()
   const lines = text
-    .split("\n")
+    .split('\n')
     .map(l => l.trim())
     .filter(Boolean)
 
-  lines.shift() // header
+  lines.shift() // header: Plan,Exercise,Category,Intensity
+
+  // planName -> exerciseIds
+  const plansMap = new Map<string, number[]>()
 
   for (const line of lines) {
-    const [name = "", exerciseNames = "", isFavorite = "false"] =
-      smartCsvSplit(line)
+    const [planName, exName, category, intensity] = smartCsvSplit(line)
 
-    const exercises = exerciseNames
-      .split(";")
-      .map(n =>
-        workoutStore.exercises.find(e => e.name.trim() === n.trim())
-      )
-      .filter(Boolean)
+    if (!planName || !exName) continue
 
+    // 1️⃣ LOO ALATI UUS HARJUTUS
+    const created: { id: number } = await $api('/api/exercises', {
+      method: 'POST',
+      body: {
+        name: exName.replace(/"/g, '').trim(),
+        category: category?.replace(/"/g, '').trim() ?? null,
+        intensity: intensity?.replace(/"/g, '').trim() ?? null
+      }
+    })
+    console.log('Created exercise:', created)
+
+    if (!created?.id) continue
+
+    const planKey = planName.replace(/"/g, '').trim()
+
+    if (!plansMap.has(planKey)) {
+      plansMap.set(planKey, [])
+    }
+
+    plansMap.get(planKey)!.push(created.id)
+  }
+
+  // 2️⃣ LOO PLAANID (üks plaan nime kohta)
+  for (const [name, exerciseIds] of plansMap.entries()) {
     await trainingPlanStore.addTrainingplan({
-      name: name.replace(/"/g, ""),
-      exercises: exercises as any[],
-      isFavorite: isFavorite === "true"
+      name,
+      exerciseIds
     })
   }
 
-  await trainingPlanStore.fetchTrainingplans()
-  alert("CSV imported.")
+  alert('CSV imported. New exercises were created.')
 }
+
+
 </script>

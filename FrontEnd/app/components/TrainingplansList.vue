@@ -38,7 +38,7 @@
             <td class="p-3 font-medium">{{ plan.name }}</td>
 
             <td class="p-3">
-              {{ plan.exercises.length }}
+              {{ plan.exerciseIds?.length ?? 0 }}
             </td>
 
             <td class="p-3 text-left">

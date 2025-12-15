@@ -6,9 +6,10 @@ export interface Trainingplan {
   id: number
   name: string
   description?: string
-  exercises: Exercise[]
+  exercises?: Exercise[]
   createdAt?: string
   isFavorite?: boolean
+  exerciseIds: number[]
 }
 
 interface WorkoutPlanApiDto {
@@ -29,59 +30,53 @@ export const useTrainingplanStore = defineStore("workoutPlan", () => {
     try {
       const response = await $api<WorkoutPlanApiDto[]>("/api/workoutplans")
 
-      trainingplans.value = response.map(plan => {
-        const mapped = plan.exerciseIds
-          .map(id => exercisesStore.exercises.find(ex => ex.id === id))
-          .filter((ex): ex is Exercise => !!ex)
+     trainingplans.value = response.map(plan => {
+    const mapped = plan.exerciseIds
+      .map(id => exercisesStore.exercises.find(ex => ex.id === id))
+      .filter((ex): ex is Exercise => !!ex)
 
-        return {
-          id: plan.id,
-          name: plan.name,
-          description: plan.description,
-          createdAt: plan.createdAt,
-          isFavorite: plan.isFavorite || false,
-          exercises: mapped
-        }
-      })
+    return {
+      id: plan.id,
+      name: plan.name,
+      description: plan.description,
+      createdAt: plan.createdAt,
+      isFavorite: plan.isFavorite || false,
+      exerciseIds: plan.exerciseIds,
+      exercises: mapped
+    }
+  })
     } catch {
       trainingplans.value = []
     }
   }
 
   const addTrainingplan = async (trainingplan: {
-    name: string
-    description?: string
-    exerciseIds?: number[]
-    exercises?: Exercise[]
-  }) => {
-    const { $api } = useNuxtApp()
+  name: string
+  description?: string
+  exerciseIds?: number[]
+  exercises?: Exercise[]
+}) => {
+  const { $api } = useNuxtApp()
 
-    const ids =
-      trainingplan.exerciseIds ??
-      (trainingplan.exercises ? trainingplan.exercises.map(e => e.id) : [])
+  const ids =
+    trainingplan.exerciseIds ??
+    (trainingplan.exercises
+      ? trainingplan.exercises.map(e => e.id)
+      : [])
 
-    const response = await $api<{ id: number }>("/api/workoutplans", {
-      method: "POST",
-      body: {
-        name: trainingplan.name,
-        description: trainingplan.description || "",
-        exerciseIds: ids
-      }
-    })
-
-    const mapped = ids
-      .map(id => exercisesStore.exercises.find(ex => ex.id === id))
-      .filter((ex): ex is Exercise => !!ex)
-
-    trainingplans.value.push({
-      id: response.id,
+  await $api("/api/workoutplans", {
+    method: "POST",
+    body: {
       name: trainingplan.name,
       description: trainingplan.description || "",
-      createdAt: new Date().toISOString(),
-      isFavorite: false,
-      exercises: mapped
-    })
-  }
+      exerciseIds: ids
+    }
+  })
+
+  // ⬇️ AINUS LUBATUD STATE UPDATE
+  await fetchTrainingplans()
+}
+
 
   const removeTrainingplan = async (id: number) => {
     const { $api } = useNuxtApp()
@@ -97,7 +92,7 @@ export const useTrainingplanStore = defineStore("workoutPlan", () => {
       body: {
         name: updated.name,
         description: updated.description || "",
-        exerciseIds: updated.exercises.map(e => e.id)
+        exerciseIds: updated.exercises?.map(e => e.id)
       }
     })
 
