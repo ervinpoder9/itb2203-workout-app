@@ -11,8 +11,8 @@
       <section class="mb-10 bg-linear-to-br from-slate-50 to-white dark:from-slate-900 dark:to-slate-950 py-8 px-4 rounded-3xl">
         <h2 class="text-3xl font-bold mb-3 text-green-600">Training Plans</h2>
         <NuxtLink to="/addtrainingplans">
-          <button class="mb-4 px-3 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-medium rounded-md shadow transition">
-            New Training Plan
+          <button class="mb-4 px-3 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-semibold rounded-md shadow transition">
+            + New Training Plan
           </button>
         </NuxtLink>
 
@@ -78,8 +78,7 @@
               v-model="workoutName"
               type="text"
               placeholder="e.g. Push day / Leg day"
-              class="w-full border rounded-lg px-3 py-2
-              dark:bg-slate-800 dark:border-slate-700"
+              class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700"
             />
           </div>
 
@@ -90,13 +89,31 @@
           <div v-else class="space-y-6">
             <div v-for="(item, index) in workoutExercises" :key="index" class="border border-gray-200 dark:border-slate-700 rounded-xl p-4 shadow-sm">
               <div class="flex justify-between items-start mb-3">
-                <h3 class="text-lg font-semibold">{{ item.exercise.name }}</h3>
+                <div class="flex items-center gap-2">
+                  <button 
+                    @click="toggleCollapse(index)"
+                    class="text-gray-600 dark:text-gray-400 hover:text-green-600 dark:hover:text-green-400 transition"
+                    :title="collapsedExercises.has(index) ? 'Expand' : 'Collapse'"
+                  >
+                    <svg 
+                      xmlns="http://www.w3.org/2000/svg" 
+                      class="h-6 w-6 transition-transform"
+                      :class="collapsedExercises.has(index) ? 'rotate-180' : ''"
+                      fill="none" 
+                      viewBox="0 0 24 24" 
+                      stroke="currentColor"
+                    >
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                  <h3 class="text-lg font-semibold">{{ item.exercise.name }}</h3>
+                </div>
                 <button class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm transition" @click="removeExercise(index)">
                   Remove
                 </button>
               </div>
 
-              <div class="space-y-4">
+              <div v-show="!collapsedExercises.has(index)" class="space-y-4">
                 <div v-for="(set, sIndex) in item.sets" :key="sIndex" class="grid sm:grid-cols-5 gap-4 items-end">
                   <div>
                     <label class="block text-sm font-medium mb-1">Weight</label>
@@ -130,52 +147,51 @@
 
                 <div
                   v-if="openHistoryExercise === item.exercise.name"
-                    class="mt-4 border border-slate-300 dark:border-slate-700 
-                            rounded-xl p-4 dark:bg-slate-800/60">
+                  class="mt-8 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-2xl p-6 shadow-md transition">
                   
                   <div v-if="loadingHistory" class="text-center py-4 text-sm text-gray-500 dark:text-gray-400">
                     Loading history...
                   </div>
 
-                  <table v-else class="w-full text-sm border border-slate-300 dark:border-slate-700 rounded-lg overflow-hidden">
-                    <thead class="bg-green-100 dark:bg-slate-700/70 text-gray-800 dark:text-gray-200">
-                      <tr>
-                        <th class="p-2 text-left">Exercise</th>
-                        <th class="p-2 text-center">Set</th>
-                        <th class="p-2 text-center">Weight</th>
-                        <th class="p-2 text-center">Reps</th>
-                        <th class="p-2 text-center">Time</th>
-                        <th class="p-2 text-center">Distance</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr
-                        v-for="(row, index) in normalizedRows"
-                        :key="index"
-                        :class="row.groupId % 2 === 0
-                          ? 'bg-gray-100 dark:bg-slate-700/40'
-                          : 'bg-white dark:bg-slate-800/40'"
-                      >
-                        <td class="p-2 font-medium text-gray-900 dark:text-gray-200">
-                          <span v-if="isFirstInGroup(index)">
-                            {{ row.exerciseName }}
-                          </span>
-                        </td>
-                        <td class="p-2 text-center text-gray-800 dark:text-gray-300">{{ row.setNumber }}</td>
-                        <td class="p-2 text-center text-gray-800 dark:text-gray-300">{{ row.weight }}</td>
-                        <td class="p-2 text-center text-gray-800 dark:text-gray-300">{{ row.reps }}</td>
-                        <td class="p-2 text-center text-gray-800 dark:text-gray-300">{{ row.time }}</td>
-                        <td class="p-2 text-center text-gray-800 dark:text-gray-300">{{ row.distance }}</td>
-                      </tr>
-                    </tbody>
-                  </table>
+                  <div v-else class="overflow-x-auto rounded-xl border border-gray-200 dark:border-slate-700">
+                    <table class="w-full text-sm">
+                      <thead class="bg-green-100 dark:bg-slate-700">
+                        <tr>
+                          <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Exercise</th>
+                          <th class="p-3 text-center font-semibold text-gray-700 dark:text-gray-200">Set</th>
+                          <th class="p-3 text-center font-semibold text-gray-700 dark:text-gray-200">Weight</th>
+                          <th class="p-3 text-center font-semibold text-gray-700 dark:text-gray-200">Reps</th>
+                          <th class="p-3 text-center font-semibold text-gray-700 dark:text-gray-200">Time</th>
+                          <th class="p-3 text-center font-semibold text-gray-700 dark:text-gray-200">Distance</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr
+                          v-for="(row, index) in normalizedRows"
+                          :key="index"
+                          class="border-t border-gray-200 dark:border-slate-700"
+                          :class="row.groupId % 2 === 0 ? 'bg-gray-100 dark:bg-slate-700/40' : 'bg-white dark:bg-slate-800/40'"
+                        >
+                          <td class="p-3 font-medium text-gray-900 dark:text-gray-200">
+                            <span v-if="isFirstInGroup(index)">
+                              {{ row.exerciseName }}
+                            </span>
+                          </td>
+                          <td class="p-3 text-center text-gray-800 dark:text-gray-300">{{ row.setNumber }}</td>
+                          <td class="p-3 text-center text-gray-800 dark:text-gray-300">{{ row.weight }}</td>
+                          <td class="p-3 text-center text-gray-800 dark:text-gray-300">{{ row.reps }}</td>
+                          <td class="p-3 text-center text-gray-800 dark:text-gray-300">{{ row.time }}</td>
+                          <td class="p-3 text-center text-gray-800 dark:text-gray-300">{{ row.distance }}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </section>
-
       <div v-if="activeWorkout.workoutExercises.length > 0" class="flex flex-col sm:flex-row gap-4 mt-8 pt-6 border-t dark:border-slate-700">
         <button class="flex-1 px-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold shadow-md transition" @click="saveWorkout">
           Save Workout
@@ -222,6 +238,8 @@ const categoryOptions = Object.values(ExerciseCategory).map(label => ({ label, v
 const intensityOptions = Object.values(ExerciseIntensity).map(label => ({ label, value: label }))
 
 const plans = ref<{ id: number; name: string; createdAt: string }[]>([])
+
+const collapsedExercises = ref<Set<number>>(new Set())
 
 onMounted(async () => {
   const { $api } = useNuxtApp()
@@ -437,4 +455,13 @@ const isFirstInGroup = (index: number) => {
     normalizedRows.value[index - 1].groupId
   );
 };
+
+function toggleCollapse(index: number) {
+  if (collapsedExercises.value.has(index)) {
+    collapsedExercises.value.delete(index)
+  } else {
+    collapsedExercises.value.add(index)
+  }
+  collapsedExercises.value = new Set(collapsedExercises.value)
+}
 </script>

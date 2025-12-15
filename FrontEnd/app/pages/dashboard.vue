@@ -14,7 +14,7 @@
 
         <div class="flex flex-wrap items-center justify-end gap-4 sm:gap-6 mt-3 sm:mt-0">
           <button
-            class="inline-flex items-center justify-center px-5 py-3 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 rounded-xl font-medium text-gray-700 dark:text-gray-200 shadow-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+            class="inline-flex items-center justify-center px-5 py-3 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 rounded-xl font-semibold text-gray-700 dark:text-gray-200 shadow-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
             @click="navigateTo('/settings')"
           >
             Settings

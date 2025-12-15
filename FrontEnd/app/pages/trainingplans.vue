@@ -56,11 +56,11 @@
     <div>
       <h1 class="text-3xl font-bold mb-4 text-green-600">Training Plans</h1>
 
-      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <NuxtLink to="/addTrainingplans">
           <button
             class="px-4 py-2 bg-green-500 hover:bg-green-600
-                   text-white font-semibold rounded-lg shadow-md transition"
+                  text-white text-sm font-semibold rounded-lg shadow-md transition"
           >
             + Add Plan
           </button>
@@ -68,16 +68,18 @@
 
         <div class="flex gap-3">
           <button
-            class="px-4 py-2 bg-green-600 hover:bg-green-700
-                   text-white font-semibold rounded-lg shadow-md transition"
+            class="px-4 py-2 bg-green-500 hover:bg-green-600
+                  text-white text-sm font-semibold rounded-lg shadow-md transition"
+            title="Export selected training plans to a CSV file"
             @click="showPlanModal = true"
           >
             Export CSV
           </button>
 
           <button
-            class="px-4 py-2 bg-green-600 hover:bg-green-700
-                   text-white font-semibold rounded-lg shadow-md transition"
+            class="px-4 py-2 bg-green-500 hover:bg-green-600
+                  text-white text-sm font-semibold rounded-lg shadow-md transition"
+            title="Import training plans from a CSV file"
             @click="openCsvDialog"
           >
             Import CSV

@@ -12,14 +12,16 @@
 
       <div class="flex gap-2">
         <button
-          class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold"
+          class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold transition hover:bg-blue-700"
+          title="View and import workout history from a CSV file"
           @click="openCsvDialog"
         >
           View CSV
         </button>
 
         <button
-          class="px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-semibold"
+          class="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg text-sm font-semibold transition"
+          title="Export selected workouts to a CSV file"
           @click="openExportModal"
         >
           Export history
