@@ -19,7 +19,7 @@
         :key="plan.id"
         class="py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
       >
-        <div class="font-medium text-gray-100">
+        <div class="font-medium text-gray-900 dark:text-gray-100">
           {{ plan.name }}
         </div>
 
@@ -28,8 +28,7 @@
             v-for="ex in (plan.exercises ?? [])"
             :key="ex.id"
             class="px-3 py-1 text-xs rounded-full
-                   bg-green-600/20 text-green-400
-                   border border-green-600/40"
+                   bg-green-400 text-white"
           >
             {{ ex.name }}
           </span>

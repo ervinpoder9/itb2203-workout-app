@@ -107,26 +107,37 @@
       v-if="selectedPlan"
       class="mt-8 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-2xl p-6 shadow-md transition"
     >
-      <h2 class="text-xl font-semibold mb-4 text-green-600">{{ selectedPlan.name }}</h2>
-      <p class="text-gray-600 dark:text-gray-300 mb-4">Exercises in this plan:</p>
+      <div class="space-y-6">
+        <h2 class="text-xl font-semibold">
+          Exercises in plan
+          <span class="text-green-400">{{ selectedPlan.name }}</span>
+        </h2>
 
-      <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-slate-700">
-        <table class="min-w-full text-sm whitespace-normal">
-          <thead class="bg-green-100 dark:bg-slate-700">
-            <tr>
-              <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Exercise Name</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="ex in selectedPlan.exercises"
-              :key="ex.id"
-              class="border-t border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition"
-            >
-              <td class="p-3">{{ ex.name }}</td>
-            </tr>
-          </tbody>
-        </table>
+        <div
+          v-if="!selectedPlan.exercises || selectedPlan.exercises.length === 0"
+          class="text-gray-400 text-sm"
+        >
+          No exercises in this plan.
+        </div>
+
+        <div v-else class="divide-y divide-slate-700/60">
+          <div class="py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="font-medium text-gray-900 dark:text-gray-100">
+              {{ selectedPlan.name }}
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <span
+                v-for="ex in selectedPlan.exercises"
+                :key="ex.id"
+                class="px-3 py-1 text-xs rounded-full
+                       bg-green-400 text-white"
+              >
+                {{ ex.name }}
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
 
       <button

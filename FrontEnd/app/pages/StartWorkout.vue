@@ -226,6 +226,11 @@ const plans = ref<{ id: number; name: string; createdAt: string }[]>([])
 onMounted(async () => {
   const { $api } = useNuxtApp()
   await workoutStore.fetchExercises()
+  
+  const workouts: any = await $api('/api/workout')
+  const workoutCount = workouts.length || 0
+  workoutName.value = `Workout ${workoutCount + 1}`
+  
   const response: any = await $api('/api/workoutplans')
   plans.value = response
   const planId = route.query.plan

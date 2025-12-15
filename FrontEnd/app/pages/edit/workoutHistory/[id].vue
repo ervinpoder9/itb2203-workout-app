@@ -3,6 +3,16 @@
     <div class="max-w-6xl mx-auto py-10 px-6 space-y-10">
       <h1 class="text-3xl font-bold mb-6 text-green-600">Edit Workout</h1>
 
+            <div class="mb-6">
+        <label class="block text-sm font-medium mb-2 text-gray-600 dark:text-gray-300">Workout Name</label>
+        <input
+          v-model="name"
+          type="text"
+          placeholder="e.g. Morning Workout"
+          class="w-full border rounded-lg px-3 py-2 dark:bg-slate-800 dark:border-slate-700 focus:ring-2 focus:ring-green-500 outline-none transition"
+        >
+      </div>
+
       <div class="grid md:grid-cols-2 gap-6 mb-6">
         <div>
           <label class="block text-sm font-medium mb-2 text-gray-600 dark:text-gray-300">Date</label>
@@ -53,7 +63,7 @@ interface SetEntry { reps: string; weight: string; time: string; distance: strin
 interface ExerciseEntry { id: number; name: string; sets: SetEntry[] }
 interface WorkoutSession { id: number; date: string; exercises: ExerciseEntry[] }
 interface ApiExercise { id: number; name: string; reps: string; weight: string; time?: string; distance: string }
-interface ApiWorkout { id: number; date: string; exercises?: ApiExercise[] }
+interface ApiWorkout { id: number; name?: string; date: string; exercises?: ApiExercise[] }
 
 const { $api } = useNuxtApp()
 
@@ -63,6 +73,7 @@ const date = ref<string>('');
 const time = ref<string>('')
 const dateError = ref('');
 const timeError = ref('');
+const name = ref<string>('');
 
 const workoutStore = useWorkoutStore()
 
@@ -86,6 +97,8 @@ onMounted(async () => {
       })
     }
   }
+  name.value = data.name || 'Workout'
+
   const localDate = new Date(data.date)
   date.value = localDate.toISOString().slice(0, 10)
   time.value = localDate.toTimeString().slice(0, 5)
@@ -104,6 +117,7 @@ async function saveWorkout() {
     await $api(`/api/workout/${workout.value.id}`, {
       method: 'PATCH',
       body: {
+        name: name.value,
         date: updatedDateTime,
         exercises: workout.value.exercises.map(ex => ({
           id: ex.id,

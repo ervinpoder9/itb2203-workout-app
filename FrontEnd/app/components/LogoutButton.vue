@@ -21,7 +21,7 @@ const logout = () => {
 
 <style scoped>
 .logout-button {
-  position: fixed;
+  position: absolute;
   top: 20px;
   right: 20px;
   padding: 8px 16px;
@@ -34,7 +34,7 @@ const logout = () => {
   cursor: pointer;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
   transition: all 0.25s ease;
-  z-index: 50;
+  z-index: 10;
 }
 
 .logout-button:hover {

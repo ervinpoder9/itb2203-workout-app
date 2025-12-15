@@ -5,7 +5,7 @@
       <input
         v-model="searchQuery"
         type="text"
-        placeholder="Search by date or exercise..."
+        placeholder="Search by name, exercise or date..."
         class="w-full max-w-sm border rounded-lg px-3 py-2 text-sm
                border-gray-300 dark:border-slate-700 dark:bg-slate-800"
       />
@@ -27,93 +27,95 @@
       </div>
     </div>
 
-    <div class="overflow-x-auto rounded-xl border bg-white dark:bg-slate-800">
-      <table class="min-w-full table-fixed text-sm">
-        <thead class="bg-green-100 dark:bg-slate-700">
-          <tr>
-            <th class="p-3 text-left w-[25%]">Workout</th>
-            <th class="p-3 text-left w-[15%]">Date</th>
-            <th class="p-3 text-left w-[15%]">Time</th>
-            <th class="p-3 text-left w-[15%]">Exercises</th>
-            <th class="p-3 text-right w-[30%]">Actions</th>
+<div class="overflow-x-auto rounded-2xl shadow-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+  <table class="min-w-full table-fixed text-sm">
+    <thead class="bg-green-100 dark:bg-slate-700">
+      <tr>
+        <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200 w-[25%]">Workout</th>
+        <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200 w-[15%]">Date</th>
+        <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200 w-[15%]">Time</th>
+        <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200 w-[15%]">Exercises</th>
+        <th class="p-3 text-right font-semibold text-gray-700 dark:text-gray-200 w-[30%]">Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr
+        v-for="w in filteredSessions"
+        :key="w.id"
+        class="border-t border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition cursor-pointer"
+        @click="selectedSession = w"
+      >
+        <td class="p-3 font-medium truncate">{{ w.name }}</td>
+        <td class="p-3">{{ formatDate(w.date) }}</td>
+        <td class="p-3">{{ formatTime(w.date) }}</td>
+        <td class="p-3">{{ w.exercises.length }}</td>
+
+        <td class="p-3 text-right">
+          <div class="flex justify-end gap-2">
+            <button
+              class="px-3 py-1 bg-green-500 hover:bg-green-600 text-white rounded-lg text-xs font-semibold transition"
+              @click.stop="saveAsPlan(w)"
+            >
+              Save as plan
+            </button>
+
+            <button
+              class="px-3 py-1 bg-gray-500 hover:bg-gray-600 text-white rounded-lg text-xs font-semibold transition"
+              @click.stop="editWorkout(w.id)"
+            >
+              Edit
+            </button>
+
+            <button
+              class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded-lg text-xs font-semibold transition"
+              @click.stop="deleteWorkout(w.id)"
+            >
+              Delete
+            </button>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div
+  v-if="selectedSession"
+  class="mt-8 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-2xl p-6 shadow-md transition"
+>
+  <h2 class="font-semibold mb-4">
+    Workout details – {{ formatDate(selectedSession.date) }} {{ formatTime(selectedSession.date) }}
+  </h2>
+
+  <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-slate-700">
+    <table class="min-w-full text-sm">
+      <thead class="bg-green-100 dark:bg-slate-700">
+        <tr>
+          <th class="p-3 text-left font-semibold text-gray-700 dark:text-gray-200">Exercise</th>
+          <th class="p-3 text-center font-semibold text-gray-700 dark:text-gray-200">Set</th>
+          <th class="p-3 text-center font-semibold text-gray-700 dark:text-gray-200">Weight</th>
+          <th class="p-3 text-center font-semibold text-gray-700 dark:text-gray-200">Reps</th>
+          <th class="p-3 text-center font-semibold text-gray-700 dark:text-gray-200">Time</th>
+          <th class="p-3 text-center font-semibold text-gray-700 dark:text-gray-200">Distance</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <template v-for="ex in selectedSession.exercises" :key="ex.name">
+          <tr v-for="(s, i) in ex.sets" :key="i" class="border-t border-gray-200 dark:border-slate-700">
+            <td class="p-3">{{ i === 0 ? ex.name : "" }}</td>
+            <td class="p-3 text-center">{{ i + 1 }}</td>
+            <td class="p-3 text-center">{{ s.weight }}</td>
+            <td class="p-3 text-center">{{ s.reps }}</td>
+            <td class="p-3 text-center">{{ s.time }}</td>
+            <td class="p-3 text-center">{{ s.distance }}</td>
           </tr>
-        </thead>
-
-        <tbody>
-          <tr
-            v-for="w in filteredSessions"
-            :key="w.id"
-            class="border-t cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700"
-            @click="selectedSession = w"
-          >
-            <td class="p-3 font-medium truncate">{{ w.name }}</td>
-            <td class="p-3">{{ formatDate(w.date) }}</td>
-            <td class="p-3">{{ formatTime(w.date) }}</td>
-            <td class="p-3">{{ w.exercises.length }}</td>
-
-            <td class="p-3 text-right">
-              <div class="flex justify-end gap-2">
-                <button
-                  class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-semibold"
-                  @click.stop="saveAsPlan(w)"
-                >
-                  Save as plan
-                </button>
-
-                <button
-                  class="px-3 py-1 bg-slate-500 hover:bg-slate-600 text-white rounded text-xs font-semibold"
-                  @click.stop="editWorkout(w.id)"
-                >
-                  Edit
-                </button>
-
-                <button
-                  class="px-3 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-semibold"
-                  @click.stop="deleteWorkout(w.id)"
-                >
-                  Delete
-                </button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div
-      v-if="selectedSession"
-      class="mt-6 p-4 rounded-xl shadow bg-white dark:bg-slate-800"
-    >
-      <h2 class="font-semibold mb-4">
-        Workout details – {{ formatDate(selectedSession.date) }} {{ formatTime(selectedSession.date) }}
-      </h2>
-
-      <table class="min-w-full text-sm border">
-        <thead class="bg-green-50 dark:bg-slate-700">
-          <tr>
-            <th class="p-2 text-left">Exercise</th>
-            <th class="p-2 text-center">Set</th>
-            <th class="p-2 text-center">Weight</th>
-            <th class="p-2 text-center">Reps</th>
-            <th class="p-2 text-center">Time</th>
-            <th class="p-2 text-center">Distance</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          <template v-for="ex in selectedSession.exercises" :key="ex.name">
-            <tr v-for="(s, i) in ex.sets" :key="i">
-              <td class="p-2">{{ i === 0 ? ex.name : "" }}</td>
-              <td class="p-2 text-center">{{ i + 1 }}</td>
-              <td class="p-2 text-center">{{ s.weight }}</td>
-              <td class="p-2 text-center">{{ s.reps }}</td>
-              <td class="p-2 text-center">{{ s.time }}</td>
-              <td class="p-2 text-center">{{ s.distance }}</td>
-            </tr>
-          </template>
-        </tbody>
-      </table>
-    </div>
+        </template>
+      </tbody>
+    </table>
+  </div>
+</div>
 
     <input
       ref="csvInput"
@@ -333,6 +335,7 @@ onMounted(async () => {
 
 const filteredSessions = computed(() =>
   sessions.value.filter(w =>
+    w.name.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
     formatDate(w.date).includes(searchQuery.value) ||
     w.exercises.some(e =>
       e.name.toLowerCase().includes(searchQuery.value.toLowerCase())

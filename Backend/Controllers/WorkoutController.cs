@@ -146,6 +146,9 @@ namespace WorkoutREST.Api.Controllers
             if (dto.Date.HasValue)
                 workout.Date = dto.Date.Value;
 
+            if (!string.IsNullOrEmpty(dto.Name))
+                workout.Name = dto.Name;
+
             _context.WorkoutExercises.RemoveRange(workout.Exercises);
 
             workout.Exercises = dto.Exercises.Select(e => new WorkoutExercise
@@ -157,7 +160,7 @@ namespace WorkoutREST.Api.Controllers
                 Time = e.Time ?? "",
                 UserId = user.Id,
                 WorkoutId = workout.Id,
-                Distance = e.Distance ?? "",
+                Distance = e.Distance ?? ""
             }).ToList();
 
             await _context.SaveChangesAsync();
