@@ -70,6 +70,19 @@
         <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6 mt-10">
           <h2 class="text-xl font-semibold mb-4 text-green-600">Workout Exercises</h2>
 
+          <div class="mb-6">
+            <label class="block text-sm font-medium mb-1">
+              Workout name
+            </label>
+            <input
+              v-model="workoutName"
+              type="text"
+              placeholder="e.g. Push day / Leg day"
+              class="w-full border rounded-lg px-3 py-2
+              dark:bg-slate-800 dark:border-slate-700"
+            />
+          </div>
+
           <div v-if="workoutExercises.length === 0" class="text-gray-500 text-center py-8">
             No exercises added yet. Add some exercises to start your workout!
           </div>
@@ -162,18 +175,7 @@
           </div>
         </div>
       </section>
-<div class="mb-6">
-  <label class="block text-sm font-medium mb-1">
-    Workout name
-  </label>
-  <input
-    v-model="workoutName"
-    type="text"
-    placeholder="e.g. Push day / Leg day"
-    class="w-full border rounded-lg px-3 py-2
-           dark:bg-slate-800 dark:border-slate-700"
-  />
-</div>
+
 
       <div v-if="activeWorkout.workoutExercises.length > 0" class="flex flex-col sm:flex-row gap-4 mt-8 pt-6 border-t dark:border-slate-700">
         <button class="flex-1 px-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold shadow-md transition" @click="saveWorkout">
