@@ -176,7 +176,6 @@
         </div>
       </section>
 
-
       <div v-if="activeWorkout.workoutExercises.length > 0" class="flex flex-col sm:flex-row gap-4 mt-8 pt-6 border-t dark:border-slate-700">
         <button class="flex-1 px-6 py-3 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold shadow-md transition" @click="saveWorkout">
           Save Workout
@@ -196,7 +195,6 @@ import { ref, computed, onMounted } from 'vue'
 import { useWorkoutStore, ExerciseCategory, ExerciseIntensity } from '@/stores/exercises'
 import { useActiveWorkoutStore } from '~/stores/activeWorkout'
 import { useRouter, useRoute } from 'vue-router'
-
 
 definePageMeta({ middleware: 'auth' })
 
