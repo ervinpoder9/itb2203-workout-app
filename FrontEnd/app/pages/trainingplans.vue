@@ -9,7 +9,6 @@
       </div>
     </template>
 
-    <!-- EXPORT MODAL -->
     <div
       v-if="showPlanModal"
       class="fixed inset-0 bg-white/40 dark:bg-black/60 flex items-center justify-center z-50"
@@ -54,7 +53,6 @@
       </div>
     </div>
 
-    <!-- PAGE CONTENT -->
     <div>
       <h1 class="text-3xl font-bold mb-4 text-green-600">Training Plans</h1>
 
@@ -133,8 +131,6 @@ interface WorkoutPlanDetails {
 
 definePageMeta({ middleware: "auth" })
 
-/* -------------------- STATE -------------------- */
-
 const searchQuery = ref("")
 const showPlanModal = ref(false)
 const selectedPlans = ref<number[]>([])
@@ -143,8 +139,6 @@ const username = ref("User")
 
 const trainingPlanStore = useTrainingplanStore()
 const workoutStore = useWorkoutStore()
-
-/* -------------------- INIT -------------------- */
 
 onMounted(() => {
   trainingPlanStore.fetchTrainingplans()
@@ -178,8 +172,6 @@ onMounted(async () => {
 watch(showPlanModal, open => {
   if (!open) selectedPlans.value = []
 })
-
-/* -------------------- CSV EXPORT -------------------- */
 
 const downloadCsvPlans = async () => {
   if (selectedPlans.value.length === 0) {
@@ -228,8 +220,6 @@ for (const details of detailsList) {
   showPlanModal.value = false
 }
 
-/* -------------------- CSV IMPORT (UNCHANGED) -------------------- */
-
 const openCsvDialog = () => csvInput.value?.click()
 
 function smartCsvSplit(row: string): string[] {
@@ -269,9 +259,8 @@ const uploadCsv = async (e: Event) => {
     .map(l => l.trim())
     .filter(Boolean)
 
-  lines.shift() // header: Plan,Exercise,Category,Intensity
+  lines.shift()
 
-  // planName -> exerciseIds
   const plansMap = new Map<string, number[]>()
 
   for (const line of lines) {
@@ -279,7 +268,6 @@ const uploadCsv = async (e: Event) => {
 
     if (!planName || !exName) continue
 
-    // 1️⃣ LOO ALATI UUS HARJUTUS
     const created: { id: number } = await $api('/api/exercises', {
       method: 'POST',
       body: {
@@ -301,7 +289,6 @@ const uploadCsv = async (e: Event) => {
     plansMap.get(planKey)!.push(created.id)
   }
 
-  // 2️⃣ LOO PLAANID (üks plaan nime kohta)
   for (const [name, exerciseIds] of plansMap.entries()) {
     await trainingPlanStore.addTrainingplan({
       name,

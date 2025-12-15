@@ -73,10 +73,8 @@ export const useTrainingplanStore = defineStore("workoutPlan", () => {
     }
   })
 
-  // ⬇️ AINUS LUBATUD STATE UPDATE
   await fetchTrainingplans()
 }
-
 
   const removeTrainingplan = async (id: number) => {
     const { $api } = useNuxtApp()

@@ -122,11 +122,11 @@ namespace WorkoutREST.Api.Controllers
                 });
             }
 
-    _context.Workouts.Add(workout);
-    await _context.SaveChangesAsync();
+             _context.Workouts.Add(workout);
+            await _context.SaveChangesAsync();
 
-    return Ok(new { message = "Workout saved successfully", workoutId = workout.Id });
-}
+            return Ok(new { message = "Workout saved successfully", workoutId = workout.Id });
+        }
 
 
         [HttpPatch("{id}")]

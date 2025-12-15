@@ -76,46 +76,44 @@ namespace WorkoutREST.Api.Controllers
         }
 
        [HttpGet("{id}/details")]
-public async Task<ActionResult<WorkoutPlanDto>> GetWorkoutPlanDetails(int id)
-{
-    var user = await GetUser();
-    if (user == null) return Unauthorized();
-
-    var plan = await _context.WorkoutPlans
-        .Where(wp => wp.Id == id && wp.UserId == user.Id)
-        .FirstOrDefaultAsync();
-
-    if (plan == null) return NotFound();
-
-    // 1️⃣ Lae KÕIK vajalikud harjutused ühe päringuga
-    var exerciseMap = await _context.Exercises
-        .Where(e => plan.ExerciseIds.Contains(e.Id) && e.UserId == user.Id)
-        .ToDictionaryAsync(e => e.Id);
-
-    // 2️⃣ Ehita vastus TÄPSELT ExerciseIds järjekorras (duplikaadid alles)
-    var exercises = new List<ExerciseDto>();
-
-    foreach (var exerciseId in plan.ExerciseIds)
-    {
-        if (!exerciseMap.TryGetValue(exerciseId, out var ex))
-            continue;
-
-        exercises.Add(new ExerciseDto
+        public async Task<ActionResult<WorkoutPlanDto>> GetWorkoutPlanDetails(int id)
         {
-            Id = ex.Id,
-            Name = ex.Name,
-            Category = ex.Category,
-            Intensity = ex.Intensity
-        });
-    }
+            var user = await GetUser();
+            if (user == null) return Unauthorized();
 
-    return Ok(new WorkoutPlanDto
-    {
-        Id = plan.Id,
-        Name = plan.Name,
-        Exercises = exercises
-    });
-}
+            var plan = await _context.WorkoutPlans
+                .Where(wp => wp.Id == id && wp.UserId == user.Id)
+                .FirstOrDefaultAsync();
+
+            if (plan == null) return NotFound();
+
+            var exerciseMap = await _context.Exercises
+                .Where(e => plan.ExerciseIds.Contains(e.Id) && e.UserId == user.Id)
+                .ToDictionaryAsync(e => e.Id);
+
+            var exercises = new List<ExerciseDto>();
+
+            foreach (var exerciseId in plan.ExerciseIds)
+            {
+                if (!exerciseMap.TryGetValue(exerciseId, out var ex))
+                    continue;
+
+                exercises.Add(new ExerciseDto
+                {
+                    Id = ex.Id,
+                    Name = ex.Name,
+                    Category = ex.Category,
+                    Intensity = ex.Intensity
+                });
+            }
+
+            return Ok(new WorkoutPlanDto
+            {
+                Id = plan.Id,
+                Name = plan.Name,
+                Exercises = exercises
+            });
+        }
 
         [HttpPost]
         public async Task<ActionResult> CreateWorkoutPlan([FromBody] WorkoutPlanDto dto)

@@ -5,7 +5,6 @@
       <ToDashboardButton />
       <LogoutButton />
     </template>
-
     <CreateTrainingplan />
   </BasePage>
 </template>

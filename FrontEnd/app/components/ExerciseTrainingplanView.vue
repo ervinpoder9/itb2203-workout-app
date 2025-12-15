@@ -1,13 +1,11 @@
 <template>
   <div class="space-y-6">
 
-    <!-- HEADER -->
     <h2 class="text-xl font-semibold">
       Training plans containing
       <span class="text-green-400">{{ exercise?.name }}</span>
     </h2>
 
-    <!-- EMPTY -->
     <div
       v-if="relatedPlans.length === 0"
       class="text-gray-400 text-sm"
@@ -15,19 +13,16 @@
       This exercise is not included in any training plan.
     </div>
 
-    <!-- LIST (NO TABLE) -->
     <div v-else class="divide-y divide-slate-700/60">
       <div
         v-for="plan in paginatedPlans"
         :key="plan.id"
         class="py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
       >
-        <!-- PLAN NAME -->
         <div class="font-medium text-gray-100">
           {{ plan.name }}
         </div>
 
-        <!-- EXERCISES -->
         <div class="flex flex-wrap gap-2">
           <span
             v-for="ex in (plan.exercises ?? [])"
@@ -42,7 +37,6 @@
       </div>
     </div>
 
-    <!-- PAGINATION -->
     <div
       v-if="totalPages > 1"
       class="flex justify-between items-center text-sm text-gray-400 pt-2"

@@ -37,15 +37,19 @@ import { reactive, computed, ref, onMounted } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import LogoutButton from "~/components/LogoutButton.vue"
 import workoutBuilderEdit from "@/components/workoutBuilderEdit.vue"
+
 import { useTrainingplanStore } from "@/stores/trainingplans"
+import { useWorkoutStore, ExerciseCategory } from "@/stores/exercises"
+
 import type { Trainingplan } from "@/stores/trainingplans"
 import type { FormError } from "@nuxt/ui"
 
-definePageMeta({ middleware: 'auth' })
+definePageMeta({ middleware: "auth" })
 
 const route = useRoute()
 const router = useRouter()
-const { getTrainingplanById, updateTrainingplan } = useTrainingplanStore()
+
+const trainingplanStore = useTrainingplanStore()
 const workoutStore = useWorkoutStore()
 
 onMounted(async () => {
@@ -54,13 +58,49 @@ onMounted(async () => {
   }
 })
 
-const exercises = computed(() => workoutStore.exercises)
-
 const trainingplanId = Number(route.params.id)
-const existingTrainingplan = getTrainingplanById(trainingplanId)
-if (!existingTrainingplan) router.push("/trainingplans")
 
-const selectedCategory = ref(existingTrainingplan?.exercises[0]?.category ?? "All")
+type NormalizedTrainingplan = {
+  id: number
+  name: string
+  exercises: {
+    id: number
+    name: string
+    category: ExerciseCategory | null
+  }[]
+  category: ExerciseCategory | "All"
+}
+
+const trainingplan = computed<NormalizedTrainingplan>(() => {
+  const plan = trainingplanStore.getTrainingplanById(trainingplanId)
+
+  if (!plan) {
+    router.push("/trainingplans")
+    return {
+      id: 0,
+      name: "",
+      exercises: [],
+      category: "All",
+    }
+  }
+
+  const exercises = (plan.exercises ?? []).map(ex => ({
+    id: ex.id,
+    name: ex.name,
+    category: ex.category ?? null,
+  }))
+
+  return {
+    id: plan.id,
+    name: plan.name,
+    exercises,
+    category: exercises[0]?.category ?? "All",
+  }
+})
+
+const selectedCategory = ref<ExerciseCategory | "All">(
+  trainingplan.value.category
+)
 
 const categoryOptions = [
   { label: "All categories", value: "All" },
@@ -71,42 +111,57 @@ const categoryOptions = [
 ]
 
 const state = reactive({
-  id: existingTrainingplan?.id ?? 0,
-  name: existingTrainingplan?.name ?? "",
-  exercises: existingTrainingplan?.exercises.map(ex => ex.id) ?? [] as number[],
-  exercisesDetails: existingTrainingplan?.exercises.map(ex => ({
+  id: trainingplan.value.id,
+  name: trainingplan.value.name,
+
+  exercises: trainingplan.value.exercises.map(ex => ex.id),
+
+  exercisesDetails: trainingplan.value.exercises.map(ex => ({
     id: ex.id,
     name: ex.name,
-    sets: [{ weight: "", reps: "", time: "" }]
-  })) ?? [],
+    sets: [{ weight: "", reps: "", time: "" }],
+  })),
+
   category: selectedCategory,
 })
 
 const validate = (state: Trainingplan): FormError[] => {
   const errors: FormError[] = []
-  if (!state.name) errors.push({ name: "name", message: "Required" })
+  if (!state.name) {
+    errors.push({ name: "name", message: "Required" })
+  }
   return errors
 }
 
 async function onSubmit() {
-  const updatedPlan: Trainingplan = {
-    ...existingTrainingplan!,
-    name: state.name,
-    exercises: state.exercisesDetails.map(ex => ({
+  const updatedExercises = state.exercisesDetails.map(ex => {
+    const meta = workoutStore.exercises.find(e => e.id === ex.id)
+
+    return {
       id: ex.id,
       name: ex.name,
-      category: exercises.value.find(e => e.id === ex.id)?.category ?? null,
-      intensity: exercises.value.find(e => e.id === ex.id)?.intensity ?? "",
+      category: meta?.category ?? null,
+      intensity: meta?.intensity ?? "",
       description: "",
       weight: ex.sets.map(s => s.weight).join(","),
       reps: ex.sets.map(s => s.reps).join(","),
       time: ex.sets.map(s => s.time).join(","),
       comments: "",
-      sets: ""
-    }))
+      sets: "",
+    }
+  })
+
+  const updatedPlan: Trainingplan = {
+    id: state.id,
+    name: state.name,
+
+    exerciseIds: updatedExercises.map(ex => ex.id),
+
+    exercises: updatedExercises,
   }
 
-  await updateTrainingplan(updatedPlan)
-  await router.push("/trainingplans")
+  await trainingplanStore.updateTrainingplan(updatedPlan)
+  router.push("/trainingplans")
 }
+
 </script>

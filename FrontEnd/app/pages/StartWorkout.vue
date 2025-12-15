@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 text-gray-800 dark:text-gray-100">
+  <div class="min-h-screen bg-linear-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 text-gray-800 dark:text-gray-100">
     <div class="max-w-6xl mx-auto py-10 px-6 space-y-10">
       <div class="flex items-center justify-between mb-2">
         <div class="flex items-center gap-2 text-gray-600 dark:text-gray-300">
@@ -8,7 +8,7 @@
         <LogoutButton />
       </div>
 
-      <section class="mb-10 bg-gradient-to-br from-slate-50 to-white dark:from-slate-900 dark:to-slate-950 py-8 px-4 rounded-3xl">
+      <section class="mb-10 bg-linear-to-br from-slate-50 to-white dark:from-slate-900 dark:to-slate-950 py-8 px-4 rounded-3xl">
         <h2 class="text-3xl font-bold mb-3 text-green-600">Training Plans</h2>
         <NuxtLink to="/addtrainingplans">
           <button class="mb-4 px-3 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-medium rounded-md shadow transition">
@@ -308,6 +308,19 @@ function discardWorkout() {
   if (confirm('Discard current workout?')) activeWorkout.discardWorkout()
 }
 
+interface WorkoutExerciseDto {
+  name: string
+  weight?: string
+  reps?: string
+  time?: string
+  distance?: string
+}
+
+interface WorkoutDto {
+  date: string
+  exercises: WorkoutExerciseDto[]
+}
+
 async function openHistory(exerciseName: string) {
   const { $api } = useNuxtApp()
 
@@ -320,18 +333,26 @@ async function openHistory(exerciseName: string) {
   loadingHistory.value = true
 
   try {
-    const workouts = await $api('/api/workout')
+    const workouts = await $api<WorkoutDto[]>('/api/workout')
 
-    const rows: any[] = []
+    const rows: {
+      exerciseName: string
+      setNumber: number
+      weight: string
+      reps: string
+      time: string
+      distance: string
+      date: string
+    }[] = []
 
-    workouts.forEach((workout: any) => {
+    workouts.forEach(workout => {
       workout.exercises
-        .filter((ex: any) => ex.name === exerciseName)
-        .forEach((ex: any) => {
-          const weights = (ex.weight || '').split(',')
-          const reps = (ex.reps || '').split(',')
-          const times = (ex.time || '').split(',')
-          const distances = (ex.distance || '').split(',')
+        .filter(ex => ex.name === exerciseName)
+        .forEach(ex => {
+          const weights = (ex.weight ?? '').split(',')
+          const reps = (ex.reps ?? '').split(',')
+          const times = (ex.time ?? '').split(',')
+          const distances = (ex.distance ?? '').split(',')
 
           const maxSets = Math.max(
             weights.length,
@@ -348,7 +369,7 @@ async function openHistory(exerciseName: string) {
               reps: reps[i] || '',
               time: times[i] || '',
               distance: distances[i] || '',
-              date: workout.date
+              date: workout.date,
             })
           }
         })
@@ -362,7 +383,6 @@ async function openHistory(exerciseName: string) {
     loadingHistory.value = false
   }
 }
-
 
 async function saveWorkout() {
   if (activeWorkout.workoutExercises.length === 0) return

@@ -10,7 +10,6 @@
         </div>
         <LogoutButton />
       </div>
-
       <div>
         <h1 class="text-3xl font-bold mb-2 ml-4 text-green-600">Exercises</h1>
         <AddExercisesButton class="mb-4 ml-4" />

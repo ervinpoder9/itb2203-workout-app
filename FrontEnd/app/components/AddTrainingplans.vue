@@ -14,7 +14,6 @@
       </h2>
 
       <div class="space-y-6">
-        <!-- Plan name -->
         <div>
           <label class="block text-sm font-medium mb-2 text-gray-600 dark:text-gray-300">
             Name of training plan
@@ -38,7 +37,6 @@
           </p>
         </div>
 
-        <!-- Filters -->
         <div class="grid md:grid-cols-2 gap-6">
           <div>
             <label class="block text-sm font-medium mb-2 text-gray-600 dark:text-gray-300">
@@ -83,7 +81,6 @@
           </div>
         </div>
 
-        <!-- Exercise search -->
         <div class="flex flex-col sm:flex-row gap-4 items-end">
           <div class="flex-1 relative w-full">
             <input
@@ -96,7 +93,6 @@
                      dark:bg-slate-800 dark:border-slate-700
                      focus:ring-2 focus:ring-green-500 outline-none transition"
             />
-
             <ul
               v-show="exerciseDropdownOpen"
               class="absolute z-10 w-full mt-1 border rounded-lg
@@ -132,7 +128,6 @@
           </button>
         </div>
 
-        <!-- Plan exercises -->
         <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6 mt-10">
           <h2 class="text-xl font-semibold mb-4 text-green-600">
             Plan Exercises
@@ -167,7 +162,6 @@
           </div>
         </div>
 
-        <!-- Actions -->
         <div class="flex justify-between mt-6">
           <button
             :disabled="saving"

@@ -90,7 +90,7 @@
             </button>
 
             <p v-if="passwordSuccess" class="text-green-600 font-medium text-sm mt-2">
-              ✅ Password updated successfully!
+              Password updated successfully!
             </p>
           </div>
         </div>
@@ -176,6 +176,5 @@ const changePassword = async () => {
     passwordError.value = err?.data || 'Failed to update password.'
   }
 }
-
 
 </script>

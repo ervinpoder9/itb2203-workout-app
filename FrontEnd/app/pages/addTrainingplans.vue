@@ -3,7 +3,6 @@
     <template #nav>
       <LogoutButton />
     </template>
-
     <AddTrainingplans />
   </BasePage>
 </template>

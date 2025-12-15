@@ -5,7 +5,6 @@
       <ToDashboardButton />
       <LogoutButton />
     </template>
-
     <div>
       <h1 class="text-3xl font-bold text-green-600 mb-6">Choose Training Plan</h1>
       <TrainingplansList selectable @select="selectPlan" />

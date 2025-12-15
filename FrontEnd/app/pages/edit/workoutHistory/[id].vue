@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 text-gray-800 dark:text-gray-100">
+  <div class="min-h-screen bg-linear-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 text-gray-800 dark:text-gray-100">
     <div class="max-w-6xl mx-auto py-10 px-6 space-y-10">
       <h1 class="text-3xl font-bold mb-6 text-green-600">Edit Workout</h1>
 
@@ -118,7 +118,7 @@ async function saveWorkout() {
     navigateTo('/workoutHistory')
   } catch (error) {
     console.error('Save failed:', error)
-    alert('❌ Failed to save workout.')
+    alert('Failed to save workout.')
   }
 }
 

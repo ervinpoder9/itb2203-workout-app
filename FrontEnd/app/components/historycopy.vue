@@ -1,7 +1,6 @@
 <template>
   <div class="max-w-6xl mx-auto px-4 py-6 min-h-screen">
 
-    <!-- SEARCH + ACTIONS -->
     <div class="flex justify-between items-center mb-4 gap-4">
       <input
         v-model="searchQuery"
@@ -19,7 +18,6 @@
       </button>
     </div>
 
-    <!-- MAIN TABLE -->
     <div class="overflow-x-auto rounded-xl border bg-white dark:bg-slate-800">
       <table class="min-w-full table-fixed text-sm">
         <thead class="bg-green-100 dark:bg-slate-700">
@@ -46,7 +44,6 @@
       </table>
     </div>
 
-    <!-- DETAILS -->
     <div
       v-if="selectedSession"
       class="mt-6 p-4 rounded-xl shadow bg-white dark:bg-slate-800"
@@ -81,7 +78,6 @@
       </table>
     </div>
 
-    <!-- CSV INPUT -->
     <input
       ref="csvInput"
       type="file"
@@ -90,7 +86,6 @@
       @change="handleCsvUpload"
     />
 
-    <!-- CSV PREVIEW MODAL -->
     <div
       v-if="showCsvModal"
       class="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
@@ -166,7 +161,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue"
 
-/* ================= TYPES ================= */
 
 interface SetEntry {
   weight: string
@@ -187,8 +181,6 @@ interface WorkoutSession {
   exercises: ExerciseEntry[]
 }
 
-/* ================= STATE ================= */
-
 const searchQuery = ref("")
 const sessions = ref<WorkoutSession[]>([])
 const csvSessions = ref<WorkoutSession[]>([])
@@ -196,14 +188,10 @@ const selectedSession = ref<WorkoutSession | null>(null)
 const showCsvModal = ref(false)
 const csvInput = ref<HTMLInputElement | null>(null)
 
-/* ================= API ================= */
-
 onMounted(async () => {
   const { $api } = useNuxtApp()
   sessions.value = normalizeApi(await $api("/api/workout"))
 })
-
-/* ================= FILTER ================= */
 
 const filteredSessions = computed(() =>
   sessions.value.filter(w =>
@@ -213,8 +201,6 @@ const filteredSessions = computed(() =>
     )
   )
 )
-
-/* ================= CSV ================= */
 
 function openCsvDialog() {
   csvInput.value?.click()
@@ -236,8 +222,6 @@ function closeCsvModal() {
   showCsvModal.value = false
   csvSessions.value = []
 }
-
-/* ================= NORMALIZERS ================= */
 
 function normalizeCsv(v: string): string {
   const cleaned = v.replace(/"/g, "").trim()
@@ -266,8 +250,6 @@ function normalizeApi(data: any[]): WorkoutSession[] {
     })
   }))
 }
-
-/* ================= CSV PARSER ================= */
 
 function parseCsv(text: string): WorkoutSession[] {
   const lines = text.split("\n").map(l => l.trim()).filter(Boolean)
@@ -316,8 +298,6 @@ function parseCsv(text: string): WorkoutSession[] {
 
   return Array.from(map.values())
 }
-
-/* ================= HELPERS ================= */
 
 function toIso(d: string, t: string): string | null {
   const [day, mon, yr] = d.split(".").map(Number)

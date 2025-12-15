@@ -4,7 +4,6 @@
       <BackButton />
       <LogoutButton />
     </template>
-
     <ChooseTrainingTypeButtons />
   </BasePage>
 </template>
