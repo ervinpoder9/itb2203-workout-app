@@ -76,7 +76,7 @@ namespace WorkoutREST.Api.Controllers
         }
 
        [HttpGet("{id}/details")]
-public async Task<ActionResult<WorkoutPlanDetailsDto>> GetWorkoutPlanDetails(int id)
+public async Task<ActionResult<WorkoutPlanDto>> GetWorkoutPlanDetails(int id)
 {
     var user = await GetUser();
     if (user == null) return Unauthorized();
@@ -109,7 +109,7 @@ public async Task<ActionResult<WorkoutPlanDetailsDto>> GetWorkoutPlanDetails(int
         });
     }
 
-    return Ok(new WorkoutPlanDetailsDto
+    return Ok(new WorkoutPlanDto
     {
         Id = plan.Id,
         Name = plan.Name,
