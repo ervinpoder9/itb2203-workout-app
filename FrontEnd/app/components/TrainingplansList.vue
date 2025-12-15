@@ -164,7 +164,18 @@ const router = useRouter()
 const trainingplanStore = useTrainingplanStore()
 const { trainingplans } = storeToRefs(trainingplanStore)
 
-const selectedPlan = ref<Trainingplan | null>(null)
+type PlanExerciseMini = {
+  id: number
+  name: string
+  category?: string
+  intensity?: string
+}
+
+type SelectedTrainingplan = Omit<Trainingplan, "exercises"> & {
+  exercises: PlanExerciseMini[]
+}
+
+const selectedPlan = ref<SelectedTrainingplan | null>(null)
 const currentPage = ref(1)
 const pageSize = 10
 
@@ -187,8 +198,26 @@ const paginatedPlans = computed(() => {
   return filteredPlans.value.slice(start, start + pageSize)
 })
 
-function selectPlan(plan: Trainingplan) {
-  selectedPlan.value = plan
+async function selectPlan(plan: Trainingplan) {
+  const { $api } = useNuxtApp()
+
+  selectedPlan.value = {
+    ...plan,
+    exercises: []
+  }
+
+  try {
+    const details = await $api<{ exercises: PlanExerciseMini[] }>(
+      `/api/workoutplans/${plan.id}/details`
+    )
+
+    selectedPlan.value = {
+      ...plan,
+      exercises: details.exercises ?? []
+    }
+  } catch (err) {
+    console.error("Failed to load plan details", err)
+  }
 }
 
 function editPlan(id: number) {

@@ -247,57 +247,114 @@ function smartCsvSplit(row: string): string[] {
   return result
 }
 
+const normalize = (v: string) =>
+  v.replace(/"/g, "").trim().toLowerCase()
+
 const uploadCsv = async (e: Event) => {
   const file = (e.target as HTMLInputElement).files?.[0]
   if (!file) return
 
   const { $api } = useNuxtApp()
 
+  // 1️⃣ Lae kasutaja olemasolevad harjutused
+  if (!workoutStore.exercises?.length) {
+    await workoutStore.fetchExercises()
+  }
+
+  // name(normalized) -> exerciseId (AINULT kasutaja harjutused)
+  const exerciseCache = new Map<string, number>()
+  for (const ex of workoutStore.exercises) {
+    exerciseCache.set(normalize(ex.name), ex.id)
+  }
+
+  // 2️⃣ Loe CSV
   const text = await file.text()
   const lines = text
-    .split('\n')
+    .split("\n")
     .map(l => l.trim())
     .filter(Boolean)
 
-  lines.shift()
+  if (lines.length <= 1) {
+    alert("CSV is empty.")
+    return
+  }
 
-  const plansMap = new Map<string, number[]>()
+  lines.shift() // eemalda header
 
+  /**
+   * planKey (normalized) -> {
+   *   name: päris nimi (UI / DB jaoks)
+   *   exerciseIds: number[]
+   * }
+   */
+  const plansMap = new Map<
+    string,
+    { name: string; exerciseIds: number[] }
+  >()
+
+  // 3️⃣ CSV ridade töötlemine
   for (const line of lines) {
-    const [planName, exName, category, intensity] = smartCsvSplit(line)
+    const [rawPlan, rawName, rawCategory, rawIntensity] = smartCsvSplit(line)
+    if (!rawPlan || !rawName) continue
 
-    if (!planName || !exName) continue
+    // --- Plan ---
+    const planName = rawPlan.replace(/"/g, "").trim()
+    const planKey = normalize(planName)
 
-    const created: { id: number } = await $api('/api/exercises', {
-      method: 'POST',
-      body: {
-        name: exName.replace(/"/g, '').trim(),
-        category: category?.replace(/"/g, '').trim() ?? null,
-        intensity: intensity?.replace(/"/g, '').trim() ?? null
+    // --- Exercise ---
+    const exerciseName = rawName.replace(/"/g, "").trim()
+    const exerciseKey = normalize(exerciseName)
+
+    let exerciseId = exerciseCache.get(exerciseKey)
+
+    // 4️⃣ Loo harjutus ainult siis, kui kasutajal seda veel pole
+    if (!exerciseId) {
+      const created: { id: number } = await $api("/api/exercises", {
+        method: "POST",
+        body: {
+          name: exerciseName,
+          category: rawCategory?.replace(/"/g, "").trim() || null,
+          intensity: rawIntensity?.replace(/"/g, "").trim() || null
+        }
+      })
+
+      if (!created?.id) {
+        console.warn("Exercise creation failed:", exerciseName)
+        continue
       }
-    })
-    console.log('Created exercise:', created)
 
-    if (!created?.id) continue
-
-    const planKey = planName.replace(/"/g, '').trim()
-
-    if (!plansMap.has(planKey)) {
-      plansMap.set(planKey, [])
+      exerciseId = created.id
+      exerciseCache.set(exerciseKey, exerciseId)
     }
 
-    plansMap.get(planKey)!.push(created.id)
+    // 5️⃣ Seo plaan ↔ harjutus
+    if (!plansMap.has(planKey)) {
+      plansMap.set(planKey, {
+        name: planName,
+        exerciseIds: []
+      })
+    }
+
+    const plan = plansMap.get(planKey)!
+    if (!plan.exerciseIds.includes(exerciseId)) {
+      plan.exerciseIds.push(exerciseId)
+    }
   }
 
-  for (const [name, exerciseIds] of plansMap.entries()) {
+  // 6️⃣ Loo plaanid
+  for (const plan of plansMap.values()) {
     await trainingPlanStore.addTrainingplan({
-      name,
-      exerciseIds
+      name: plan.name,
+      exerciseIds: plan.exerciseIds
     })
   }
 
-  alert('CSV imported. New exercises were created.')
-}
+  alert("CSV import completed successfully (user-based, deduplicated).")
 
+  // reset file input
+  if (csvInput.value) {
+    csvInput.value.value = ""
+  }
+}
 
 </script>
