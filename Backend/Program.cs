@@ -13,14 +13,16 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 var jwtKey = builder.Configuration["Jwt:Key"];
 
-builder.Services.AddCors(o => o.AddPolicy("MyPolicy", policy =>
+builder.Services.AddCors(options =>
 {
-    policy
-        .SetIsOriginAllowed(_ => true)
-        .AllowCredentials()
-        .AllowAnyMethod()
-        .AllowAnyHeader();
-}));
+    options.AddPolicy("FrontendPolicy", policy =>
+    {
+        policy
+            .WithOrigins("https://gym.itb2203.tautar.ee")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -63,10 +65,17 @@ builder.Services.AddControllers();
 var app = builder.Build();
 
 app.UseHttpsRedirection();
-app.UseRouting(); 
-app.UseCors("MyPolicy");
+
+app.UseRouting();
+
+app.UseCors("FrontendPolicy");
+
+app.UseExceptionHandler("/error");
+
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseDeveloperExceptionPage();
+
 app.MapControllers();
 
 app.Run();
