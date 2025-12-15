@@ -179,6 +179,7 @@
           <table class="min-w-full text-sm">
             <thead class="bg-gray-50 dark:bg-slate-800/30">
               <tr>
+                <th class ="p-3 text-left">Name</th>
                 <th class="p-3 text-left">Date</th>
                 <th class="p-3 text-left">Time</th>
                 <th class="p-3 text-left">Exercises</th>
@@ -195,6 +196,7 @@
                 :key="i"
                 class="border-t hover:bg-gray-50 dark:hover:bg-slate-700 transition"
               >
+                <td class="p-3 font-medium">{{ workout.name }}</td>
                 <td class="p-3">{{ formatDate(workout.date) }}</td>
                 <td class="p-3">{{ formatTime(workout.date) }}</td>
                 <td class="p-3">{{ workout.exercises?.length || 0 }}</td>
