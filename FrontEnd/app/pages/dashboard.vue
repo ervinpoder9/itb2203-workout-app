@@ -1,5 +1,6 @@
 <template>
   <div class="min-h-screen bg-linear-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 text-gray-800 dark:text-gray-100">
+    <WaterReminderModal />
     <div class="max-w-6xl mx-auto py-10 px-6 space-y-10">
 
       <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 flex-wrap">
@@ -211,6 +212,7 @@
 </template>
 
 <script setup lang="ts">
+import WaterReminderModal from '~/components/WaterReminderModal.vue'
 import { ref, computed, onMounted } from 'vue'
 import { navigateTo } from '#app'
 
