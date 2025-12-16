@@ -49,7 +49,7 @@ onMounted(() => {
   
   if (hasVisitedWorkout && !hasSeenReminder) {
     setTimeout(() => {
-      showReminder.value = true
+      showReminder.value = false //true, et toimiks
     }, 1000)
   }
 })

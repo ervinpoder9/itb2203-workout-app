@@ -9,6 +9,7 @@ using WorkoutREST.Models;
 using WorkoutREST.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using WorkoutREST.Services;
 
 [ApiController]
 [Route("api/[controller]")]
@@ -16,24 +17,33 @@ public class AuthController : ControllerBase
 {
     private readonly AppDbContext _context;
     private readonly IConfiguration _config;
+    private readonly EmailService _emailService;
 
-    public AuthController(AppDbContext context, IConfiguration config)
+    public AuthController(
+        AppDbContext context,
+        IConfiguration config,
+        EmailService emailService)
     {
         _context = context;
         _config = config;
+        _emailService = emailService;
     }
 
     [HttpPost("register")]
     public async Task<IActionResult> Register(RegisterDto dto)
     {
         if (await _context.Users.AnyAsync(u => u.Username == dto.Username))
-            return BadRequest("User already exists");
+            return BadRequest("Username already exists");
+
+        if (await _context.Users.AnyAsync(u => u.Email == dto.Email))
+            return BadRequest("Can not use this email");
 
         var hashedPassword = BCrypt.Net.BCrypt.HashPassword(dto.Password);
 
         var user = new AppUser
         {
             Username = dto.Username,
+            Email = dto.Email,
             PasswordHash = hashedPassword
         };
 
@@ -76,8 +86,6 @@ public class AuthController : ControllerBase
     return new JwtSecurityTokenHandler().WriteToken(token);
 }
 
-
-
     [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
     [HttpGet("me")]
     public IActionResult Me()
@@ -111,10 +119,65 @@ public class AuthController : ControllerBase
 
         user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.NewPassword);
         await _context.SaveChangesAsync();
-
+        
         return Ok(new { message = "Password updated successfully." });
     }
+
+    [HttpPost("forgot-password")]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordDto dto)
+    {
+        var user = await _context.Users
+            .FirstOrDefaultAsync(x => x.Email == dto.Email);
+
+        if (user == null)
+            return Ok();
+
+        var code = Guid.NewGuid().ToString("N");
+
+        _context.PasswordResets.Add(new PasswordReset
+        {
+            Email = dto.Email,
+            Code = code,
+            ExpiresAt = DateTime.UtcNow.AddMinutes(30)
+        });
+
+        await _context.SaveChangesAsync();
+
+        var link = $"{_config["FrontendUrl"]}/reset-password?code={code}";
+
+        await _emailService.SendResetLink(dto.Email, link);
+
+        return Ok();
+    }
+
+    [HttpPost("reset-password")]
+    public async Task<IActionResult> ResetPassword(ResetPasswordDto dto)
+    {
+        var reset = await _context.PasswordResets
+            .FirstOrDefaultAsync(x =>
+                x.Code == dto.Code &&
+                x.ExpiresAt > DateTime.UtcNow);
+        if (dto.NewPassword.Length < 6)
+            return BadRequest("Password must be at least 6 characters");
+
+        if (reset == null)
+            return BadRequest("Invalid or expired link");
+
+        var user = await _context.Users
+            .FirstAsync(x => x.Email == reset.Email);
+
+        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.NewPassword);
+
+        _context.PasswordResets.Remove(reset);
+        await _context.SaveChangesAsync();
+
+        return Ok();
+    }
+
+
 }
+
+
 
 public class ChangePasswordDto
 {

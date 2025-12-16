@@ -35,7 +35,24 @@
             "
           />
         </UFormField>
-
+        <UFormField
+          v-if="isRegistering"
+          label="Email"
+          name="email"
+          class="w-full max-w-sm flex flex-col"
+        >
+          <UInput
+            v-model="state.email"
+            type="email"
+            placeholder="Enter email"
+            icon="i-heroicons-envelope"
+            class="
+              w-full max-w-sm
+              dark:bg-slate-700 dark:border-slate-600
+              dark:placeholder-gray-400 dark:text-gray-100
+            "
+          />
+        </UFormField>
         <UFormField label="Password" name="password" class="w-full max-w-sm flex flex-col">
           <UInput
             v-model="state.password"
@@ -63,7 +80,12 @@
           >
             {{ isRegistering ? 'Register' : 'Login' }}
           </UButton>
-
+          <p
+            class="text-sm text-center text-green-600 hover:underline cursor-pointer"
+            @click="router.push('/forgot-password')"
+          >
+            Forgot password?
+          </p>
           <UButton
             variant="soft"
             block
@@ -104,18 +126,32 @@ const trainingplanStore = useTrainingplanStore()
 
 interface AuthFormState {
   username: string
+  email: string
   password: string
 }
 
 const state = reactive<AuthFormState>({
   username: '',
+  email: '',
   password: ''
 })
 
 const validate = (s: AuthFormState): FormError[] => {
   const errors: FormError[] = []
-  if (!s.username) errors.push({ name: 'username', message: 'Required' })
-  if (!s.password) errors.push({ name: 'password', message: 'Required' })
+
+  if (!s.username)
+    errors.push({ name: 'username', message: 'Required' })
+
+  if (!s.password)
+    errors.push({ name: 'password', message: 'Required' })
+
+  if (isRegistering.value) {
+    if (!s.email)
+      errors.push({ name: 'email', message: 'Email is required' })
+    else if (!/^\S+@\S+\.\S+$/.test(s.email))
+      errors.push({ name: 'email', message: 'Invalid email' })
+  }
+
   return errors
 }
 
@@ -123,9 +159,12 @@ const toggleMode = () => {
   isRegistering.value = !isRegistering.value
   errorMessage.value = ''
   isError.value = false
+
   state.username = ''
+  state.email = ''
   state.password = ''
 }
+
 
 const login = async (): Promise<void> => {
   try {
@@ -154,7 +193,11 @@ const register = async (): Promise<void> => {
     const { $api } = useNuxtApp()
     await $api('/api/auth/register', {
       method: 'POST',
-      body: { username: state.username, password: state.password }
+      body: {     
+    username: state.username,
+    email: state.email,
+    password: state.password
+  }
     })
     isRegistering.value = false
     isError.value = false
