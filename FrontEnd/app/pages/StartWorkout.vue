@@ -242,7 +242,6 @@ const plans = ref<{ id: number; name: string; createdAt: string }[]>([])
 const collapsedExercises = ref<Set<number>>(new Set())
 
 onMounted(async () => {
-  sessionStorage.setItem('visitedStartWorkout', 'true')
   const { $api } = useNuxtApp()
   await workoutStore.fetchExercises()
   
