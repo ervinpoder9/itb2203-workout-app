@@ -15,20 +15,29 @@ namespace WorkoutREST.Services
 
         public async Task SendResetLink(string toEmail, string link)
         {
-            var smtpUser = _config["SMTP_USER"];
-            var smtpPassword = _config["SMTP_PASSWORD"];
+            var smtpUser = _config["Smtp:User"];
+            var smtpPassword = _config["Smtp:Password"];
+            var host = _config["Smtp:Host"];
+            var port = int.Parse(_config["Smtp:Port"] ?? "587");
+            var fromName = _config["Smtp:From"] ?? "Workout App";
 
-            var client = new SmtpClient("smtp.gmail.com", 587)
+            if (string.IsNullOrWhiteSpace(host))
+                throw new InvalidOperationException("Email config missing: Smtp:Host");
+            if (string.IsNullOrWhiteSpace(smtpUser) || string.IsNullOrWhiteSpace(smtpPassword))
+                throw new InvalidOperationException("Email config missing: Smtp:User/Password");
+
+            using var client = new SmtpClient(host, port)
             {
                 Credentials = new NetworkCredential(smtpUser, smtpPassword),
                 EnableSsl = true
             };
 
-            var mail = new MailMessage
+            using var mail = new MailMessage
             {
-                From = new MailAddress(smtpUser),
+                From = new MailAddress(smtpUser, fromName),   // email + display name
                 Subject = "Reset your password",
-                Body = $"Click here to reset your password:\n{link}"
+                Body = $"Click here to reset your password:\n{link}",
+                IsBodyHtml = false
             };
 
             mail.To.Add(toEmail);

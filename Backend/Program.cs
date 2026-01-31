@@ -7,6 +7,7 @@ using System.IdentityModel.Tokens.Jwt;
 using WorkoutREST.Data;
 using WorkoutREST.Services;
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -14,16 +15,14 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 var jwtKey = builder.Configuration["Jwt:Key"];
 
-builder.Services.AddCors(options =>
+builder.Services.AddCors(o => o.AddPolicy("MyPolicy", policy =>
 {
-    options.AddPolicy("FrontendPolicy", policy =>
-    {
-        policy
-            .WithOrigins("https://gym.itb2203.tautar.ee")
-            .AllowAnyHeader()
-            .AllowAnyMethod();
-    });
-});
+    policy
+        .SetIsOriginAllowed(_ => true)
+        .AllowCredentials()
+        .AllowAnyMethod()
+        .AllowAnyHeader();
+}));
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -66,23 +65,10 @@ builder.Services.AddScoped<EmailService>();
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope()) {
-    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    context.Database.EnsureCreated();
-}
-
 app.UseHttpsRedirection();
-
-app.UseRouting();
-
-app.UseCors("FrontendPolicy");
-
-app.UseExceptionHandler("/error");
-
+app.UseCors("MyPolicy");
 app.UseAuthentication();
 app.UseAuthorization();
-app.UseDeveloperExceptionPage();
-
 app.MapControllers();
 
 app.Run();
